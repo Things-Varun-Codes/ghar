@@ -42,7 +42,6 @@ class ExpenseGroupsController
         return redirect()->route('apps.our-exchange.expenses.groups.show', $group);
     }
 
-    /** A rename, a change of members, or both; each is its own line in the activity. */
     /** The viewer's own order of their open groups. */
     public function order(Request $request): RedirectResponse
     {
@@ -62,6 +61,7 @@ class ExpenseGroupsController
         return redirect()->back();
     }
 
+    /** A rename, a change of members, or both; each is its own line in the activity. */
     public function update(Request $request, ExpenseGroup $group, ExpenseLedger $ledger, Household $household): RedirectResponse
     {
         Gate::authorize('manage', $group);

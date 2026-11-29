@@ -287,7 +287,12 @@ function assertReleaseCommit(version, commit) {
         throw new Error(`${where} is not on main, so it can't be v${version}.`);
     }
 
-    const problem = releaseCommitProblem(version, show(sha), show(`${sha}^`));
+    const problem = releaseCommitProblem(
+        version,
+        show(sha),
+        show(`${sha}^`),
+        show('origin/main'),
+    );
 
     if (problem) {
         throw new Error(

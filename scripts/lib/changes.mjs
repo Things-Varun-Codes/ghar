@@ -305,8 +305,15 @@ export function sectionFor(changelog, version) {
 // Why `changelog` (CHANGELOG.md at a commit, with `parentChangelog` the same file one commit
 // earlier) does not make that commit the release of `version`, or null when it does. The
 // release is the one commit that adds the dated heading: an earlier commit may carry a draft
-// of it, and every later commit on main still has it.
-export function releaseCommitProblem(version, changelog, parentChangelog) {
+// of it, and every later commit on main still has it. With `mainChangelog` (the file on main
+// now) the section must also be the one main has: a release that was taken back and made again
+// leaves an older commit that adds the same heading over different notes.
+export function releaseCommitProblem(
+    version,
+    changelog,
+    parentChangelog,
+    mainChangelog = changelog,
+) {
     const base = version.split('-')[0];
     const dated = (text) =>
         text
@@ -325,6 +332,10 @@ export function releaseCommitProblem(version, changelog, parentChangelog) {
 
     if (dated(parentChangelog)) {
         return `the section for [${base}] was already there one commit earlier, so a later commit than the release was picked`;
+    }
+
+    if (sectionFor(changelog, base) !== sectionFor(mainChangelog, base)) {
+        return `its section for [${base}] is not the one on main now, so this release was taken back and made again in a later commit`;
     }
 
     return null;

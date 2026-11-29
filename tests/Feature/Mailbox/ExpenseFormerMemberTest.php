@@ -42,6 +42,28 @@ class ExpenseFormerMemberTest extends TestCase
         );
     }
 
+    public function test_general_offers_them_for_a_payment_only_while_its_books_name_them(): void
+    {
+        $general = ExpenseGroup::general();
+        $offered = function () use ($general): array {
+            $ids = [];
+            $this->actingAs($this->ravi)->get(self::BASE."/groups/{$general->id}")->assertOk()
+                ->assertInertia(function ($page) use (&$ids) {
+                    $ids = array_column($page->toArray()['props']['members'], 'id');
+                });
+
+            return $ids;
+        };
+
+        $this->assertNotContains($this->kabir->id, $offered());
+
+        $this->kabir->forceFill(['removed_at' => null])->save();
+        $this->addDinner(group: $general);
+        $this->kabir->forceFill(['removed_at' => now()])->save();
+
+        $this->assertContains($this->kabir->id, $offered());
+    }
+
     public function test_they_can_still_be_settled_with(): void
     {
         $this->actingAs($this->ravi)->post(self::BASE."/settle/{$this->kabir->id}", ['expected_net' => 3000])

@@ -60,11 +60,12 @@ final class PersonalOrder
             }
 
             DB::table('personal_orders')->where('user_id', $user->id)->where('scope', $scope)->delete();
-            DB::table('personal_orders')->insert(array_map(
+            // Upsert: two saves at once both delete first, and the second insert would hit the key.
+            DB::table('personal_orders')->upsert(array_map(
                 fn (int $id, int $position): array => ['user_id' => $user->id, 'scope' => $scope, 'item_id' => $id, 'position' => $position],
                 $ids,
                 array_keys($ids),
-            ));
+            ), ['user_id', 'scope', 'item_id'], ['position']);
         });
     }
 }

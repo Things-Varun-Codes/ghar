@@ -8,8 +8,8 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The last-admin check lives in UsersController: Spatie's deleting hook has already detached
- * the roles by the time this runs.
+ * No last-admin check here: only a former member is deleted, and removing them already took
+ * their roles (BlockLastAdminDemotion refuses that for the last admin).
  */
 class UserObserver
 {

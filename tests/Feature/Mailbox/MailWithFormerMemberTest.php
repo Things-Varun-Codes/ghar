@@ -5,6 +5,8 @@ namespace Tests\Feature\Mailbox;
 use App\MiniApps\Mailbox\Models\Citation;
 use App\MiniApps\Mailbox\Models\Coupon;
 use App\MiniApps\Mailbox\Models\MailboxMessage;
+use App\MiniApps\Mailbox\Support\DashboardFeed;
+use App\MiniApps\Mailbox\Support\MailboxSummary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\Concerns\SeedsPair;
@@ -45,6 +47,26 @@ class MailWithFormerMemberTest extends TestCase
         $alice->forceFill(['removed_at' => now()])->save();
 
         $this->actingAs($bob)->patch("/apps/our-exchange/coupons/{$coupon->id}/fulfill")->assertForbidden();
+    }
+
+    public function test_what_nobody_can_act_on_any_more_stops_waiting_on_bob(): void
+    {
+        Notification::fake();
+        [$alice, $bob] = $this->seedPair();
+        Citation::factory()->create(['issuer_id' => $alice->id, 'recipient_id' => $bob->id]);
+        Coupon::factory()->requested()->create(['issuer_id' => $bob->id, 'recipient_id' => $alice->id]);
+
+        $waiting = fn (): array => [
+            'citations' => MailboxSummary::forUser($bob)['citations_action_needed'],
+            'coupons' => MailboxSummary::forUser($bob)['coupons_action_needed'],
+            'home' => count(array_filter(DashboardFeed::forUser($bob), fn (array $row): bool => $row['kind'] === 'needs')),
+        ];
+
+        $this->assertSame(['citations' => 1, 'coupons' => 1, 'home' => 2], $waiting());
+
+        $alice->forceFill(['removed_at' => now()])->save();
+
+        $this->assertSame(['citations' => 0, 'coupons' => 0, 'home' => 0], $waiting());
     }
 
     public function test_a_citation_from_them_can_no_longer_be_paid(): void
