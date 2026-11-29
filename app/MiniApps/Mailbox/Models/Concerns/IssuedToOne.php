@@ -3,6 +3,7 @@
 namespace App\MiniApps\Mailbox\Models\Concerns;
 
 use App\Shell\Models\User;
+use App\Shell\Services\Household;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -39,6 +40,18 @@ trait IssuedToOne
     public function scopeReceivedBy(Builder $query, User $recipient): Builder
     {
         return $query->where('recipient_id', $recipient->id);
+    }
+
+    /** What still waits on the recipient: nobody is left to answer to once the issuer is a former member. */
+    public function scopeFromAMember(Builder $query): Builder
+    {
+        return $query->whereIn('issuer_id', app(Household::class)->query()->select('id'));
+    }
+
+    /** What still waits on the issuer: the same, for a recipient who is a former member. */
+    public function scopeToAMember(Builder $query): Builder
+    {
+        return $query->whereIn('recipient_id', app(Household::class)->query()->select('id'));
     }
 
     public function isParty(User $user): bool

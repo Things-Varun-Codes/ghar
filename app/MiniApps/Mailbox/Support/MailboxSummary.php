@@ -39,10 +39,10 @@ class MailboxSummary
             'unread_messages' => EntryTypes::on(EntryTypes::MESSAGES) ? MailboxMessage::query()->unreadBy($user)->count() : 0,
             'unread_postcards' => $postcards ? Postcard::query()->unreadBy($user)->count() : 0,
             'citations_action_needed' => EntryTypes::on(EntryTypes::CITATIONS)
-                ? Citation::query()->receivedBy($user)->where('status', Citation::STATUS_ISSUED)->count()
+                ? Citation::query()->receivedBy($user)->fromAMember()->where('status', Citation::STATUS_ISSUED)->count()
                 : 0,
             'coupons_action_needed' => $coupons
-                ? Coupon::query()->issuedBy($user)->where('status', Coupon::STATUS_REQUESTED)->count()
+                ? Coupon::query()->issuedBy($user)->toAMember()->where('status', Coupon::STATUS_REQUESTED)->count()
                 : 0,
             // Minor units: what others owe the viewer in all, and what the viewer owes.
             'expenses' => ['owed' => array_sum($balances) - array_sum($owing), 'owing' => -array_sum($owing)],

@@ -110,6 +110,9 @@ class ExpensesController
         $memberIds = $group->memberIds();
         $nets = ExpenseBalances::netsIn($group);
         $everyone = self::onTheBooks($group, $household, array_keys($nets));
+        // General is the whole household, past and present: a former member is only offered for a
+        // payment while its books still name them.
+        $payable = $group->is_general ? [...$group->activeMemberIds(), ...array_keys($nets)] : $memberIds;
         $used = Expense::query()->where('group_id', $group->id)->whereNotNull('category')->distinct()->pluck('category')
             ->map(fn (ExpenseCategory $category): string => $category->value)->all();
         // A category, or "none" for the expenses with none: either way, repayments drop out.
@@ -130,7 +133,7 @@ class ExpensesController
                 ...self::group($group),
                 'can' => self::abilities($group, $nets, $group->expenses()->withTrashed()->exists()),
             ],
-            'members' => $everyone->whereIn('id', $memberIds)->map(fn (User $member): array => Person::short($member))->values()->all(),
+            'members' => $everyone->whereIn('id', $payable)->map(fn (User $member): array => Person::short($member))->values()->all(),
             'household' => $everyone->map(fn (User $member): array => Person::short($member))->all(),
             'nets' => array_map(
                 fn (int $userId): array => ['user_id' => $userId, 'net' => $nets[$userId] ?? 0],

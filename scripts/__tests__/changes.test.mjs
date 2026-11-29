@@ -249,3 +249,13 @@ test('a draft heading or a missing one is not a release', () => {
     // The commit that turns a draft into a dated section is the release.
     assert.equal(releaseCommitProblem('1.3.0', LOG, draft), null);
 });
+
+test('a release that was taken back and made again is only its later commit', () => {
+    const first = LOG.replace('- New.', '- New, before the rest of it.');
+
+    assert.match(
+        releaseCommitProblem('1.3.0', first, BEFORE, LOG),
+        /taken back/,
+    );
+    assert.equal(releaseCommitProblem('1.3.0', LOG, BEFORE, LOG), null);
+});

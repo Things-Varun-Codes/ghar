@@ -2561,10 +2561,13 @@ nav.shell-segmented .shell-segmented-item {
 }
 
 /* With nothing of the page header showing above them, they meet the top bar. Client tabs sit
-   in a display: contents root, hence the second selector. */
-[data-phone-flush] + div > .shell-tabbar:first-child,
-[data-phone-flush] + div > :first-child > .shell-tabbar:only-child {
-    margin-top: calc(var(--shell-topbar-h) - var(--shell-main-pt) - 0.5rem);
+   in a display: contents root, hence the second selector. Phones only: on a wide screen the
+   title shows, and this would outrank the reset below. */
+@variant max-lg {
+    [data-phone-flush] + div > .shell-tabbar:first-child,
+    [data-phone-flush] + div > :first-child > .shell-tabbar:only-child {
+        margin-top: calc(var(--shell-topbar-h) - var(--shell-main-pt) - 0.5rem);
+    }
 }
 
 .shell-tab {

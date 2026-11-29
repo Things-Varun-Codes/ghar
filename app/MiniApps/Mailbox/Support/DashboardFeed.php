@@ -28,7 +28,7 @@ final class DashboardFeed
         $entries = [];
 
         if (EntryTypes::on(EntryTypes::CITATIONS)) {
-            foreach (Citation::query()->receivedBy($user)->where('status', Citation::STATUS_ISSUED)->with('issuer')->latest('issued_at')->limit(self::LIMIT)->get() as $citation) {
+            foreach (Citation::query()->receivedBy($user)->fromAMember()->where('status', Citation::STATUS_ISSUED)->with('issuer')->latest('issued_at')->limit(self::LIMIT)->get() as $citation) {
                 $entries[] = self::needs(
                     'Citation from '.app(Household::class)->shortName($citation->issuer),
                     $citation->offence,
@@ -42,7 +42,7 @@ final class DashboardFeed
         }
 
         if (EntryTypes::on(EntryTypes::COUPONS)) {
-            foreach (Coupon::query()->issuedBy($user)->where('status', Coupon::STATUS_REQUESTED)->with('recipient')->latest('requested_at')->limit(self::LIMIT)->get() as $coupon) {
+            foreach (Coupon::query()->issuedBy($user)->toAMember()->where('status', Coupon::STATUS_REQUESTED)->with('recipient')->latest('requested_at')->limit(self::LIMIT)->get() as $coupon) {
                 $entries[] = self::needs(
                     app(Household::class)->shortName($coupon->recipient).' wants to use a coupon',
                     $coupon->title,

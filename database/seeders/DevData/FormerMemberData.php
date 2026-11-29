@@ -15,8 +15,9 @@ use App\Shell\Models\User;
 
 /**
  * Nisha lived here and was removed from the household. Seeded last, so every other row keeps
- * its id. What she left behind shows as "Nisha (deleted)": Ravi still owes her in General and
- * can settle up, Meera keeps her note and can't pay her citation.
+ * its id. What she left behind shows as "Nisha (deleted)": she paid for Ravi in General,
+ * where the simplified payments have Meera owing her, and Meera keeps her note and can't pay
+ * her citation.
  */
 final class FormerMemberData
 {
