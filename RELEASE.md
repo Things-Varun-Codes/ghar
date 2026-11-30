@@ -72,11 +72,38 @@ Before you push, check the commit: `node scripts/release.mjs check-tag 1.2.3 <th
 The workflow runs the same check in its first job and publishes nothing unless the tag is on
 `main`, on the one commit that added the dated `## [1.2.3]` section.
 
-## Rehearse one
+## Release candidates
 
-After step 3, push a pre-release tag by hand: `git tag v1.2.3-rc.1 <the merged commit>` and
-`git push origin v1.2.3-rc.1`. It publishes only `:1.2.3-rc.1`, leaves `:1`, `:1.2` and `:latest`
+A release candidate rehearses a version before it is published: `v1.2.3-rc.1`, then `-rc.2` and so
+on, then `v1.2.3` itself. Its tag publishes only `:1.2.3-rc.1`, leaves `:1`, `:1.2` and `:latest`
 alone, uses the `1.2.3` changelog section and marks the GitHub release as a pre-release.
+
+After step 3 of [Cut a release](#cut-a-release), `npm run release:rc` tags the release commit as the
+next candidate and pushes it. It reads the tags to pick the number: `-rc.1` when the version has
+none, otherwise one past the highest.
+
+**The version stays the same until it is published.** A version that only has `-rc` tags has not
+been released, so the next candidate is the next number of that same version, never the first
+candidate of a new one. Asked for "a new RC", there are three cases. The scripts stop in the last two;
+whether anything has merged since the candidate (`git log <the release commit>..origin/main`) tells
+those two apart:
+
+- **The newest version in `CHANGELOG.md` is published** (`v1.2.3` exists). The candidate is for the
+  next version: do steps 1 to 3 of [Cut a release](#cut-a-release), then `npm run release:rc`.
+- **It only has candidates, and nothing has merged since.** There is nothing new to rehearse:
+  `npm run release:rc` says the commit is already `v1.2.3-rc.N` and stops.
+- **It only has candidates, and pull requests have merged since.** They belong in 1.2.3.
+  `npm run release` refuses here, because it would count from 1.2.3 and prepare 1.3.0 for what is
+  still 1.2.3.
+    1. Open a pull request titled `chore: take 1.2.3 back to unreleased` that removes the
+       `## [1.2.3]` section from `CHANGELOG.md` and restores its change files in `.changes/`, next
+       to the new ones (`git show <the release commit>^:.changes/<file>` has each one). Edit them
+       so the section reads right for someone coming from the last published version. Merge it.
+    2. `npm run release:notes` must now say 1.2.3. If it names another version, prepare with
+       `npm run release -- --version 1.2.3`.
+    3. Do steps 2 and 3 of [Cut a release](#cut-a-release), then `npm run release:rc`.
+
+When the candidate is good and nothing has merged since, publish with `npm run release:tag`.
 
 ## When something goes wrong
 

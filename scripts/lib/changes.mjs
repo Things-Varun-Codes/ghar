@@ -263,6 +263,17 @@ export function renderSection(version, date, changes) {
     return parts.join('\n\n');
 }
 
+// The tag for the next release candidate of `version`: one past the highest `-rc.N` in `tags`.
+export function nextCandidate(version, tags) {
+    const taken = tags
+        .filter((tag) => tag.startsWith(`v${version}-rc.`))
+        .map((tag) => tag.slice(`v${version}-rc.`.length))
+        .filter((number) => /^\d+$/.test(number))
+        .map(Number);
+
+    return `v${version}-rc.${Math.max(0, ...taken) + 1}`;
+}
+
 export function latestVersion(changelog) {
     const match = /^## \[(\d+\.\d+\.\d+)\]/m.exec(changelog);
 

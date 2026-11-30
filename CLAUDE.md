@@ -51,7 +51,9 @@ Design: **`DESIGN.md`**. Everything else below guards against a real bug; the co
 - **`useItemActions`** (Shelf) is called once per rendered item, inside the card: hoisting it
   hides every row on one delete.
 - **Releases:** follow `RELEASE.md`. Never run `npm run release`, merge the release pull request or
-  push a tag unasked.
+  push a tag unasked. Asked for a release candidate, use `npm run release:rc`, which numbers it
+  from the tags: a version with only `-rc` tags is not released yet, so the next candidate is its
+  next `-rc.N`, not `-rc.1` of a new version (RELEASE.md, "Release candidates").
 
 **A new room:** an entry in `config/miniapps.php` (with `component_prefix` and `nav_label`), a
 provider holding `SLUG` that registers everything in `boot()` (policies, limiters, commands,
