@@ -4,6 +4,9 @@ namespace Tests\Feature\Auth;
 
 use App\Shell\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Inertia\Inertia;
 use Inertia\Testing\AssertableInertia;
@@ -249,5 +252,47 @@ class OidcSignInTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $this->assertNull($user->fresh()->oidc_sub);
         $this->assertSame('sub-1', $other->fresh()->oidc_sub);
+    }
+
+    public function test_signing_in_copies_the_name_birthday_and_picture_from_the_provider(): void
+    {
+        $disk = Storage::fake(config('shell.media_disk'));
+        Http::fake([self::ISSUER.'/me.jpg' => Http::response(UploadedFile::fake()->image('me.jpg', 600, 400)->getContent())]);
+        $user = $this->linked();
+        $this->identity(['name' => 'Meera Rao', 'birthdate' => '1990-04-02', 'picture' => self::ISSUER.'/me.jpg']);
+
+        $this->arrive()->assertRedirect(config('fortify.home'));
+
+        $user->refresh();
+        $this->assertSame('Meera Rao', $user->name);
+        $this->assertSame('1990-04-02', $user->birthday?->toDateString());
+        $disk->assertExists((string) $user->avatar_key);
+    }
+
+    public function test_what_the_provider_says_badly_or_not_at_all_changes_nothing_and_still_signs_in(): void
+    {
+        Storage::fake(config('shell.media_disk'));
+        Http::fake([self::ISSUER.'/me.jpg' => Http::response('not a picture')]);
+        $user = $this->linked();
+        $user->forceFill(['name' => 'Meera', 'birthday' => '1990-04-02'])->save();
+        // A birthdate without its year, as the claim allows.
+        $this->identity(['name' => ['x'], 'birthdate' => '0000-04-02', 'picture' => self::ISSUER.'/me.jpg']);
+
+        $this->arrive()->assertRedirect(config('fortify.home'));
+
+        $this->assertAuthenticatedAs($user);
+        $user->refresh();
+        $this->assertSame(['Meera', '1990-04-02', null], [$user->name, $user->birthday?->toDateString(), $user->avatar_key]);
+    }
+
+    public function test_someone_stopped_for_their_two_step_code_is_not_changed(): void
+    {
+        $user = $this->linked();
+        $user->forceFill(['name' => 'Meera', 'two_factor_secret' => encrypt('GHARLOCALDEVCODE'), 'two_factor_confirmed_at' => now()])->save();
+        $this->identity(['name' => 'Somebody Else']);
+
+        $this->arrive()->assertRedirect(route('two-factor.login'));
+
+        $this->assertSame('Meera', $user->fresh()->name);
     }
 }

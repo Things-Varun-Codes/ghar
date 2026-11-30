@@ -321,7 +321,7 @@ everyone keeps their password, which still works when the provider is down.
 
 1. At the provider, make a confidential client (a "web application") that uses the authorization
    code flow, with the redirect URI `{APP_URL}/auth/oidc/callback` exactly, for example
-   `https://ghar.example.com/auth/oidc/callback`. It needs the `openid` and `email` scopes. Leave
+   `https://ghar.example.com/auth/oidc/callback`. It needs the `openid`, `email` and `profile` scopes. Leave
    the subject as the provider's own id for the person, not their email or username.
 2. Set these and restart:
 
@@ -351,12 +351,21 @@ the provider's own id for the person, so a changed email on either side doesn't 
 with two-step sign-in on is still asked for their code. Disconnecting under Settings signs that
 member out on their other devices.
 
+**What is copied.** Each time someone signs in through the provider, or presses Connect, their
+name, birthday and picture here are set from what the provider says (the `name`, `birthdate` and
+`picture` claims, from the ID token or the UserInfo endpoint). What the provider leaves out stays
+as it is, so a change made under Settings → Profile lasts until the next sign-in through the
+provider that says otherwise. The email address is never changed from the provider. Someone who is
+asked for their two-step code is updated only when they press Connect. A picture kept somewhere
+other than the provider's own address has to be on the public internet.
+
 **Linking by email (`OIDC_LINK_BY_EMAIL=true`, off by default).** With it on, nobody has to press
 Connect: a first sign-in is linked to the account with the same email address, if the provider
 says the address is verified (`email_verified: true`) and that account has no two-step sign-in.
 Turn it on only if people can't change their own email address at the provider: some providers
 call every address verified, and there anyone who can set their email to a member's becomes that
-member here.
+member here. A provider that doesn't send `email_verified` as `true` (Entra ID sends none) links
+nobody by email: its people press Connect.
 
 **What you are trusting.** Whoever runs the provider can sign in as any member who has connected,
 an admin included, and with `OIDC_LINK_BY_EMAIL` on as any member without two-step sign-in. If you

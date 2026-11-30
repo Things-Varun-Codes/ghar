@@ -27,6 +27,12 @@ class ProfilePicture
 
     public function replace(User $user, UploadedFile $upload): void
     {
+        $this->store($user, (string) $upload->getRealPath());
+    }
+
+    /** @param  string  $path  a picture in a file on this machine */
+    public function store(User $user, string $path): void
+    {
         $previous = $user->avatar_key;
         $key = 'avatars/'.Str::uuid().'.webp';
 
@@ -35,7 +41,7 @@ class ProfilePicture
 
         try {
             try {
-                Image::load((string) $upload->getRealPath())
+                Image::load($path)
                     ->fit(Fit::Crop, self::SIZE, self::SIZE)
                     ->format('webp')
                     ->save($encoded);

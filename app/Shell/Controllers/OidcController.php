@@ -6,6 +6,7 @@ use App\Shell\Models\Invitation;
 use App\Shell\Models\User;
 use App\Shell\Services\Household;
 use App\Shell\Support\FlashToast;
+use App\Shell\Support\Sso\ProviderProfile;
 use App\Shell\Support\Sso\Sso;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -57,7 +58,7 @@ class OidcController
         return $this->toProvider($request, connecting: true);
     }
 
-    public function callback(Request $request, Household $household): RedirectResponse
+    public function callback(Request $request, Household $household, ProviderProfile $profile): RedirectResponse
     {
         abort_unless(Sso::enabled(), 404);
 
@@ -100,7 +101,7 @@ class OidcController
         $owner = User::query()->where('oidc_issuer', $issuer)->where('oidc_sub', $subject)->first();
 
         if ($invite) {
-            return $this->join($request, $invite, $identity, $owner, $issuer, $subject);
+            return $this->join($request, $invite, $identity, $owner, $issuer, $subject, $profile);
         }
 
         if ($user) {
@@ -109,6 +110,7 @@ class OidcController
             }
 
             $user->forceFill(['oidc_issuer' => $issuer, 'oidc_sub' => $subject])->save();
+            $profile->sync($user, $identity);
             // Named, so a shared computer signed in at the provider as someone else shows.
             FlashToast::success(rtrim('Connected as '.$identity->getEmail()).'.');
 
@@ -132,6 +134,9 @@ class OidcController
 
         Auth::login($user);
         $request->session()->regenerate();
+        // shortcut: someone stopped for their two-step code above keeps the profile they had; copy
+        // it after the code too if that is missed.
+        $profile->sync($user, $identity);
 
         return redirect()->intended(config('fortify.home'));
     }
@@ -155,7 +160,7 @@ class OidcController
      *
      * @param  array{token: string, name: string}  $invite
      */
-    private function join(Request $request, array $invite, Identity $identity, ?User $owner, string $issuer, string $subject): RedirectResponse
+    private function join(Request $request, array $invite, Identity $identity, ?User $owner, string $issuer, string $subject, ProviderProfile $profile): RedirectResponse
     {
         Auth::logout();
 
@@ -172,6 +177,8 @@ class OidcController
 
         Auth::login($user);
         $request->session()->regenerate();
+        // Reloaded: a user made in this request has no picture column to read yet.
+        $profile->sync($user->refresh(), $identity);
 
         return redirect()->route('dashboard');
     }
