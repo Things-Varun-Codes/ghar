@@ -23,6 +23,9 @@ git switch main && git pull
 npm run release:notes
 ```
 
+It stops when `.changes/` is empty, and while the newest version in `CHANGELOG.md` has only
+candidates ([Release candidates](#release-candidates) says how to add to that version).
+
 If something merged without an entry, or an entry reads badly, open a pull request that adds or
 edits the file in `.changes/` (title it `docs: …`). Don't edit `CHANGELOG.md`.
 
@@ -70,7 +73,8 @@ The script only saves typing. Without it:
 
 Before you push, check the commit: `node scripts/release.mjs check-tag 1.2.3 <the merged commit>`.
 The workflow runs the same check in its first job and publishes nothing unless the tag is on
-`main`, on the one commit that added the dated `## [1.2.3]` section.
+`main`, on the one commit that added the dated `## [1.2.3]` section, whose notes are still the ones on
+`main`.
 
 ## Release candidates
 

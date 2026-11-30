@@ -26,7 +26,8 @@ block. Line length doesn't matter; the release rewraps it.
 | `security` | A closed hole or a tightened default    | patch        |
 
 Add `breaking: true` under `type` when someone has to do something after they upgrade. The entry
-moves to **Upgrading**, the next release is a major version, and the detail must say what to do.
+moves to **Upgrading**, the next release is a major version, and the detail must say what to do. A pull request title with
+`!` needs a file with `breaking: true`, or the "Change file" check fails.
 
 ## Wording
 

@@ -2,7 +2,7 @@
 
 **Ghar** is a private, auth-gated, self-hosted web platform for a family or household. A secure
 shell (dashboard + OS chrome) hosts self-contained mini apps.
-Installed today: **Our History** (timeline, gallery, calendar), **Our Shelf** (lists the household
+Installed today: **Our History** (timeline, gallery, calendar, map), **Our Shelf** (lists the household
 defines: songs, films, places, books…) and **Our Exchange** (messages, postcards, citations, coupons, shared expenses). **The admin
 chooses which rooms a home has** at Admin → Rooms (`/admin/rooms`); a fresh install starts with none on.
 
@@ -35,8 +35,9 @@ Design: **`DESIGN.md`**. Everything else below guards against a real bug; the co
 - **Media URLs** are signed from the top of a fixed hour window (`SignedUrls`), so photos cache.
 - **Strict mode** is on outside production: eager-load, keep `#[Fillable]` complete. Models use
   `casts()` and `#[Fillable]`, not the array properties.
-- **Push** only through `PushDispatcher` (`toHousehold`, `toUsers`), after the transaction
-  commits. Reactions send nothing.
+- **Push** about what the household does goes only through `PushDispatcher` (`toHousehold`,
+  `toUsers`), after the transaction commits. Reactions send nothing. (The admin's Notifications
+  page and `notify:test` send their own test message.)
 - **Outbound fetches** of pasted addresses go through `SafeFetcher` (no private, loopback or
   metadata addresses); a failed fetch saves what was typed, never errors.
 - **Never indexable:** `robots.txt`, the robots meta tag and `X-Robots-Tag` (middleware and nginx)
@@ -168,7 +169,7 @@ it, so worktrees serve and smoke side by side. Open the URL `smoke-mcp` prints, 
 - **`.ignore` keeps the lockfiles and the two lucide data files out of ripgrep searches;** pass
   `--no-ignore` when you do need them.
 - **Search the big stylesheets instead of reading them.** `app.css`, `themes/history.css` and
-  `themes/mailbox.css` are 45–60 KB each; grep for the class or token you need.
+  `themes/mailbox.css` are 65–75 KB each; grep for the class or token you need.
 
 ## Testing
 
@@ -195,8 +196,8 @@ Five tiers; none replaces another. Start with [How to test locally](#how-to-test
   and auth route — `scripts/check-smoke-routes.mjs` fails if a GET route is neither listed nor on
   its skip-list.
 - **Fault-injection smoke — `npm run smoke-loadmore`.** Own `ghar_smoke_loadmore` database (same
-  seed) + `artisan serve` on 8877 (a worktree offsets both); forces transport failure and 5xx on the Corner Songs cursor
-  request and asserts the inline retry recovers. CI runs it on every pull request; run it locally
+  seed) + `artisan serve` on 8877 (a worktree offsets both); forces transport failure and 5xx on the Shelf Songs cursor
+  request, and transport failure on the History timeline's, and asserts each inline retry recovers. CI runs it on every pull request; run it locally
   when touching cursor pagination, the list footer or the pagination hook.
 - **Interactive — Playwright MCP.** Start with `npm run smoke-mcp` (rebuilds the bundle, serves the
   seeded data on `127.0.0.1:8000` or the worktree's own port; plain `artisan serve` serves a stale `public/build/`). **Required
@@ -206,12 +207,12 @@ Five tiers; none replaces another. Start with [How to test locally](#how-to-test
 
 **The loop.** Locally, run the tests for what you touched: `php artisan test --filter=…` or one
 test directory, and `npx vitest run <path>`. Then push and wait for CI with
-`gh pr checks <n> --watch` (about two minutes). The pre-push hook is a quick gate, under a minute:
+`gh pr checks <n> --watch` (about three minutes). The pre-push hook is a quick gate, under a minute:
 a clean tree, the `scripts/` checks, formatting of the files being pushed, and PHPStan, lint and
 types across the repo. It runs no tests. If a push goes through without it, the hooks are missing:
 `npm run dev-sync` installs them. `.github/workflows/ci.yml` runs the full set on every pull request and
 `main` requires it to pass: the `scripts/` checks, both dependency audits, formatting, types, lint,
-Vitest, the ESLint rule tests, Pint, PHPStan, the build, PHPUnit, both headless smokes and the
+Vitest, the ESLint rule and release script tests, the change-file check, Pint, PHPStan, the build, PHPUnit, both headless smokes and the
 production image. `npm run verify` runs that set (all but the image) locally in one command, several
 minutes; use it when you want everything green before opening a pull request. The interactive tier
 stays yours to run when it applies. Never use `--no-verify`.

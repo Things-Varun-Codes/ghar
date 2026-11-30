@@ -315,9 +315,10 @@ than 90 days are pruned weekly.
 ## Single sign-on
 
 Members can sign in through an OpenID Connect provider you already run: Authentik, Pocket ID,
-Authelia, Keycloak, Zitadel, Google and others. It is off until you set it up, and it is another
-way into an account that already exists: nobody gets an account by signing in at the provider, and
-everyone keeps their password, which still works when the provider is down.
+Authelia, Keycloak, Zitadel, Google and others. It is off until you set it up, and by default it is
+another way into an account that already exists: nobody gets an account by signing in at the
+provider, and everyone keeps their password, which still works when the provider is down
+([Only single sign-on](#only-single-sign-on) changes both).
 
 1. At the provider, make a confidential client (a "web application") that uses the authorization
    code flow, with the redirect URI `{APP_URL}/auth/oidc/callback` exactly, for example
@@ -348,8 +349,9 @@ exactly, a trailing slash included.
 **Who gets in.** Each member signs in with their password once and presses **Connect** under
 Settings → Two-step sign-in. From then on the button on the sign-in page signs them in. The link is
 the provider's own id for the person, so a changed email on either side doesn't matter. Someone
-with two-step sign-in on is still asked for their code. Disconnecting under Settings signs that
-member out on their other devices.
+with two-step sign-in on is still asked for their code. Disconnecting under Settings ends that
+member's other sessions; a device where they signed in with their password and ticked Remember me
+stays signed in.
 
 **What is copied.** Each time someone signs in through the provider, or presses Connect, their
 name, birthday and picture here are set from what the provider says (the `name`, `birthdate` and
@@ -361,7 +363,8 @@ other than the provider's own address has to be on the public internet.
 
 **Linking by email (`OIDC_LINK_BY_EMAIL=true`, off by default).** With it on, nobody has to press
 Connect: a first sign-in is linked to the account with the same email address, if the provider
-says the address is verified (`email_verified: true`) and that account has no two-step sign-in.
+says the address is verified (`email_verified: true`) and that account has no two-step sign-in
+and no link already.
 Turn it on only if people can't change their own email address at the provider: some providers
 call every address verified, and there anyone who can set their email to a member's becomes that
 member here. A provider that doesn't send `email_verified` as `true` (Entra ID sends none) links
@@ -371,7 +374,8 @@ nobody by email: its people press Connect.
 an admin included, and with `OIDC_LINK_BY_EMAIL` on as any member without two-step sign-in. If you
 rebuild the provider at the same address, people must get the same ids as before or they could
 land in each other's accounts; pointing `OIDC_ISSUER` at a different address leaves the old links
-unused.
+unused. An account linked at the old address is never linked again by email: its owner signs in
+with their password and presses Connect, so unset `OIDC_ONLY` before you change the issuer.
 
 **What is checked.** Ghar uses the authorization code flow with PKCE, state and a nonce, gives a
 sign-in ten minutes to finish, checks the ID token's signature against the provider's published
@@ -399,16 +403,19 @@ What changes:
 - The sign-in page shows only the provider's button. Forgot password, Settings → Password and
   Settings → Two-step sign-in are gone.
 - Ghar's own two-step code is no longer asked. A second step is the provider's job now.
-- A first sign-in always links by email, as with `OIDC_LINK_BY_EMAIL`, and for every account,
-  including an admin's and those that had two-step sign-in.
+- A first sign-in always links by email, as with `OIDC_LINK_BY_EMAIL`, for every account that
+  isn't linked yet, including an admin's and those that had two-step sign-in.
 - An invite asks for a name and then signs the person in at the provider. Their account is linked
-  to whoever signs in there, whatever email the provider has for them.
+  to whoever signs in there, whatever email the provider has for them. It is refused if that
+  sign-in, or its email address, already belongs to an account here.
 
 Before you set it:
 
-1. Set up single sign-on without it and sign in through the provider yourself.
-2. Have everyone sign in through the provider once, or press Connect in Settings. Until an account
-   is linked, whoever the provider calls the verified owner of its email address gets it.
+1. Set up single sign-on without it, press Connect under Settings → Two-step sign-in, and sign in
+   through the provider yourself.
+2. Have everyone press Connect too (with `OIDC_LINK_BY_EMAIL` on, signing in through the provider
+   once also links an account that has no two-step sign-in). Until an account is linked, whoever
+   the provider calls the verified owner of its email address gets it.
 3. Then set `OIDC_ONLY=true` and restart.
 
 Someone whose address at the provider differs from their address here, and who hasn't connected,
@@ -524,7 +531,8 @@ Start with `docker compose -f docker-compose.selfhost.yml logs app`.
 - **"That sign-in isn't connected to an account here."**: the person hasn't connected it yet. They
   sign in with their password and press Connect under Settings → Two-step sign-in. With
   `OIDC_LINK_BY_EMAIL` on it also means there is no account with that email, the provider didn't
-  say the email is verified, or the account has two-step sign-in. With `OIDC_ONLY` the message
+  say the email is verified, or the account has two-step sign-in or is already linked to another
+  sign-in. With `OIDC_ONLY` the message
   ends "Ask whoever runs this home…": the person's email at the provider doesn't match an account
   here or isn't verified there, or they need an invite.
 - **Someone lost the phone with their authenticator and their recovery codes**: turn two-step

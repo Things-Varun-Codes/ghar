@@ -19,7 +19,7 @@ signed record of that, and a list of the packages inside it (an SBOM). To check 
 run it:
 
 ```sh
-gh attestation verify oci://ghcr.io/things-varun-codes/ghar:1 --repo Things-Varun-Codes/ghar
+gh attestation verify oci://ghcr.io/things-varun-codes/ghar:2 --repo Things-Varun-Codes/ghar
 ```
 
 The latest image is also scanned every week for vulnerabilities in its system packages, and
@@ -37,7 +37,8 @@ what other people made.
   and the app manifest (which carries only the app's name) needs an account. There is no registration. Invite tokens are single-use, expire after 7 days and
   are stored only as hashes. Login, the two-step code and invite acceptance are rate-limited, and reset emails are throttled per address.
 - **Members from each other.** Notes, postcards, coupons and citations are visible only to the sender
-  and recipients; admins can't read them either. Editing or deleting a moment or list item takes its creator or
+  and recipients; admins can't read them either. A group's shared expenses are seen only by its
+  members, not by admins. Editing or deleting a moment or list item takes its creator or
   an admin. All of it is enforced on the server.
 - **Media.** Photos and videos are stored privately, on your own disk by default or in an
   S3-compatible bucket, and are served only through signed links that expire within two hours.

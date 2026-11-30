@@ -30,7 +30,7 @@ it are a few small apps for the things families keep track of together:
   recipes, anything), each with its own icon and its own word for done: loved, watched, visited,
   read.
 - **Our Exchange**: notes and postcards (pictures made from a prompt) to one or more people, coupons someone can redeem,
-  and citations. A citation is a joke traffic ticket, a mock
+  shared expenses within a group, and citations. A citation is a joke traffic ticket, a mock
   official form for an offence such as leaving wet towels on the bed, with a penalty the recipient
   can mark as paid.
 
@@ -88,12 +88,13 @@ docker compose -f docker-compose.selfhost.yml up -d
 docker compose -f docker-compose.selfhost.yml logs app | grep -A1 "Admin account created"
 ```
 
-Log in at <http://localhost:8080> with the password from the log and invite your family from
-Admin, Invites. [`DEPLOY.md`](./DEPLOY.md) covers HTTPS with Caddy, mail, S3-compatible storage,
+Log in at <http://localhost:8080> with the password from the log, turn on the rooms you want under
+Admin, Rooms (a new install has none), and invite your family from Admin, Invites. [`DEPLOY.md`](./DEPLOY.md) covers HTTPS with Caddy, mail, S3-compatible storage,
 backups, upgrades and running behind Cloudflare.
 
 Ghar works without any outside accounts. Optional extras: an image model of your choice for
-postcard pictures, and any Sentry-compatible error tracker.
+postcard pictures, single sign-on through your own identity provider, and any Sentry-compatible
+error tracker.
 
 ## What leaves your server
 
@@ -118,8 +119,9 @@ for these:
 - **Password check**: when someone sets a password, it is checked against a public list of breached
   passwords. Only the first five characters of its hash are sent.
 
-Off until you set them up: Cloudflare Workers AI, an error tracker and an
-S3-compatible bucket for media. Fonts are downloaded when the image is built and served by Ghar
+Off until you set them up: an image model for postcards (every prompt is sent to it), single
+sign-on (the server talks to your identity provider and fetches a member's picture from the
+address it gives), an error tracker and an S3-compatible bucket for media. Fonts are downloaded when the image is built and served by Ghar
 itself.
 
 ## Questions
@@ -132,8 +134,8 @@ deleting it takes an admin.
 
 **How do I add or remove a person?** An admin sends an invitation from Admin, Invites. The link
 works once and expires after 7 days; resending the invite replaces it. To remove someone, an admin
-deletes the account from Admin, Users. Ghar won't delete a person who still owns Our Shelf items or
-Our Exchange mail, and says what is in the way.
+removes them from Admin, Users: they can no longer sign in, what they made stays, and an admin can
+restore them. A former member who left nothing behind can also be deleted for good.
 
 **Does it work offline?** No. Its service worker only handles notifications, so every screen needs
 a connection to your server.
@@ -164,6 +166,9 @@ Every account uses the password `ghar-local-dev`:
 | `ravi@example.test`  | Ravi, an adult          |
 | `meera@example.test` | Meera, an adult         |
 | `kabir@example.test` | Kabir, the youngest one |
+
+Kabir has two-step sign-in on; [`CLAUDE.md`](./CLAUDE.md#how-to-test-locally) has the command that
+prints his code.
 
 Outgoing mail shows up in Mailpit at <http://127.0.0.1:8025>.
 

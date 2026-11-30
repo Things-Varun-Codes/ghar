@@ -12,9 +12,9 @@ them. The shipped CSS and components are the source of truth.
 
 - **One house, many rooms.** Chrome is the same everywhere: the frame and sheet (`.shell-frame`,
   `.shell-sheet`), page titles (`.page-h1`), pill buttons, 12px fields, 16px cards, list order
-  (tabs, then count, search and sort). Character lives on each room's own objects.
+  (tabs, then search and sort). Character lives on each room's own objects.
 - **Three faces**, registered through `fonts:` in `vite.config.ts`, never `@import`. Atkinson
-  Hyperlegible Next for reading: 300 (Home's date only) and 400; dates and years stay in it.
+  Hyperlegible Next for reading: 300 (Home's date only), 400, and 600 for small headings and what is current; dates and years stay in it.
   Fraunces 600 (`--font-display`, `--weight-display`) for the wordmark and titles, upright only.
   Kalam (`--font-hand`) for what someone wrote in Our Exchange: notes, coupons, citations; it has
   no italic, so it is never slanted. Elsewhere, italic means "filled in". No fourth face, no text
@@ -26,15 +26,15 @@ them. The shipped CSS and components are the source of truth.
   (`--shell-action`) is the only colour for what you press and where you are; `--shell-accent` is
   its pale wash for what is selected and never fills a button. `--magnet-*` marks people on Home
   and nothing else. Destructive stays outlined until the final confirm. No side stripes.
-- **Shapes and depth:** the `--radius-*` tokens only. Cards are flat at rest; only Home's paper
-  slips and floating layers cast a shadow. A fill moves toward the ink on hover (darker by day, lighter by night), never away from it.
+- **Shapes and depth:** the `--radius-*` tokens only. Cards are flat at rest; only paper (Home's
+  slips, Our Exchange's notes, forms and expense slip) and floating layers cast a shadow. A fill moves toward the ink on hover (darker by day, lighter by night), never away from it.
 - **Shared recipes, not copies:** `.shell-press` (buttons), `.shell-field`, `.shell-lift` (a card
   that opens something), `.shell-hit-44` (every tap is at least 44px), `.shell-card-stretch` +
   `.shell-card-link` (a card opens from anywhere on it). Breakpoints are `@variant md` / `lg` in CSS
   and `useIsPhone()` / `useHasSidebar()` in TSX; layers are the `--z-*` tokens.
 - **A person has a face.** `PersonAvatar` sits before every name, as decoration beside a printed
   first name. The one exception is a History timeline card, where the face on the rail is the only
-  "who". The Exchange's forms name people in ink, with no faces.
+  "who". The Exchange's forms choose people by face.
 - **No emoji in the UI**, except History's fixed reaction set. `HeartMark` is the one drawn mark.
 - **Ghar's own mark** (the roof over a heart) is `public/favicon.svg` and nothing else: the tab,
   `AppMark` beside the name in the header, sidebar and sign-in page, and the loading screen all
@@ -100,7 +100,7 @@ sets in its scope (`--list-nav-*`, `--form-sheet-*`) or classes the caller passe
   whose title may not fit the top bar keeps it visible. Desktop shows the `h1`.
 - **Adding** the page's main thing is a `Fab` (round coral +, bottom corner), not a header button.
 - **States:** a slow, empty or failing surface uses `LoadingState`, `EmptyState`, `ErrorState`.
-- **Lists** follow one order: `SegmentedTabs`, then `ListNavBand` (count, search, sort), then rows.
+- **Lists** follow one order: `SegmentedTabs` (with counts where they help), then `ListNavBand` (search, filter, sort), then rows.
 - **Tabs** (`SegmentedTabs`) are the page's top tabs: below `lg` a bar under the top bar that sticks
   there, ink with a coral line for the current one. They come first in the page so they meet the
   top bar. A filter inside a tab is `look="pill"`, so the two levels never look alike.
