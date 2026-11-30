@@ -78,41 +78,29 @@ A release candidate rehearses a version before it is published: `v1.2.3-rc.1`, t
 on, then `v1.2.3` itself. Its tag publishes only `:1.2.3-rc.1`, leaves `:1`, `:1.2` and `:latest`
 alone, uses the `1.2.3` changelog section and marks the GitHub release as a pre-release.
 
+After step 3 of [Cut a release](#cut-a-release), `npm run release:rc` tags the release commit as the
+next candidate and pushes it. It reads the tags to pick the number: `-rc.1` when the version has
+none, otherwise one past the highest.
+
 **The version stays the same until it is published.** A version that only has `-rc` tags has not
 been released, so the next candidate is the next number of that same version, never the first
-candidate of a new one. Asked for "a new RC", work out which case you are in before anything else:
+candidate of a new one. Asked for "a new RC", there are three cases, and the scripts tell you which
+one you are in:
 
-```sh
-git fetch --tags origin main
-git show origin/main:CHANGELOG.md | grep -m1 '^## \['   # the newest section, say [1.2.3]
-git tag -l 'v1.2.3' 'v1.2.3-rc.*'                         # its tags
-```
-
-- **`v1.2.3` exists.** That version is published. The candidate is for the next version: do steps 1
-  to 3 of [Cut a release](#cut-a-release), then tag `-rc.1` as below. If `npm run release:notes`
-  names a version that already has `-rc` tags from an attempt that was abandoned, those numbers
-  are used up: continue from the highest.
-- **Only `v1.2.3-rc.N` tags exist, and nothing has merged since.** There is nothing new to rehearse.
-  Say so instead of tagging the same commit again.
-- **Only `v1.2.3-rc.N` tags exist, and pull requests have merged since.** They belong in 1.2.3.
-  Don't run `npm run release` as it is: it sees 1.2.3 in `CHANGELOG.md`, counts from there and
-  prepares 1.3.0 for what is still 1.2.3.
+- **The newest version in `CHANGELOG.md` is published** (`v1.2.3` exists). The candidate is for the
+  next version: do steps 1 to 3 of [Cut a release](#cut-a-release), then `npm run release:rc`.
+- **It only has candidates, and nothing has merged since.** There is nothing new to rehearse:
+  `npm run release:rc` says the commit is already `v1.2.3-rc.N` and stops.
+- **It only has candidates, and pull requests have merged since.** They belong in 1.2.3.
+  `npm run release` refuses here, because it would count from 1.2.3 and prepare 1.3.0 for what is
+  still 1.2.3.
     1. Open a pull request titled `chore: take 1.2.3 back to unreleased` that removes the
        `## [1.2.3]` section from `CHANGELOG.md` and restores its change files in `.changes/`, next
        to the new ones (`git show <the release commit>^:.changes/<file>` has each one). Edit them
        so the section reads right for someone coming from the last published version. Merge it.
     2. `npm run release:notes` must now say 1.2.3. If it names another version, prepare with
        `npm run release -- --version 1.2.3`.
-    3. Do steps 2 and 3 of [Cut a release](#cut-a-release), then tag `-rc.N+1` as below.
-
-**Tag it.** The tag goes on the commit that added the dated section, like the release itself:
-
-```sh
-git fetch origin main
-node scripts/release.mjs check-tag 1.2.3 <the merged commit>
-git tag v1.2.3-rc.2 <the merged commit>
-git push origin v1.2.3-rc.2
-```
+    3. Do steps 2 and 3 of [Cut a release](#cut-a-release), then `npm run release:rc`.
 
 When the candidate is good and nothing has merged since, publish with `npm run release:tag`.
 
@@ -120,10 +108,6 @@ When the candidate is good and nothing has merged since, publish with `npm run r
 
 - **`npm run release` says there is nothing to release.** No change files are on `main`. Add one
   through a pull request first.
-- **`fatal: a branch named 'release/v1.2.3' already exists`.** A local branch is left from an
-  earlier attempt at the same version, which every candidate after the first has. If its pull
-  request is merged or closed, delete it (`git branch -D release/v1.2.3`) and run
-  `npm run release` again.
 - **It couldn't open the pull request.** The branch is pushed. Open the pull request from
   `release/v1.2.3` yourself, with the title it printed.
 - **The tag is on the wrong commit.** The workflow's first job fails and nothing is published, but

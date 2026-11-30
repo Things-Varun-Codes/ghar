@@ -5,6 +5,7 @@ import {
     insertSection,
     isChangeFile,
     latestVersion,
+    nextCandidate,
     nextVersion,
     parseChange,
     pullRequestProblems,
@@ -258,4 +259,19 @@ test('a release that was taken back and made again is only its later commit', ()
         /taken back/,
     );
     assert.equal(releaseCommitProblem('1.3.0', LOG, BEFORE, LOG), null);
+});
+
+test('a release candidate takes the next number of its own version', () => {
+    assert.equal(nextCandidate('2.3.0', ['']), 'v2.3.0-rc.1');
+    assert.equal(
+        nextCandidate('2.3.0', [
+            'v2.3.0-rc.1',
+            'v2.3.0-rc.10',
+            'v2.3.0-rc.2',
+            'v2.2.0-rc.40',
+            'v2.3.0-rc.x',
+            'v12.3.0-rc.50',
+        ]),
+        'v2.3.0-rc.11',
+    );
 });

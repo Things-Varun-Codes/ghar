@@ -14,7 +14,8 @@
 //                  request (--version 2.0.0 overrides the version; --no-pr edits the files
 //                  in place and stops)
 //   tag            after that pull request is merged: tag its commit and push the tag,
-//                  which starts .github/workflows/release.yml
+//                  which starts .github/workflows/release.yml (--rc tags the next release
+//                  candidate, v1.2.3-rc.N, instead of v1.2.3)
 //
 // Node built-ins only, so `check` runs in CI without npm install.
 
@@ -34,6 +35,7 @@ import {
     isChangeFile,
     latestVersion,
     newMajor,
+    nextCandidate,
     nextVersion,
     parseChange,
     pullRequestProblems,
@@ -175,6 +177,17 @@ function prepare() {
         }
 
         git('fetch', '--quiet', '--tags', 'origin', 'main');
+
+        // Preparing now would count from a version nobody has yet and skip a number: what
+        // has merged since its candidates belongs in it.
+        const last = latestVersion(git('show', 'origin/main:CHANGELOG.md'));
+
+        if (!tagExists(`v${last}`)) {
+            throw new Error(
+                `${last} is in CHANGELOG.md on main but was never published (there is no v${last} tag). For another candidate of it run \`npm run release:rc\`. To add what has merged since, take it back to unreleased first: RELEASE.md, "Release candidates".`,
+            );
+        }
+
         git('switch', '--quiet', '--detach', 'origin/main');
     }
 
@@ -232,7 +245,9 @@ function prepare() {
 
     const branch = `release/${tag}`;
     const title = `chore: release ${version}`;
-    git('switch', '--quiet', '-c', branch);
+    // -C: a candidate's version is prepared more than once, and each earlier time leaves a
+    // local branch of this name behind.
+    git('switch', '--quiet', '-C', branch);
     git('add', '--all', 'CHANGELOG.md', '.changes', '.env.selfhost.example');
     run('git', 'commit', '--quiet', '-m', title);
     run('git', 'push', '--set-upstream', 'origin', branch);
@@ -306,11 +321,11 @@ function assertReleaseCommit(version, commit) {
 function tag() {
     git('fetch', '--quiet', '--tags', 'origin', 'main');
     const version = latestVersion(git('show', 'origin/main:CHANGELOG.md'));
-    const name = `v${version}`;
+    const candidate = flag('--rc');
 
-    if (tagExists(name)) {
+    if (tagExists(`v${version}`)) {
         throw new Error(
-            `${name} is the newest version in CHANGELOG.md on main and is already tagged. Merge a release pull request first (npm run release).`,
+            `v${version} is the newest version in CHANGELOG.md on main and is already tagged. Merge a release pull request first (npm run release).`,
         );
     }
 
@@ -334,6 +349,17 @@ function tag() {
     }
 
     const where = assertReleaseCommit(version, commit);
+    const candidates = git('tag', '--list', `v${version}-rc.*`).split('\n');
+    const name = candidate ? nextCandidate(version, candidates) : `v${version}`;
+    const already = git('tag', '--points-at', commit)
+        .split('\n')
+        .find((tag) => candidates.includes(tag) && tag !== '');
+
+    if (candidate && already) {
+        throw new Error(
+            `${where} is already ${already}, and nothing has been released onto main since. To rehearse what has merged after it, take ${version} back to unreleased first: RELEASE.md, "Release candidates".`,
+        );
+    }
 
     console.log(`Tagging ${where} as ${name} and pushing it.`);
     git('tag', name, commit);
