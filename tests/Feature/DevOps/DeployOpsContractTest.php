@@ -60,6 +60,7 @@ class DeployOpsContractTest extends TestCase
         foreach ([
             'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT', 'SENTRY_LARAVEL_DSN', 'MEDIA_DISK',
             'IMAGE_AI_PROVIDER', 'IMAGE_AI_URL', 'IMAGE_AI_KEY', 'IMAGE_AI_MODEL', 'IMAGE_AI_SIZE', 'PHOTON_URL', 'MAP_TILES_URL',
+            'OIDC_ISSUER', 'OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET', 'OIDC_LABEL', 'OIDC_LINK_BY_EMAIL', 'OIDC_ONLY',
         ] as $key) {
             $this->assertStringContainsString("{$key}: \${{$key}:-", $content);
         }

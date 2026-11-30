@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Actions\Fortify\EnumerationResistantPasswordResetLinkResponse;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Shell\Support\Sso\Sso;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
 use Inertia\Inertia;
@@ -29,6 +30,8 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::loginView(fn (Request $request) => Inertia::render('Shell/Pages/Auth/Login', [
             'status' => $request->session()->get('status'),
+            'sso' => Sso::label(),
+            'passwords' => ! Sso::only(),
         ]));
 
         Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('Shell/Pages/Auth/ForgotPassword', [

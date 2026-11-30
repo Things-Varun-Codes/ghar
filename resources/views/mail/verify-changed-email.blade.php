@@ -9,7 +9,7 @@
     </a>
 
     <p style="margin:24px 0 0;font-size:14px;color:#7A716A;">
-        Didn't ask for this? Sign in and change your password right away. Someone may have access to your account.
+        Didn't ask for this? Don't confirm it. Someone may have access to your account: {{ \App\Shell\Support\Sso\Sso::only() ? 'tell whoever runs '.config('app.name').' right away' : 'sign in and change your password right away' }}.
     </p>
 
     <p style="margin:16px 0 0;font-size:12px;color:#7A716A;word-break:break-all;">

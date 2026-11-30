@@ -17,6 +17,8 @@ updates:
     groups:
       minor-and-patch:
         update-types: ['minor', 'patch']
+        # Checks who may sign in, so it is pinned and its updates are read one at a time.
+        exclude-patterns: ['socialiteproviders/openidconnect']
 
   - package-ecosystem: 'npm'
     directory: '/'

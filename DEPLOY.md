@@ -312,6 +312,107 @@ than 90 days are pruned weekly.
 
 ---
 
+## Single sign-on
+
+Members can sign in through an OpenID Connect provider you already run: Authentik, Pocket ID,
+Authelia, Keycloak, Zitadel, Google and others. It is off until you set it up, and it is another
+way into an account that already exists: nobody gets an account by signing in at the provider, and
+everyone keeps their password, which still works when the provider is down.
+
+1. At the provider, make a confidential client (a "web application") that uses the authorization
+   code flow, with the redirect URI `{APP_URL}/auth/oidc/callback` exactly, for example
+   `https://ghar.example.com/auth/oidc/callback`. It needs the `openid` and `email` scopes. Leave
+   the subject as the provider's own id for the person, not their email or username.
+2. Set these and restart:
+
+    ```
+    OIDC_ISSUER=https://auth.example.com/application/o/ghar/
+    OIDC_CLIENT_ID=...
+    OIDC_CLIENT_SECRET=...
+    OIDC_LABEL=Sign in with Authentik
+    ```
+
+`OIDC_ISSUER` is the `issuer` value in the provider's `/.well-known/openid-configuration`, copied
+exactly, a trailing slash included.
+
+| Provider  | `OIDC_ISSUER`                                        |
+| --------- | ---------------------------------------------------- |
+| Authentik | `https://auth.example.com/application/o/<slug>/`     |
+| Pocket ID | `https://id.example.com`                             |
+| Authelia  | `https://auth.example.com`                           |
+| Keycloak  | `https://auth.example.com/realms/<realm>`            |
+| Zitadel   | `https://<instance>.zitadel.cloud`                   |
+| Google    | `https://accounts.google.com`                        |
+| Entra ID  | `https://login.microsoftonline.com/<tenant-id>/v2.0` |
+
+**Who gets in.** Each member signs in with their password once and presses **Connect** under
+Settings → Two-step sign-in. From then on the button on the sign-in page signs them in. The link is
+the provider's own id for the person, so a changed email on either side doesn't matter. Someone
+with two-step sign-in on is still asked for their code. Disconnecting under Settings signs that
+member out on their other devices.
+
+**Linking by email (`OIDC_LINK_BY_EMAIL=true`, off by default).** With it on, nobody has to press
+Connect: a first sign-in is linked to the account with the same email address, if the provider
+says the address is verified (`email_verified: true`) and that account has no two-step sign-in.
+Turn it on only if people can't change their own email address at the provider: some providers
+call every address verified, and there anyone who can set their email to a member's becomes that
+member here.
+
+**What you are trusting.** Whoever runs the provider can sign in as any member who has connected,
+an admin included, and with `OIDC_LINK_BY_EMAIL` on as any member without two-step sign-in. If you
+rebuild the provider at the same address, people must get the same ids as before or they could
+land in each other's accounts; pointing `OIDC_ISSUER` at a different address leaves the old links
+unused.
+
+**What is checked.** Ghar uses the authorization code flow with PKCE, state and a nonce, gives a
+sign-in ten minutes to finish, checks the ID token's signature against the provider's published
+keys (RS256, ES256 and EdDSA among others), and refuses a token made for another issuer or another
+client, or one that has expired.
+
+**What it needs.**
+
+- The issuer must use `https`, also on your own network (plain `http` only on `localhost`). A
+  certificate from a private authority has to be trusted inside the container.
+- The server talks to the provider directly, so the container must be able to reach the issuer's
+  address, and their clocks must agree to within a minute.
+- `SESSION_SAME_SITE` must stay `lax`: with `strict` the browser drops the session on the way back.
+
+Signing out of Ghar doesn't sign anyone out at the provider, and signing out there doesn't end a
+Ghar session. Removing someone under Admin → Users does.
+
+### Only single sign-on
+
+`OIDC_ONLY=true` turns password sign-in off: the provider is the one way in. It does nothing unless
+the issuer, client id and secret are set too, so a half-finished setup keeps its passwords.
+
+What changes:
+
+- The sign-in page shows only the provider's button. Forgot password, Settings → Password and
+  Settings → Two-step sign-in are gone.
+- Ghar's own two-step code is no longer asked. A second step is the provider's job now.
+- A first sign-in always links by email, as with `OIDC_LINK_BY_EMAIL`, and for every account,
+  including an admin's and those that had two-step sign-in.
+- An invite asks for a name and then signs the person in at the provider. Their account is linked
+  to whoever signs in there, whatever email the provider has for them.
+
+Before you set it:
+
+1. Set up single sign-on without it and sign in through the provider yourself.
+2. Have everyone sign in through the provider once, or press Connect in Settings. Until an account
+   is linked, whoever the provider calls the verified owner of its email address gets it.
+3. Then set `OIDC_ONLY=true` and restart.
+
+Someone whose address at the provider differs from their address here, and who hasn't connected,
+can't get in while it is on.
+
+**Getting back in.** If the provider breaks, unset `OIDC_ONLY` and restart. Passwords and two-step
+sign-in are stored untouched, so everyone signs in as before. Someone invited while it was on has
+no password they know: they use "Forgot password". People who were already signed in stay signed
+in when you set it.
+
+**What you are trusting.** With `OIDC_ONLY` the provider alone decides who is whom, admins included,
+and nothing in Ghar stands between it and an account.
+
 ## Behind Cloudflare
 
 Cloudflare in front of Ghar is optional. If you use it:
@@ -406,6 +507,17 @@ Start with `docker compose -f docker-compose.selfhost.yml logs app`.
   creates the admin. If `GHAR_ADMIN_EMAIL` was empty, set it and run `up -d` again. If you lost the
   password, use "Forgot password" on the login page; with `MAIL_MAILER=log` the reset link is in
   the app log.
+- **"Single sign-on didn't work. Try again."**: the reason is in
+  the app log. The usual ones: `OIDC_ISSUER` isn't the provider's issuer exactly (the log says
+  `Invalid issuer`), the redirect URI at the provider isn't
+  `{APP_URL}/auth/oidc/callback`, the client secret is wrong, the container can't reach the
+  provider, or the sign-in took longer than ten minutes.
+- **"That sign-in isn't connected to an account here."**: the person hasn't connected it yet. They
+  sign in with their password and press Connect under Settings → Two-step sign-in. With
+  `OIDC_LINK_BY_EMAIL` on it also means there is no account with that email, the provider didn't
+  say the email is verified, or the account has two-step sign-in. With `OIDC_ONLY` the message
+  ends "Ask whoever runs this home…": the person's email at the provider doesn't match an account
+  here or isn't verified there, or they need an invite.
 - **Someone lost the phone with their authenticator and their recovery codes**: turn two-step
   sign-in off for them with `docker compose -f docker-compose.selfhost.yml exec app php artisan ghar:two-factor-off their@email`, and they
   sign in with their password alone. They can turn it on again under Settings.
@@ -457,6 +569,9 @@ below. A self-host install only needs the few in `.env.selfhost.example`, becaus
 - `TELESCOPE_ENABLED`: `false`. Telescope only loads when `APP_ENV=local`.
 - `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT`: generated on first start when empty.
   Changing them signs every device out of notifications.
+- `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_LABEL`,
+  `OIDC_LINK_BY_EMAIL`, `OIDC_ONLY`: see
+  [Single sign-on](#single-sign-on).
 - `PHOTON_URL`, `MAP_TILES_URL`, `IMAGE_AI_PROVIDER`, `IMAGE_AI_URL`, `IMAGE_AI_KEY`,
   `IMAGE_AI_MODEL`, `IMAGE_AI_SIZE`: see
   [Optional features](#optional-features).
@@ -522,6 +637,12 @@ TELESCOPE_ENABLED=
 VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
 VAPID_SUBJECT=
+OIDC_ISSUER=
+OIDC_CLIENT_ID=
+OIDC_CLIENT_SECRET=
+OIDC_LABEL=
+OIDC_LINK_BY_EMAIL=
+OIDC_ONLY=
 PHOTON_URL=
 MAP_TILES_URL=
 IMAGE_AI_PROVIDER=

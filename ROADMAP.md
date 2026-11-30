@@ -5,7 +5,7 @@ when work lands, delete lines when they stop being true.
 
 ## Shipped
 
-- **Shell** — Fortify auth with optional two-step sign-in (authenticator app, recovery codes), invite-only onboarding, Spatie roles, admin UI, settings, PWA, Web Push + email notifications (`Notify::send()`), household
+- **Shell** — Fortify auth with optional two-step sign-in (authenticator app, recovery codes), optional single sign-on through the household's own OpenID Connect provider, invite-only onboarding, Spatie roles, admin UI, settings, PWA, Web Push + email notifications (`Notify::send()`), household
   membership and per-app permissions, auth-gated `/go/{code}` short links (for NFC tags), `/healthz`,
   Sentry-compatible error reporting.
 - **Our History** — timeline, gallery (PhotoSwipe), calendar view, a map of its places, TipTap editor with Shelf
@@ -77,4 +77,10 @@ ceiling.
   and restore"); there is no in-app download of your data yet.
 - **User offboarding.** Corner/Mailbox user FKs are `restrictOnDelete()` — deleting a user who owns
   rows is refused; `invitations.invited_by_user_id` nulls on delete.
+- **The identity provider is trusted.** With single sign-on configured, whoever runs the provider
+  can sign in as any member who connected to it (with `OIDC_LINK_BY_EMAIL`, as any member without
+  two-step sign-in). `OIDC_ONLY` turns password sign-in and Ghar's two-step sign-in off and leaves both
+  to the provider. Nobody gets an account
+  without an invite, signing out is local to Ghar (no RP-initiated or back-channel logout), and there is one
+  provider per install.
 - **Roles come only from Spatie.** There is no `is_admin` column.

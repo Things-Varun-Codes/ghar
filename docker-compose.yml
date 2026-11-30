@@ -106,6 +106,15 @@ services:
       SENTRY_LARAVEL_DSN: ${SENTRY_LARAVEL_DSN:-}
       SENTRY_BROWSER_DSN: ${SENTRY_BROWSER_DSN:-}
 
+      # Optional. Single sign-on through your own OpenID Connect provider; on when
+      # the first three are set. See DEPLOY.md "Single sign-on".
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_LABEL: ${OIDC_LABEL:-}
+      OIDC_LINK_BY_EMAIL: ${OIDC_LINK_BY_EMAIL:-}
+      OIDC_ONLY: ${OIDC_ONLY:-}
+
       # Optional. Place search; empty uses the public Photon at photon.komoot.io.
       PHOTON_URL: ${PHOTON_URL:-}
       # Optional. Map tiles; empty uses tiles.openfreemap.org.

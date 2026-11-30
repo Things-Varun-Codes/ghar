@@ -20,8 +20,8 @@ import { navIconFor, navIcons } from '@/Shell/Components/bottom-bar';
 import type { ShellNavItem } from '@/Shell/Components/shell-nav';
 import {
     ADMIN_ITEMS,
-    SETTINGS_ITEMS,
     isRouteActive,
+    settingsItems,
 } from '@/Shell/Components/shell-nav';
 import type { Auth } from '@/types/auth';
 import type { MiniApp } from '@/types/miniapp';
@@ -31,6 +31,7 @@ type SharedProps = {
     name: string;
     miniApps?: MiniApp[];
     version?: { label: string; url: string | null } | null;
+    passwordSignIn?: boolean;
 };
 
 export default function Sidebar() {
@@ -38,9 +39,8 @@ export default function Sidebar() {
     const user = props.auth.user;
     const isAdmin = user?.roles?.includes('admin') ?? false;
 
-    const settingsHasActive = SETTINGS_ITEMS.some((i) =>
-        isRouteActive(url, i.href),
-    );
+    const settings = settingsItems(props.passwordSignIn ?? true);
+    const settingsHasActive = settings.some((i) => isRouteActive(url, i.href));
     const adminHasActive = ADMIN_ITEMS.some((i) => isRouteActive(url, i.href));
 
     return (
@@ -106,7 +106,7 @@ export default function Sidebar() {
                     label="Settings"
                     icon={<Settings size={18} strokeWidth={1.5} />}
                     open={settingsHasActive}
-                    items={SETTINGS_ITEMS}
+                    items={settings}
                     url={url}
                 />
 

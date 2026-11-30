@@ -84,6 +84,10 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->ip());
         });
 
+        RateLimiter::for('oidc', function (Request $request) {
+            return Limit::perMinute(20)->by($request->ip());
+        });
+
         RateLimiter::for('admin-mutations', Limits::perUser(30));
 
         RateLimiter::for('invite-create', Limits::perUser(10));
