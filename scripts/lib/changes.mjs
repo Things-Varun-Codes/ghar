@@ -267,8 +267,9 @@ export function renderSection(version, date, changes) {
 export function nextCandidate(version, tags) {
     const taken = tags
         .filter((tag) => tag.startsWith(`v${version}-rc.`))
-        .map((tag) => Number(tag.slice(`v${version}-rc.`.length)))
-        .filter(Number.isInteger);
+        .map((tag) => tag.slice(`v${version}-rc.`.length))
+        .filter((number) => /^\d+$/.test(number))
+        .map(Number);
 
     return `v${version}-rc.${Math.max(0, ...taken) + 1}`;
 }

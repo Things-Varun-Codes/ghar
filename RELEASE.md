@@ -84,8 +84,9 @@ none, otherwise one past the highest.
 
 **The version stays the same until it is published.** A version that only has `-rc` tags has not
 been released, so the next candidate is the next number of that same version, never the first
-candidate of a new one. Asked for "a new RC", there are three cases, and the scripts tell you which
-one you are in:
+candidate of a new one. Asked for "a new RC", there are three cases. The scripts stop in the last two;
+whether anything has merged since the candidate (`git log <the release commit>..origin/main`) tells
+those two apart:
 
 - **The newest version in `CHANGELOG.md` is published** (`v1.2.3` exists). The candidate is for the
   next version: do steps 1 to 3 of [Cut a release](#cut-a-release), then `npm run release:rc`.

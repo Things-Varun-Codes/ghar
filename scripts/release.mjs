@@ -94,6 +94,17 @@ function plan() {
     }
 
     const changelog = readFileSync(CHANGELOG, 'utf8');
+
+    // Planning now would count from a version nobody has yet and skip a number: what has
+    // merged since its candidates belongs in it. A changelog with no version has no such case.
+    const last = /^## \[(\d+\.\d+\.\d+)\]/m.exec(changelog)?.[1];
+
+    if (last && !tagExists(`v${last}`)) {
+        throw new Error(
+            `${last} is in CHANGELOG.md but was never published (there is no v${last} tag; run \`git fetch --tags\` if that is wrong). To publish it run \`npm run release:tag\`. For another candidate of it run \`npm run release:rc\`. To add what has merged since, take it back to unreleased first: RELEASE.md, "Release candidates".`,
+        );
+    }
+
     const version =
         option('--version') ?? nextVersion(latestVersion(changelog), changes);
 
@@ -177,17 +188,6 @@ function prepare() {
         }
 
         git('fetch', '--quiet', '--tags', 'origin', 'main');
-
-        // Preparing now would count from a version nobody has yet and skip a number: what
-        // has merged since its candidates belongs in it.
-        const last = latestVersion(git('show', 'origin/main:CHANGELOG.md'));
-
-        if (!tagExists(`v${last}`)) {
-            throw new Error(
-                `${last} is in CHANGELOG.md on main but was never published (there is no v${last} tag). For another candidate of it run \`npm run release:rc\`. To add what has merged since, take it back to unreleased first: RELEASE.md, "Release candidates".`,
-            );
-        }
-
         git('switch', '--quiet', '--detach', 'origin/main');
     }
 
@@ -363,7 +363,16 @@ function tag() {
 
     console.log(`Tagging ${where} as ${name} and pushing it.`);
     git('tag', name, commit);
-    run('git', 'push', 'origin', name);
+
+    try {
+        run('git', 'push', 'origin', name);
+    } catch (error) {
+        // A tag that exists only here would make the next run believe it was published.
+        git('tag', '--delete', name);
+
+        throw error;
+    }
+
     console.log(
         `\n${name} is pushed. The Release workflow builds and publishes it.`,
     );
