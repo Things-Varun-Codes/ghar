@@ -5,15 +5,15 @@ when work lands, delete lines when they stop being true.
 
 ## Shipped
 
-- **Shell** — Fortify auth with optional two-step sign-in (authenticator app, recovery codes), optional single sign-on through the household's own OpenID Connect provider, invite-only onboarding, Spatie roles, admin UI, settings, PWA, Web Push + email notifications (`Notify::send()`), household
+- **Shell** — Fortify auth with optional two-step sign-in (authenticator app, recovery codes), optional single sign-on through the household's own OpenID Connect provider, invite-only onboarding, removing and restoring former members, Spatie roles, admin UI, settings, PWA, Web Push + email notifications (`Notify::send()`), household
   membership and per-app permissions, auth-gated `/go/{code}` short links (for NFC tags), `/healthz`,
   Sentry-compatible error reporting.
 - **Our History** — timeline, gallery (PhotoSwipe), calendar view, a map of its places, TipTap editor with Shelf
   cross-link pills, media on local disk or any S3 bucket, typed or OpenStreetMap locations.
 - **Our Shelf** — lists the household makes itself (name, any lucide icon, done word), items
   with a name, notes, link, picture and place, generic link previews behind fetch guards, a picture
-  proxy, Open in Maps, deferred-delete Undo.
-- **Our Exchange** — messages, AI postcards (any image model), citations, coupons, shared expenses (groups, equal or exact splits, simplified debts, settle up, an activity log).
+  proxy, Open in Maps, deferred-delete Undo, each person's own list order.
+- **Our Exchange** — messages, AI postcards (any image model), citations, coupons, shared expenses (groups, categories suggested from the title, equal or exact splits, simplified debts, balances, settle up, an activity log).
 - **Rooms the admin chooses** — Admin → Rooms turns History, Shelf and Exchange on or off at runtime
   (data kept), and Exchange's five entry types individually. A fresh install starts with none on; an
   upgrade keeps what it had.
@@ -36,7 +36,7 @@ A branching question game: one member authors, another plays.
 - Progress persists in the DB (survives refresh and session expiry). A final reveal screen is
   reachable only once the run is complete.
 - Fully self-contained under `app/MiniApps/TreasureHunt/` + `resources/js/MiniApps/TreasureHunt/`;
-  follow CLAUDE.md "Adding a new mini app".
+  follow "A new room" in CLAUDE.md.
 
 ### Corner soft deletes and durable Undo
 
@@ -67,7 +67,6 @@ ceiling.
 - **Treasure Hunt → Our History** — a completed hunt creates a History event, through a shell-level
   contract (event/listener or service), never a cross-app import.
 - **Notification preferences** — per-channel opt-out UI.
-- **History map view** — `location_lat/lng` already exists.
 
 ## Accepted risks and decisions
 
@@ -75,8 +74,10 @@ ceiling.
 - **Signed media links work for anyone until they expire** (within two hours), like any presigned URL.
 - **No built-in export.** Backups are `pg_dump` plus the media volume or bucket (DEPLOY.md "Backups
   and restore"); there is no in-app download of your data yet.
-- **User offboarding.** Corner/Mailbox user FKs are `restrictOnDelete()` — deleting a user who owns
-  rows is refused; `invitations.invited_by_user_id` nulls on delete.
+- **User offboarding.** Removing someone makes them a former member: their things stay and Admin →
+  Users can restore them. Deleting for good is only for a former member who left nothing behind:
+  the user FKs that hold shared content are `restrictOnDelete()` and rooms register them with
+  `UserOwnedContent`; `invitations.invited_by_user_id` nulls on delete.
 - **The identity provider is trusted.** With single sign-on configured, whoever runs the provider
   can sign in as any member who connected to it (with `OIDC_LINK_BY_EMAIL`, as any member without
   two-step sign-in). `OIDC_ONLY` turns password sign-in and Ghar's two-step sign-in off and leaves both
