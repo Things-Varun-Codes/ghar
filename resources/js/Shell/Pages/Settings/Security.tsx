@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formSubmitOptions, mutationOptions } from '@/lib/mutation';
+import * as securityOidc from '@/routes/settings/security/oidc';
 import * as twoFactor from '@/routes/two-factor';
 import ConfirmDialog from '@/Shell/Components/ConfirmDialog';
 import FormField from '@/Shell/Components/FormField';
@@ -16,6 +17,7 @@ interface Props {
     qrSvg: string | null;
     setupKey: string | null;
     recoveryCodes?: string[] | null;
+    sso: { label: string; connected: boolean } | null;
 }
 
 const COMPONENT = 'Settings/Security';
@@ -165,12 +167,80 @@ function RecoveryCodes({ codes }: { codes?: string[] | null }) {
     );
 }
 
+function SingleSignOn({ label, connected }: NonNullable<Props['sso']>) {
+    const connect = useMutation('oidc.connect');
+    const disconnect = useMutation('oidc.disconnect');
+    const [confirmOff, setConfirmOff] = useState(false);
+
+    return (
+        <div className="os-settings-card mt-6 space-y-5 p-6">
+            <h2 className="text-[16px] font-medium text-(--foreground)">
+                Single sign-on
+            </h2>
+            {connected ? (
+                <>
+                    <p className="os-settings-notice">
+                        Connected. “{label}” on the sign-in page signs you in to
+                        this account. Your password still works too.
+                    </p>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={disconnect.busy}
+                        onClick={() => setConfirmOff(true)}
+                        className="os-admin-outline-destructive min-h-[44px] px-5"
+                    >
+                        Disconnect
+                    </Button>
+                </>
+            ) : (
+                <>
+                    <p className="os-settings-notice">
+                        Not connected. Connect it and “{label}” on the sign-in
+                        page signs you in to this account.
+                    </p>
+                    <Button
+                        type="button"
+                        disabled={connect.busy}
+                        onClick={() =>
+                            router.post(
+                                securityOidc.connect.url(),
+                                {},
+                                connect.options,
+                            )
+                        }
+                        className="os-settings-submit shell-press px-5"
+                    >
+                        Connect
+                    </Button>
+                </>
+            )}
+
+            <ConfirmDialog
+                open={confirmOff}
+                onOpenChange={setConfirmOff}
+                title="Disconnect single sign-on?"
+                description="You will sign in with your password until you connect it again."
+                confirmLabel="Disconnect"
+                variant="destructive"
+                onConfirm={() =>
+                    router.delete(
+                        securityOidc.disconnect.url(),
+                        disconnect.options,
+                    )
+                }
+            />
+        </div>
+    );
+}
+
 export default function Security({
     enabled,
     pending,
     qrSvg,
     setupKey,
     recoveryCodes,
+    sso,
 }: Props) {
     const enable = useMutation('two-factor.enable');
     const disable = useMutation('two-factor.disable');
@@ -224,6 +294,8 @@ export default function Security({
                     </>
                 )}
             </div>
+
+            {sso && <SingleSignOn {...sso} />}
 
             <ConfirmDialog
                 open={confirmOff}

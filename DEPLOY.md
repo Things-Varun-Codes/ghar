@@ -312,6 +312,70 @@ than 90 days are pruned weekly.
 
 ---
 
+## Single sign-on
+
+Members can sign in through an OpenID Connect provider you already run: Authentik, Pocket ID,
+Authelia, Keycloak, Zitadel, Google and others. It is off until you set it up, and it is another
+way into an account that already exists: nobody gets an account by signing in at the provider, and
+everyone keeps their password, which still works when the provider is down.
+
+1. At the provider, make a confidential client (a "web application") that uses the authorization
+   code flow, with the redirect URI `{APP_URL}/auth/oidc/callback` exactly, for example
+   `https://ghar.example.com/auth/oidc/callback`. It needs the `openid` and `email` scopes. Leave
+   the subject as the provider's own id for the person, not their email or username.
+2. Set these and restart:
+
+    ```
+    OIDC_ISSUER=https://auth.example.com/application/o/ghar/
+    OIDC_CLIENT_ID=...
+    OIDC_CLIENT_SECRET=...
+    OIDC_LABEL=Sign in with Authentik
+    ```
+
+`OIDC_ISSUER` is the `issuer` value in the provider's `/.well-known/openid-configuration`, copied
+exactly, a trailing slash included.
+
+| Provider  | `OIDC_ISSUER`                                        |
+| --------- | ---------------------------------------------------- |
+| Authentik | `https://auth.example.com/application/o/<slug>/`     |
+| Pocket ID | `https://id.example.com`                             |
+| Authelia  | `https://auth.example.com`                           |
+| Keycloak  | `https://auth.example.com/realms/<realm>`            |
+| Zitadel   | `https://<instance>.zitadel.cloud`                   |
+| Google    | `https://accounts.google.com`                        |
+| Entra ID  | `https://login.microsoftonline.com/<tenant-id>/v2.0` |
+
+**Who gets in.** The first time someone signs in this way, Ghar links them to the account with the
+same email address, if the provider says the address is verified (`email_verified: true`) and that
+account has no two-step sign-in. After that the link is the provider's own id for the person, so a
+changed email on either side doesn't matter. Anyone else (a different address at the provider, an
+unverified one, or two-step sign-in on) signs in with their password once and presses **Connect**
+under Settings → Two-step sign-in. Someone with two-step sign-in on is still asked for their code.
+Disconnecting under Settings signs that member out on their other devices.
+
+**What you are trusting.** Whoever the provider vouches for with a member's verified email signs
+in as that member, an admin included, unless the member has two-step sign-in. Use a provider you
+control, and don't let people set an email address there that they haven't proved is theirs: some
+providers call every address verified. If you rebuild the provider at the same address, people must
+get the same ids as before or they could land in each other's accounts; pointing `OIDC_ISSUER` at a
+different address leaves the old links unused.
+
+**What is checked.** Ghar uses the authorization code flow with PKCE, state and a nonce, gives a
+sign-in ten minutes to finish, checks the ID token's signature against the provider's published
+keys (RS256, ES256 and EdDSA among others), and refuses a token made for another issuer or another
+client, or one that has expired.
+
+**What it needs.**
+
+- The issuer must use `https`, also on your own network (plain `http` only on `localhost`). A
+  certificate from a private authority has to be trusted inside the container.
+- The server talks to the provider directly, so the container must be able to reach the issuer's
+  address, and their clocks must agree to within a minute.
+- `SESSION_SAME_SITE` must stay `lax`: with `strict` the browser drops the session on the way back.
+
+Signing out of Ghar doesn't sign anyone out at the provider, and signing out there doesn't end a
+Ghar session.
+
 ## Behind Cloudflare
 
 Cloudflare in front of Ghar is optional. If you use it:
@@ -406,6 +470,14 @@ Start with `docker compose -f docker-compose.selfhost.yml logs app`.
   creates the admin. If `GHAR_ADMIN_EMAIL` was empty, set it and run `up -d` again. If you lost the
   password, use "Forgot password" on the login page; with `MAIL_MAILER=log` the reset link is in
   the app log.
+- **"Single sign-on didn't work. Try again, or sign in with your password."**: the reason is in
+  the app log. The usual ones: `OIDC_ISSUER` isn't the provider's issuer exactly (the log says
+  `Invalid issuer`), the redirect URI at the provider isn't
+  `{APP_URL}/auth/oidc/callback`, the client secret is wrong, the container can't reach the
+  provider, or the sign-in took longer than ten minutes.
+- **"That sign-in isn't connected to an account here."**: there is no account with that email, the
+  provider didn't say the email is verified, or the account has two-step sign-in. The person signs
+  in with their password and presses Connect under Settings → Two-step sign-in.
 - **Someone lost the phone with their authenticator and their recovery codes**: turn two-step
   sign-in off for them with `docker compose -f docker-compose.selfhost.yml exec app php artisan ghar:two-factor-off their@email`, and they
   sign in with their password alone. They can turn it on again under Settings.
@@ -457,6 +529,8 @@ below. A self-host install only needs the few in `.env.selfhost.example`, becaus
 - `TELESCOPE_ENABLED`: `false`. Telescope only loads when `APP_ENV=local`.
 - `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT`: generated on first start when empty.
   Changing them signs every device out of notifications.
+- `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_LABEL`: see
+  [Single sign-on](#single-sign-on).
 - `PHOTON_URL`, `MAP_TILES_URL`, `IMAGE_AI_PROVIDER`, `IMAGE_AI_URL`, `IMAGE_AI_KEY`,
   `IMAGE_AI_MODEL`, `IMAGE_AI_SIZE`: see
   [Optional features](#optional-features).
@@ -522,6 +596,10 @@ TELESCOPE_ENABLED=
 VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
 VAPID_SUBJECT=
+OIDC_ISSUER=
+OIDC_CLIENT_ID=
+OIDC_CLIENT_SECRET=
+OIDC_LABEL=
 PHOTON_URL=
 MAP_TILES_URL=
 IMAGE_AI_PROVIDER=

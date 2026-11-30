@@ -33,7 +33,7 @@ what other people made.
 
 ### What it protects
 
-- **Strangers.** Everything except the login, two-step code, password-reset, invite-acceptance and health pages
+- **Strangers.** Everything except the login, single sign-on, two-step code, password-reset, invite-acceptance and health pages
   and the app manifest (which carries only the app's name) needs an account. There is no registration. Invite tokens are single-use, expire after 7 days and
   are stored only as hashes. Login, the two-step code and invite acceptance are rate-limited, and reset emails are throttled per address.
 - **Members from each other.** Notes, postcards, coupons and citations are visible only to the sender
@@ -55,6 +55,11 @@ what other people made.
 
 - **A malicious admin, or anyone with access to the server or database.** Mail and media aren't
   end-to-end encrypted.
+- **Your identity provider, if you turn single sign-on on.** Whoever it vouches for with a
+  member's verified email address signs in as that member, an admin included, unless the member
+  has two-step sign-in. Ghar checks that a sign-in really came from it (PKCE, state, nonce, the
+  token's signature, issuer, audience and expiry) and still asks for a member's two-step code. It
+  never creates an account from a sign-in. See "Single sign-on" in [`DEPLOY.md`](./DEPLOY.md).
 - **A stolen password, for anyone without two-step sign-in.** It is optional, so a member who
   hasn't turned it on under Settings is protected by their password alone.
 - **The app's name and address.** The sign-in page and the manifest show `APP_NAME` to anyone who

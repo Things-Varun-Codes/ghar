@@ -15,6 +15,7 @@ use App\Shell\Controllers\DashboardController;
 use App\Shell\Controllers\InvitationAcceptController;
 use App\Shell\Controllers\LinkableSearchController;
 use App\Shell\Controllers\MapTilesController;
+use App\Shell\Controllers\OidcController;
 use App\Shell\Controllers\PlaceSearchController;
 use App\Shell\Controllers\Settings\AppearanceController;
 use App\Shell\Controllers\Settings\EmailVerificationController;
@@ -90,6 +91,14 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/security', [SecurityController::class, 'show'])
             ->middleware('password.confirm')
             ->name('security.show');
+        // Single sign-on. Registered even when it is off (they answer 404 then): the image caches
+        // its routes before it knows the install's settings.
+        Route::post('/security/oidc', [OidcController::class, 'connect'])
+            ->middleware(['password.confirm', 'throttle:oidc'])
+            ->name('security.oidc.connect');
+        Route::delete('/security/oidc', [OidcController::class, 'disconnect'])
+            ->middleware(['password.confirm', 'throttle:settings-profile'])
+            ->name('security.oidc.disconnect');
         Route::get('/email/verify', [EmailVerificationController::class, 'verify'])->name('email.verify');
 
         Route::inertia('/appearance', 'Shell/Pages/Settings/Appearance')->name('appearance.show');
@@ -167,6 +176,12 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group
 Route::get('/go/{code}', ShortLinkController::class)
     ->middleware('auth')
     ->name('go');
+
+Route::middleware(['throttle:oidc'])->prefix('auth/oidc')->name('oidc.')->group(function () {
+    Route::get('/redirect', [OidcController::class, 'redirect'])->middleware('guest')->name('redirect');
+    // Not guest-only: connecting from Settings comes back here signed in.
+    Route::get('/callback', [OidcController::class, 'callback'])->name('callback');
+});
 
 Route::middleware(['throttle:invite-accept'])->group(function () {
     Route::get('/invitations/{token}', [InvitationAcceptController::class, 'show'])

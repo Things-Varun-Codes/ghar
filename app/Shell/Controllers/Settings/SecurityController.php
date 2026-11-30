@@ -2,6 +2,7 @@
 
 namespace App\Shell\Controllers\Settings;
 
+use App\Shell\Support\Sso\Sso;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -31,6 +32,10 @@ class SecurityController
             'pending' => $pending,
             'qrSvg' => $pending ? $user->twoFactorQrCodeSvg() : null,
             'setupKey' => $pending ? Fortify::currentEncrypter()->decrypt($user->two_factor_secret) : null,
+            'sso' => Sso::enabled() ? [
+                'label' => Sso::label(),
+                'connected' => Sso::connected($user),
+            ] : null,
             'recoveryCodes' => $justMade ? $codes() : Inertia::optional($codes),
         ]);
     }

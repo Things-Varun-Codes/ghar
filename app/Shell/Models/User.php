@@ -34,6 +34,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property ?string $two_factor_recovery_codes
  * @property ?Carbon $two_factor_confirmed_at
  * @property ?CarbonImmutable $removed_at
+ * @property ?string $oidc_issuer
+ * @property ?string $oidc_sub
  */
 // avatar_key isn't fillable either: it names an object on the media disk, and a key from
 // request input could point a signed URL at someone else's file. Set it with forceFill.

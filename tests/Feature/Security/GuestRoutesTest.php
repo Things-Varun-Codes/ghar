@@ -29,6 +29,10 @@ class GuestRoutesTest extends TestCase
 
         $this->assertSame([
             'GET /',
+            // Single sign-on: 404 unless configured. The callback acts only on a response the
+            // provider signed for a trip this browser's session started.
+            'GET auth/oidc/callback',
+            'GET auth/oidc/redirect',
             'GET forgot-password',
             'GET healthz',
             'GET invitations/{token}',

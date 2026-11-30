@@ -27,6 +27,29 @@ return [
         'disk' => (require __DIR__.'/shell.php')['media_disk'],
     ],
 
+    // Single sign-on through the household's own OpenID Connect provider. Off until the issuer,
+    // client id and secret are all set. The package looks for this block under this name.
+    'openidconnect' => [
+        // Empty counts as unset: compose passes an empty string through.
+        'base_url' => env('OIDC_ISSUER') ?: null,
+        // The ID token must name exactly this issuer, whatever the discovery document says.
+        'issuer' => env('OIDC_ISSUER') ?: null,
+        'client_id' => env('OIDC_CLIENT_ID') ?: null,
+        'client_secret' => env('OIDC_CLIENT_SECRET') ?: null,
+        // From APP_URL, not the request's Host header: it is the address registered at the provider.
+        'redirect' => rtrim((string) env('APP_URL'), '/').'/auth/oidc/callback',
+        'label' => env('OIDC_LABEL') ?: 'Sign in with single sign-on',
+        // Only what is used: the subject, and the email for linking.
+        'scopes' => ['openid', 'email'],
+        // The client secret and the code are never sent on to wherever a redirect points.
+        'guzzle' => ['allow_redirects' => false],
+        // A provider that is down fails fast, and the person signs in with their password.
+        'http_connect_timeout' => 3,
+        'http_timeout' => 5,
+        // Seconds a provider's clock may run ahead of or behind this one.
+        'clock_skew' => 60,
+    ],
+
     // Read at request time and handed to the page, so one prebuilt image serves any install.
     'sentry_browser' => [
         'dsn' => env('SENTRY_BROWSER_DSN'),

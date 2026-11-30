@@ -65,7 +65,8 @@ network. It is also the wrong tool if you want:
   have recorded, not appointments. Use a family organiser or a home dashboard for those.
 - **End-to-end encryption.** Mail between members is hidden from other members, admins included,
   but whoever runs the server can read the database. Sign-in is an email address and a password,
-  plus a code from an authenticator app for anyone who turns on two-step sign-in.
+  plus a code from an authenticator app for anyone who turns on two-step sign-in. You can also let
+  members sign in through your own OpenID Connect provider (Authentik, Pocket ID, Keycloak…).
 - **An export button.** A backup is a database dump plus the media folder or bucket.
 
 The interface is in English.

@@ -1,17 +1,26 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import type { FormEventHandler } from 'react';
 import PasswordInput from '@/components/password-input';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { store } from '@/routes/login';
+import * as oidc from '@/routes/oidc';
 import * as password from '@/routes/password';
 import AuthLayout from '@/Shell/Components/AuthLayout';
 import FormField from '@/Shell/Components/FormField';
 import SubmitButton from '@/Shell/Components/SubmitButton';
 
-export default function Login({ status }: { status?: string }) {
+export default function Login({
+    status,
+    sso,
+}: {
+    status?: string;
+    sso?: string | null;
+}) {
+    const ssoError = usePage().props.errors.sso;
     const { data, setData, post, processing, errors } = useForm({
         email: '',
         password: '',
@@ -152,6 +161,28 @@ export default function Login({ status }: { status?: string }) {
                     </span>
                 )}
             </form>
+
+            {sso && (
+                <div className="mt-2 space-y-3 border-t border-(--border) pt-6">
+                    {/* A plain link: the provider is another origin, so this must leave the app. */}
+                    <Button
+                        variant="outline"
+                        nativeButton={false}
+                        render={<a href={oidc.redirect.url()} />}
+                        className="shell-press min-h-[44px] w-full font-medium"
+                    >
+                        {sso}
+                    </Button>
+                    {ssoError && (
+                        <p
+                            role="alert"
+                            className="text-[14px] font-medium text-(--destructive)"
+                        >
+                            {ssoError}
+                        </p>
+                    )}
+                </div>
+            )}
         </AuthLayout>
     );
 }
