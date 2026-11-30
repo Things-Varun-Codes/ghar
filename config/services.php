@@ -39,6 +39,9 @@ return [
         // From APP_URL, not the request's Host header: it is the address registered at the provider.
         'redirect' => rtrim((string) env('APP_URL'), '/').'/auth/oidc/callback',
         'label' => env('OIDC_LABEL') ?: 'Sign in with single sign-on',
+        // Off by default, as in most apps that offer it: on, the provider's word that an email
+        // is verified is enough to enter the account with that address.
+        'link_by_email' => filter_var(env('OIDC_LINK_BY_EMAIL'), FILTER_VALIDATE_BOOLEAN),
         // Only what is used: the subject, and the email for linking.
         'scopes' => ['openid', 'email'],
         // The client secret and the code are never sent on to wherever a redirect points.

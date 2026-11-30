@@ -55,9 +55,9 @@ what other people made.
 
 - **A malicious admin, or anyone with access to the server or database.** Mail and media aren't
   end-to-end encrypted.
-- **Your identity provider, if you turn single sign-on on.** Whoever it vouches for with a
-  member's verified email address signs in as that member, an admin included, unless the member
-  has two-step sign-in. Ghar checks that a sign-in really came from it (PKCE, state, nonce, the
+- **Your identity provider, if you turn single sign-on on.** Whoever runs it can sign in as any
+  member who connected their account to it, an admin included. A member who hasn't connected is
+  out of its reach unless you also turn on linking by email. Ghar checks that a sign-in really came from it (PKCE, state, nonce, the
   token's signature, issuer, audience and expiry) and still asks for a member's two-step code. It
   never creates an account from a sign-in. See "Single sign-on" in [`DEPLOY.md`](./DEPLOY.md).
 - **A stolen password, for anyone without two-step sign-in.** It is optional, so a member who

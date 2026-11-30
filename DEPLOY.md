@@ -345,20 +345,24 @@ exactly, a trailing slash included.
 | Google    | `https://accounts.google.com`                        |
 | Entra ID  | `https://login.microsoftonline.com/<tenant-id>/v2.0` |
 
-**Who gets in.** The first time someone signs in this way, Ghar links them to the account with the
-same email address, if the provider says the address is verified (`email_verified: true`) and that
-account has no two-step sign-in. After that the link is the provider's own id for the person, so a
-changed email on either side doesn't matter. Anyone else (a different address at the provider, an
-unverified one, or two-step sign-in on) signs in with their password once and presses **Connect**
-under Settings → Two-step sign-in. Someone with two-step sign-in on is still asked for their code.
-Disconnecting under Settings signs that member out on their other devices.
+**Who gets in.** Each member signs in with their password once and presses **Connect** under
+Settings → Two-step sign-in. From then on the button on the sign-in page signs them in. The link is
+the provider's own id for the person, so a changed email on either side doesn't matter. Someone
+with two-step sign-in on is still asked for their code. Disconnecting under Settings signs that
+member out on their other devices.
 
-**What you are trusting.** Whoever the provider vouches for with a member's verified email signs
-in as that member, an admin included, unless the member has two-step sign-in. Use a provider you
-control, and don't let people set an email address there that they haven't proved is theirs: some
-providers call every address verified. If you rebuild the provider at the same address, people must
-get the same ids as before or they could land in each other's accounts; pointing `OIDC_ISSUER` at a
-different address leaves the old links unused.
+**Linking by email (`OIDC_LINK_BY_EMAIL=true`, off by default).** With it on, nobody has to press
+Connect: a first sign-in is linked to the account with the same email address, if the provider
+says the address is verified (`email_verified: true`) and that account has no two-step sign-in.
+Turn it on only if people can't change their own email address at the provider: some providers
+call every address verified, and there anyone who can set their email to a member's becomes that
+member here.
+
+**What you are trusting.** Whoever runs the provider can sign in as any member who has connected,
+an admin included, and with `OIDC_LINK_BY_EMAIL` on as any member without two-step sign-in. If you
+rebuild the provider at the same address, people must get the same ids as before or they could
+land in each other's accounts; pointing `OIDC_ISSUER` at a different address leaves the old links
+unused.
 
 **What is checked.** Ghar uses the authorization code flow with PKCE, state and a nonce, gives a
 sign-in ten minutes to finish, checks the ID token's signature against the provider's published
@@ -475,9 +479,10 @@ Start with `docker compose -f docker-compose.selfhost.yml logs app`.
   `Invalid issuer`), the redirect URI at the provider isn't
   `{APP_URL}/auth/oidc/callback`, the client secret is wrong, the container can't reach the
   provider, or the sign-in took longer than ten minutes.
-- **"That sign-in isn't connected to an account here."**: there is no account with that email, the
-  provider didn't say the email is verified, or the account has two-step sign-in. The person signs
-  in with their password and presses Connect under Settings → Two-step sign-in.
+- **"That sign-in isn't connected to an account here."**: the person hasn't connected it yet. They
+  sign in with their password and press Connect under Settings → Two-step sign-in. With
+  `OIDC_LINK_BY_EMAIL` on it also means there is no account with that email, the provider didn't
+  say the email is verified, or the account has two-step sign-in.
 - **Someone lost the phone with their authenticator and their recovery codes**: turn two-step
   sign-in off for them with `docker compose -f docker-compose.selfhost.yml exec app php artisan ghar:two-factor-off their@email`, and they
   sign in with their password alone. They can turn it on again under Settings.
@@ -529,7 +534,8 @@ below. A self-host install only needs the few in `.env.selfhost.example`, becaus
 - `TELESCOPE_ENABLED`: `false`. Telescope only loads when `APP_ENV=local`.
 - `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT`: generated on first start when empty.
   Changing them signs every device out of notifications.
-- `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_LABEL`: see
+- `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_LABEL`,
+  `OIDC_LINK_BY_EMAIL`: see
   [Single sign-on](#single-sign-on).
 - `PHOTON_URL`, `MAP_TILES_URL`, `IMAGE_AI_PROVIDER`, `IMAGE_AI_URL`, `IMAGE_AI_KEY`,
   `IMAGE_AI_MODEL`, `IMAGE_AI_SIZE`: see
@@ -600,6 +606,7 @@ OIDC_ISSUER=
 OIDC_CLIENT_ID=
 OIDC_CLIENT_SECRET=
 OIDC_LABEL=
+OIDC_LINK_BY_EMAIL=
 PHOTON_URL=
 MAP_TILES_URL=
 IMAGE_AI_PROVIDER=

@@ -51,6 +51,7 @@ class OidcTokenValidationTest extends TestCase
             'issuer' => self::ISSUER,
             'client_id' => 'ghar',
             'client_secret' => 'secret',
+            'link_by_email' => true,
             'guzzle' => ['handler' => fn (RequestInterface $request) => Create::promiseFor($this->answer($request))],
         ]]);
     }

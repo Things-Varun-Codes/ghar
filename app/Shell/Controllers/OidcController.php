@@ -133,13 +133,17 @@ class OidcController
     }
 
     /**
-     * The first sign-in links by email, but only on the provider's word that the address is
-     * verified, and never to an account that has two-step sign-in or another link: those connect
-     * from Settings, behind their password.
+     * Only when the install turns it on. Then the first sign-in links by email on the provider's
+     * word that the address is verified, but never to an account that has two-step sign-in or
+     * another link: those connect from Settings, behind their password.
      */
     private function linkByEmail(Household $household, Identity $identity, string $issuer, string $subject): ?User
     {
         $email = $identity->getEmail();
+
+        if (! config('services.'.Sso::DRIVER.'.link_by_email')) {
+            return null;
+        }
 
         if (($identity->getRaw()['email_verified'] ?? null) !== true || ! is_string($email) || $email === '') {
             return null;

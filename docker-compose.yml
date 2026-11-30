@@ -112,6 +112,7 @@ services:
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
       OIDC_LABEL: ${OIDC_LABEL:-}
+      OIDC_LINK_BY_EMAIL: ${OIDC_LINK_BY_EMAIL:-}
 
       # Optional. Place search; empty uses the public Photon at photon.komoot.io.
       PHOTON_URL: ${PHOTON_URL:-}

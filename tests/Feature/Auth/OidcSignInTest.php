@@ -33,6 +33,7 @@ class OidcSignInTest extends TestCase
             ...config('services.openidconnect'),
             'base_url' => self::ISSUER,
             'issuer' => self::ISSUER,
+            'link_by_email' => true,
             'client_id' => 'ghar',
             'client_secret' => 'secret',
             'label' => 'Sign in with Authentik',
@@ -123,6 +124,18 @@ class OidcSignInTest extends TestCase
 
         $this->arrive();
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_linking_by_email_is_off_unless_the_install_asks_for_it(): void
+    {
+        config(['services.openidconnect.link_by_email' => false]);
+        $user = User::factory()->create(['email' => 'meera@example.test']);
+        $this->identity();
+
+        $this->arrive()->assertSessionHasErrors(['sso' => self::NOT_CONNECTED]);
+
+        $this->assertGuest();
+        $this->assertNull($user->fresh()->oidc_sub);
     }
 
     public function test_an_email_the_provider_has_not_verified_links_nothing(): void
