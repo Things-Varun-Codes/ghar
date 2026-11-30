@@ -45,8 +45,9 @@ return [
         // Password sign-in off: the provider is the only way in. Read through Sso::only(), which
         // also needs the three settings above, so a half-configured install keeps its passwords.
         'only' => filter_var(env('OIDC_ONLY'), FILTER_VALIDATE_BOOLEAN),
-        // Only what is used: the subject, and the email for linking.
-        'scopes' => ['openid', 'email'],
+        // Only what is used: the subject, the email for linking, and the name, birthday and
+        // picture copied onto the account.
+        'scopes' => ['openid', 'email', 'profile'],
         // The client secret and the code are never sent on to wherever a redirect points.
         'guzzle' => ['allow_redirects' => false],
         // A provider that is down fails fast, and the person signs in with their password.

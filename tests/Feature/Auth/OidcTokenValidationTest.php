@@ -31,6 +31,9 @@ class OidcTokenValidationTest extends TestCase
 
     private ?RequestInterface $tokenRequest = null;
 
+    /** @var array<string, mixed> */
+    private array $userInfo = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -62,6 +65,7 @@ class OidcTokenValidationTest extends TestCase
             '/.well-known/openid-configuration' => $this->discovery,
             '/jwks' => ['keys' => [$this->jwk($this->key)]],
             '/token' => ['access_token' => 'at', 'token_type' => 'Bearer', 'id_token' => $this->idToken],
+            '/userinfo' => $this->userInfo,
             default => [],
         };
 
@@ -127,7 +131,7 @@ class OidcTokenValidationTest extends TestCase
         $this->assertSame('code', $query['response_type']);
         $this->assertSame('ghar', $query['client_id']);
         $this->assertSame(rtrim(config('app.url'), '/').'/auth/oidc/callback', $query['redirect_uri']);
-        $this->assertSame('openid email', $query['scope']);
+        $this->assertSame('openid email profile', $query['scope']);
         $this->assertSame('S256', $query['code_challenge_method']);
         $this->assertGreaterThanOrEqual(40, strlen($query['state']));
         $this->assertGreaterThanOrEqual(40, strlen($query['nonce']));
@@ -149,6 +153,21 @@ class OidcTokenValidationTest extends TestCase
         parse_str((string) $this->tokenRequest?->getBody(), $sent);
         $challenge = rtrim(strtr(base64_encode(hash('sha256', $sent['code_verifier'], true)), '+/', '-_'), '=');
         $this->assertSame($query['code_challenge'], $challenge);
+    }
+
+    #[\PHPUnit\Framework\Attributes\TestWith(['sub-1', 'Meera Rao'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['sub-2', 'Meera'])]
+    public function test_the_profile_also_comes_from_userinfo_but_only_about_the_same_subject(string $sub, string $name): void
+    {
+        $user = User::factory()->create(['email' => 'meera@example.test', 'name' => 'Meera']);
+        $this->userInfo = ['sub' => $sub, 'name' => 'Meera Rao'];
+        $query = $this->start();
+        $this->idToken = $this->token(['nonce' => $query['nonce']]);
+
+        $this->get(route('oidc.callback', ['code' => 'c', 'state' => $query['state']]));
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame($name, $user->fresh()->name);
     }
 
     public function test_a_response_is_good_once(): void
