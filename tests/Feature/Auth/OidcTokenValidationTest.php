@@ -116,7 +116,7 @@ class OidcTokenValidationTest extends TestCase
     {
         $this->get(route('oidc.callback', ['code' => 'c', 'state' => $state]))
             ->assertRedirect(route('login'))
-            ->assertSessionHasErrors(['sso' => 'Single sign-on didn\'t work. Try again, or sign in with your password.']);
+            ->assertSessionHasErrors(['sso' => 'Single sign-on didn\'t work. Try again.']);
         $this->assertGuest();
     }
 

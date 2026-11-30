@@ -79,7 +79,8 @@ ceiling.
   rows is refused; `invitations.invited_by_user_id` nulls on delete.
 - **The identity provider is trusted.** With single sign-on configured, whoever runs the provider
   can sign in as any member who connected to it (with `OIDC_LINK_BY_EMAIL`, as any member without
-  two-step sign-in). Sign-on never creates an
-  account, signing out is local to Ghar (no RP-initiated or back-channel logout), and there is one
+  two-step sign-in). `OIDC_ONLY` turns password sign-in and Ghar's two-step sign-in off and leaves both
+  to the provider. Nobody gets an account
+  without an invite, signing out is local to Ghar (no RP-initiated or back-channel logout), and there is one
   provider per install.
 - **Roles come only from Spatie.** There is no `is_admin` column.

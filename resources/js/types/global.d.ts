@@ -19,6 +19,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             version: { label: string; url: string | null } | null;
+            passwordSignIn: boolean;
             auth: Auth;
             miniApps: MiniApp[];
             linking: Linking | null;

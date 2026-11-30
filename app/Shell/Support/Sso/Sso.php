@@ -16,6 +16,18 @@ class Sso
         return filled($config['base_url']) && filled($config['client_id']) && filled($config['client_secret']);
     }
 
+    /** Password sign-in is off, and Ghar's own two-step sign-in with it: both are the provider's. */
+    public static function only(): bool
+    {
+        return self::enabled() && config('services.'.self::DRIVER.'.only');
+    }
+
+    /** With no password to sign in with and press Connect, a first sign-in has to link by email. */
+    public static function linksByEmail(): bool
+    {
+        return self::only() || config('services.'.self::DRIVER.'.link_by_email');
+    }
+
     /** A link made at an earlier provider doesn't count: nothing signs in through it now. */
     public static function connected(User $user): bool
     {

@@ -43,7 +43,7 @@ class OidcSignInTest extends TestCase
     /** The callback as it arrives within a sign-in this browser started. */
     private function arrive(): TestResponse
     {
-        return $this->withSession(['oidc.trip' => ['at' => time(), 'connect' => null]])->get(route('oidc.callback'));
+        return $this->withSession(['oidc.trip' => ['at' => time(), 'state' => null, 'connect' => false, 'invite' => null]])->get(route('oidc.callback'));
     }
 
     /** @param array<string, mixed> $claims */
@@ -114,7 +114,7 @@ class OidcSignInTest extends TestCase
         $user = $this->linked();
         $this->identity();
 
-        $this->withSession(['oidc.trip' => ['at' => time() - 601, 'connect' => null]])->get(route('oidc.callback'))
+        $this->withSession(['oidc.trip' => ['at' => time() - 601, 'state' => null, 'connect' => false, 'invite' => null]])->get(route('oidc.callback'))
             ->assertSessionHasErrors('sso');
         $this->assertGuest();
 
@@ -233,7 +233,7 @@ class OidcSignInTest extends TestCase
 
         $this->arrive()
             ->assertRedirect(route('login'))
-            ->assertSessionHasErrors(['sso' => 'Single sign-on didn\'t work. Try again, or sign in with your password.']);
+            ->assertSessionHasErrors(['sso' => 'Single sign-on didn\'t work. Try again.']);
 
         $this->assertGuest();
     }

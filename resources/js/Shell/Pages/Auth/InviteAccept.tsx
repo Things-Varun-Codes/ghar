@@ -10,10 +10,12 @@ import SubmitButton from '@/Shell/Components/SubmitButton';
 interface Props {
     email: string;
     token: string;
+    /** The provider button's text when single sign-on is the only way in; no password is chosen. */
+    sso: string | null;
     errors?: Record<string, string>;
 }
 
-export default function InviteAccept({ email, token }: Props) {
+export default function InviteAccept({ email, token, sso }: Props) {
     const { data, setData, post, processing, errors } = useForm({
         name: '',
         password: '',
@@ -37,7 +39,11 @@ export default function InviteAccept({ email, token }: Props) {
                     </span>
                 </>
             }
-            tagline="Glad you're joining us. Choose a name and a password and you're in."
+            tagline={
+                sso
+                    ? "Glad you're joining us. Choose a name, sign in, and you're in."
+                    : "Glad you're joining us. Choose a name and a password and you're in."
+            }
         >
             <Head title="Accept your invitation" />
 
@@ -56,45 +62,54 @@ export default function InviteAccept({ email, token }: Props) {
                     />
                 </FormField>
 
-                <FormField
-                    label="Password"
-                    name="password"
-                    error={errors.password}
-                >
-                    <PasswordInput
-                        id="password"
-                        name="password"
-                        autoComplete="new-password"
-                        value={data.password}
-                        onChange={(e) => setData('password', e.target.value)}
-                        className="shell-auth-field"
-                        required
-                    />
-                </FormField>
+                {!sso && (
+                    <>
+                        <FormField
+                            label="Password"
+                            name="password"
+                            error={errors.password}
+                        >
+                            <PasswordInput
+                                id="password"
+                                name="password"
+                                autoComplete="new-password"
+                                value={data.password}
+                                onChange={(e) =>
+                                    setData('password', e.target.value)
+                                }
+                                className="shell-auth-field"
+                                required
+                            />
+                        </FormField>
 
-                <FormField
-                    label="Confirm password"
-                    name="password_confirmation"
-                >
-                    <PasswordInput
-                        id="password_confirmation"
-                        name="password_confirmation"
-                        autoComplete="new-password"
-                        value={data.password_confirmation}
-                        onChange={(e) =>
-                            setData('password_confirmation', e.target.value)
-                        }
-                        className="shell-auth-password"
-                        required
-                    />
-                </FormField>
+                        <FormField
+                            label="Confirm password"
+                            name="password_confirmation"
+                        >
+                            <PasswordInput
+                                id="password_confirmation"
+                                name="password_confirmation"
+                                autoComplete="new-password"
+                                value={data.password_confirmation}
+                                onChange={(e) =>
+                                    setData(
+                                        'password_confirmation',
+                                        e.target.value,
+                                    )
+                                }
+                                className="shell-auth-password"
+                                required
+                            />
+                        </FormField>
+                    </>
+                )}
 
                 <SubmitButton
                     processing={processing}
-                    busyText="Creating account…"
+                    busyText={sso ? 'One moment…' : 'Creating account…'}
                     className="shell-auth-submit shell-press w-full font-medium"
                 >
-                    Create account
+                    {sso ?? 'Create account'}
                 </SubmitButton>
 
                 {errors.token && (

@@ -51,14 +51,14 @@ class OidcConnectTest extends TestCase
     {
         $user = User::factory()->withTwoFactor()->create();
 
-        $this->actingAs($user)->withSession(['oidc.trip' => ['at' => time(), 'connect' => 'state-1']])->get(route('oidc.callback', ['state' => 'other']));
+        $this->actingAs($user)->withSession(['oidc.trip' => ['at' => time(), 'state' => 'state-1', 'connect' => true, 'invite' => null]])->get(route('oidc.callback', ['state' => 'other']));
         $this->assertNull($user->fresh()->oidc_sub);
 
         // The mismatch above used the flag up.
         $this->get(route('oidc.callback', ['state' => 'state-1']));
         $this->assertNull($user->fresh()->oidc_sub);
 
-        $this->withSession(['oidc.trip' => ['at' => time(), 'connect' => 'state-1']])->get(route('oidc.callback', ['state' => 'state-1']))
+        $this->withSession(['oidc.trip' => ['at' => time(), 'state' => 'state-1', 'connect' => true, 'invite' => null]])->get(route('oidc.callback', ['state' => 'state-1']))
             ->assertRedirect(route('settings.security.show'))
             ->assertInertiaFlash('toast.message', 'Connected as x@example.test.');
         $this->assertSame([self::ISSUER, 'sub-1'], [$user->fresh()->oidc_issuer, $user->fresh()->oidc_sub]);
@@ -69,24 +69,24 @@ class OidcConnectTest extends TestCase
         User::factory()->former()->create()->forceFill(['oidc_issuer' => self::ISSUER, 'oidc_sub' => 'sub-1'])->save();
         $user = User::factory()->create();
 
-        $this->actingAs($user)->withSession(['oidc.trip' => ['at' => time(), 'connect' => 's']])->get(route('oidc.callback', ['state' => 's']))
+        $this->actingAs($user)->withSession(['oidc.trip' => ['at' => time(), 'state' => 's', 'connect' => true, 'invite' => null]])->get(route('oidc.callback', ['state' => 's']))
             ->assertRedirect(route('settings.security.show'))
-            ->assertInertiaFlash('toast.message', 'That sign-in is already connected to another account here.');
+            ->assertInertiaFlash('toast.message', 'That sign-in already belongs to an account here.');
 
         $this->assertNull($user->fresh()->oidc_sub);
     }
 
     public function test_starting_a_sign_in_drops_a_connect_left_waiting(): void
     {
-        $this->withSession(['oidc.trip' => ['at' => time(), 'connect' => 's']])->get(route('oidc.redirect'))
-            ->assertSessionHas('oidc.trip', fn (array $trip) => $trip['connect'] === null);
+        $this->withSession(['oidc.trip' => ['at' => time(), 'state' => 's', 'connect' => true, 'invite' => null]])->get(route('oidc.redirect'))
+            ->assertSessionHas('oidc.trip', fn (array $trip) => $trip['connect'] === false);
     }
 
     public function test_a_connect_left_waiting_too_long_binds_nothing(): void
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->withSession(['oidc.trip' => ['at' => time() - 601, 'connect' => 's']])
+        $this->actingAs($user)->withSession(['oidc.trip' => ['at' => time() - 601, 'state' => 's', 'connect' => true, 'invite' => null]])
             ->get(route('oidc.callback', ['state' => 's']));
 
         $this->assertNull($user->fresh()->oidc_sub);

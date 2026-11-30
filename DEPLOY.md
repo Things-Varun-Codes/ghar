@@ -378,7 +378,40 @@ client, or one that has expired.
 - `SESSION_SAME_SITE` must stay `lax`: with `strict` the browser drops the session on the way back.
 
 Signing out of Ghar doesn't sign anyone out at the provider, and signing out there doesn't end a
-Ghar session.
+Ghar session. Removing someone under Admin → Users does.
+
+### Only single sign-on
+
+`OIDC_ONLY=true` turns password sign-in off: the provider is the one way in. It does nothing unless
+the issuer, client id and secret are set too, so a half-finished setup keeps its passwords.
+
+What changes:
+
+- The sign-in page shows only the provider's button. Forgot password, Settings → Password and
+  Settings → Two-step sign-in are gone.
+- Ghar's own two-step code is no longer asked. A second step is the provider's job now.
+- A first sign-in always links by email, as with `OIDC_LINK_BY_EMAIL`, and for every account,
+  including an admin's and those that had two-step sign-in.
+- An invite asks for a name and then signs the person in at the provider. Their account is linked
+  to whoever signs in there, whatever email the provider has for them.
+
+Before you set it:
+
+1. Set up single sign-on without it and sign in through the provider yourself.
+2. Have everyone sign in through the provider once, or press Connect in Settings. Until an account
+   is linked, whoever the provider calls the verified owner of its email address gets it.
+3. Then set `OIDC_ONLY=true` and restart.
+
+Someone whose address at the provider differs from their address here, and who hasn't connected,
+can't get in while it is on.
+
+**Getting back in.** If the provider breaks, unset `OIDC_ONLY` and restart. Passwords and two-step
+sign-in are stored untouched, so everyone signs in as before. Someone invited while it was on has
+no password they know: they use "Forgot password". People who were already signed in stay signed
+in when you set it.
+
+**What you are trusting.** With `OIDC_ONLY` the provider alone decides who is whom, admins included,
+and nothing in Ghar stands between it and an account.
 
 ## Behind Cloudflare
 
@@ -474,7 +507,7 @@ Start with `docker compose -f docker-compose.selfhost.yml logs app`.
   creates the admin. If `GHAR_ADMIN_EMAIL` was empty, set it and run `up -d` again. If you lost the
   password, use "Forgot password" on the login page; with `MAIL_MAILER=log` the reset link is in
   the app log.
-- **"Single sign-on didn't work. Try again, or sign in with your password."**: the reason is in
+- **"Single sign-on didn't work. Try again."**: the reason is in
   the app log. The usual ones: `OIDC_ISSUER` isn't the provider's issuer exactly (the log says
   `Invalid issuer`), the redirect URI at the provider isn't
   `{APP_URL}/auth/oidc/callback`, the client secret is wrong, the container can't reach the
@@ -482,7 +515,9 @@ Start with `docker compose -f docker-compose.selfhost.yml logs app`.
 - **"That sign-in isn't connected to an account here."**: the person hasn't connected it yet. They
   sign in with their password and press Connect under Settings → Two-step sign-in. With
   `OIDC_LINK_BY_EMAIL` on it also means there is no account with that email, the provider didn't
-  say the email is verified, or the account has two-step sign-in.
+  say the email is verified, or the account has two-step sign-in. With `OIDC_ONLY` the message
+  ends "Ask whoever runs this home…": the person's email at the provider doesn't match an account
+  here or isn't verified there, or they need an invite.
 - **Someone lost the phone with their authenticator and their recovery codes**: turn two-step
   sign-in off for them with `docker compose -f docker-compose.selfhost.yml exec app php artisan ghar:two-factor-off their@email`, and they
   sign in with their password alone. They can turn it on again under Settings.
@@ -535,7 +570,7 @@ below. A self-host install only needs the few in `.env.selfhost.example`, becaus
 - `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT`: generated on first start when empty.
   Changing them signs every device out of notifications.
 - `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_LABEL`,
-  `OIDC_LINK_BY_EMAIL`: see
+  `OIDC_LINK_BY_EMAIL`, `OIDC_ONLY`: see
   [Single sign-on](#single-sign-on).
 - `PHOTON_URL`, `MAP_TILES_URL`, `IMAGE_AI_PROVIDER`, `IMAGE_AI_URL`, `IMAGE_AI_KEY`,
   `IMAGE_AI_MODEL`, `IMAGE_AI_SIZE`: see
@@ -607,6 +642,7 @@ OIDC_CLIENT_ID=
 OIDC_CLIENT_SECRET=
 OIDC_LABEL=
 OIDC_LINK_BY_EMAIL=
+OIDC_ONLY=
 PHOTON_URL=
 MAP_TILES_URL=
 IMAGE_AI_PROVIDER=

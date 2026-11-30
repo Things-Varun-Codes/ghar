@@ -7,6 +7,7 @@ use App\Shell\Support\AppVersion;
 use App\Shell\Support\MiniAppRegistry;
 use App\Shell\Support\Person;
 use App\Shell\Support\Region;
+use App\Shell\Support\Sso\Sso;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,6 +44,8 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             'miniApps' => $miniApps,
+            // False when single sign-on is the only way in: Settings drops its password pages.
+            'passwordSignIn' => ! Sso::only(),
             'linking' => fn () => $user ? app(LinkableEntities::class)->forPage() : null,
             // The household's date, not the server's: GHAR_TIMEZONE.
             'today' => Region::today()->toDateString(),

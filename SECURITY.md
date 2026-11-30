@@ -59,7 +59,9 @@ what other people made.
   member who connected their account to it, an admin included. A member who hasn't connected is
   out of its reach unless you also turn on linking by email. Ghar checks that a sign-in really came from it (PKCE, state, nonce, the
   token's signature, issuer, audience and expiry) and still asks for a member's two-step code. It
-  never creates an account from a sign-in. See "Single sign-on" in [`DEPLOY.md`](./DEPLOY.md).
+  never creates an account without an invite. With `OIDC_ONLY`, which turns password sign-in off, the
+  provider alone decides who is whom: Ghar's two-step sign-in is no longer asked, and a first
+  sign-in is matched to an account by email. See "Single sign-on" in [`DEPLOY.md`](./DEPLOY.md).
 - **A stolen password, for anyone without two-step sign-in.** It is optional, so a member who
   hasn't turned it on under Settings is protected by their password alone.
 - **The app's name and address.** The sign-in page and the manifest show `APP_NAME` to anyone who

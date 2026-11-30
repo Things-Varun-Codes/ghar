@@ -42,6 +42,9 @@ return [
         // Off by default, as in most apps that offer it: on, the provider's word that an email
         // is verified is enough to enter the account with that address.
         'link_by_email' => filter_var(env('OIDC_LINK_BY_EMAIL'), FILTER_VALIDATE_BOOLEAN),
+        // Password sign-in off: the provider is the only way in. Read through Sso::only(), which
+        // also needs the three settings above, so a half-configured install keeps its passwords.
+        'only' => filter_var(env('OIDC_ONLY'), FILTER_VALIDATE_BOOLEAN),
         // Only what is used: the subject, and the email for linking.
         'scopes' => ['openid', 'email'],
         // The client secret and the code are never sent on to wherever a redirect points.

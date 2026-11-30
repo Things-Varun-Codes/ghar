@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsurePasswordSignIn;
 use Laravel\Fortify\Features;
 
 return [
@@ -19,7 +20,7 @@ return [
 
     'domain' => null,
 
-    'middleware' => ['web'],
+    'middleware' => ['web', EnsurePasswordSignIn::class],
 
     'limiters' => [
         // Deliberately no 'login' limiter: it would attach route-level throttle middleware

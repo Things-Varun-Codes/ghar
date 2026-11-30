@@ -5,11 +5,10 @@ namespace App\Shell\Controllers;
 use App\Concerns\PasswordValidationRules;
 use App\Shell\Models\Invitation;
 use App\Shell\Models\User;
+use App\Shell\Support\Sso\Sso;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -22,73 +21,44 @@ class InvitationAcceptController
         $invitation = $this->findUsableInvitation($token);
 
         if (! $invitation) {
-            return redirect()->route('login')
-                ->withErrors(['token' => "This invite link doesn't work anymore. It may have expired, been used, or been revoked. Ask whoever invited you to send a new one."]);
+            return redirect()->route('login')->withErrors(['token' => Invitation::UNUSABLE]);
         }
 
         return Inertia::render('Shell/Pages/Auth/InviteAccept', [
             'email' => $invitation->email,
             'token' => $token,
+            // Set when single sign-on is the only way in: no password is chosen.
+            'sso' => Sso::only() ? Sso::label() : null,
         ]);
     }
 
     public function store(Request $request, string $token): RedirectResponse
     {
         if (! $this->findUsableInvitation($token)) {
-            return redirect()->route('login')
-                ->withErrors(['token' => "This invite link doesn't work anymore. It may have expired, been used, or been revoked. Ask whoever invited you to send a new one."]);
+            return redirect()->route('login')->withErrors(['token' => Invitation::UNUSABLE]);
         }
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'password' => $this->passwordRules(),
+            ...(Sso::only() ? [] : ['password' => $this->passwordRules()]),
         ]);
 
-        $tokenHash = hash('sha256', $token);
+        if (Sso::only()) {
+            // The account is made when the provider answers, already linked, so a trip that is
+            // abandoned leaves the invite unused instead of an account nobody can sign in to.
+            Auth::logout();
+            $request->session()->put(OidcController::INVITE, ['token' => $token, 'name' => $validated['name']]);
 
-        $newUser = null;
-        $error = null;
-
-        DB::transaction(function () use ($tokenHash, $validated, &$newUser, &$error) {
-            // Re-fetch under a row lock so two concurrent requests can't both create a user.
-            $invitation = Invitation::pending()
-                ->where('token_hash', $tokenHash)
-                ->lockForUpdate()
-                ->first();
-
-            if (! $invitation) {
-                $error = ['token' => "This invite link doesn't work anymore. It may have expired, been used, or been revoked. Ask whoever invited you to send a new one."];
-
-                return;
-            }
-
-            // Inside the lock so the check and insert are atomic.
-            if (User::where('email', $invitation->email)->exists()) {
-                $error = ['email' => "There's already an account with this email. Try signing in instead."];
-
-                return;
-            }
-
-            // forceFill: email_verified_at isn't mass-assignable. Accepting the emailed invite
-            // proves ownership of the address.
-            $newUser = new User([
-                'name' => $validated['name'],
-                'email' => $invitation->email,
-                'password' => Hash::make($validated['password']),
-            ]);
-            $newUser->forceFill(['email_verified_at' => now()])->save();
-
-            $newUser->assignRole($invitation->role_name);
-
-            $invitation->accepted_at = now();
-            $invitation->save();
-        });
-
-        if ($error) {
-            return redirect()->route('login')->withErrors($error);
+            return redirect()->route('oidc.redirect');
         }
 
-        Auth::login($newUser);
+        $user = Invitation::accept($token, $validated['name'], $validated['password']);
+
+        if (! $user instanceof User) {
+            return redirect()->route('login')->withErrors([$user === Invitation::UNUSABLE ? 'token' : 'email' => $user]);
+        }
+
+        Auth::login($user);
 
         return redirect()->route('dashboard');
     }

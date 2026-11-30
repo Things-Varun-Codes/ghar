@@ -31,8 +31,19 @@ export type ShellNavItem = {
     hint: string;
 };
 
+/** Without the password pages when single sign-on is the only way in (they answer 404). */
+export function settingsItems(passwordSignIn: boolean): ShellNavItem[] {
+    return passwordSignIn
+        ? SETTINGS_ITEMS
+        : SETTINGS_ITEMS.filter(
+              (item) =>
+                  item.href !== password.show.url() &&
+                  item.href !== security.show.url(),
+          );
+}
+
 // The OS pages, shared by the desktop sidebar and the Settings and Admin lists.
-export const SETTINGS_ITEMS: ShellNavItem[] = [
+const SETTINGS_ITEMS: ShellNavItem[] = [
     {
         href: profile.show.url(),
         label: 'Profile',

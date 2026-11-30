@@ -3,6 +3,7 @@
 use App\Http\Controllers\HealthzController;
 use App\Http\Controllers\ManifestController;
 use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\EnsurePasswordSignIn;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ThrottleHealthProbe;
@@ -84,21 +85,25 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/profile/picture', [ProfilePictureController::class, 'destroy'])
             ->middleware('throttle:settings-profile')
             ->name('profile.picture.destroy');
-        Route::get('/password', [PasswordController::class, 'show'])->name('password.show');
-        Route::put('/password', [PasswordController::class, 'update'])
-            ->middleware('throttle:password-change')
-            ->name('password.update');
-        Route::get('/security', [SecurityController::class, 'show'])
-            ->middleware('password.confirm')
-            ->name('security.show');
-        // Single sign-on. Registered even when it is off (they answer 404 then): the image caches
-        // its routes before it knows the install's settings.
-        Route::post('/security/oidc', [OidcController::class, 'connect'])
-            ->middleware(['password.confirm', 'throttle:oidc'])
-            ->name('security.oidc.connect');
-        Route::delete('/security/oidc', [OidcController::class, 'disconnect'])
-            ->middleware(['password.confirm', 'throttle:settings-profile'])
-            ->name('security.oidc.disconnect');
+        // Gone when single sign-on is the only way in. First, so it answers before the password
+        // is asked for.
+        Route::middleware(EnsurePasswordSignIn::class)->group(function () {
+            Route::get('/password', [PasswordController::class, 'show'])->name('password.show');
+            Route::put('/password', [PasswordController::class, 'update'])
+                ->middleware('throttle:password-change')
+                ->name('password.update');
+            Route::get('/security', [SecurityController::class, 'show'])
+                ->middleware('password.confirm')
+                ->name('security.show');
+            // Single sign-on. Registered even when it is off (they answer 404 then): the image caches
+            // its routes before it knows the install's settings.
+            Route::post('/security/oidc', [OidcController::class, 'connect'])
+                ->middleware(['password.confirm', 'throttle:oidc'])
+                ->name('security.oidc.connect');
+            Route::delete('/security/oidc', [OidcController::class, 'disconnect'])
+                ->middleware(['password.confirm', 'throttle:settings-profile'])
+                ->name('security.oidc.disconnect');
+        });
         Route::get('/email/verify', [EmailVerificationController::class, 'verify'])->name('email.verify');
 
         Route::inertia('/appearance', 'Shell/Pages/Settings/Appearance')->name('appearance.show');
