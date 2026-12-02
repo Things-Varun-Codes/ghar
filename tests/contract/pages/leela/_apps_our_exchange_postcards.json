@@ -1,0 +1,144 @@
+{
+  "component": "MiniApps/Mailbox/Pages/Postcards",
+  "props": {
+    "auth": {
+      "user": {
+        "avatar_url": null,
+        "email": "leela@example.test",
+        "id": 5,
+        "name": "Leela Rao",
+        "roles": [
+          "user"
+        ],
+        "theme": "system"
+      }
+    },
+    "errors": {},
+    "flash": {
+      "error": null,
+      "status": null,
+      "success": null
+    },
+    "linking": {
+      "searchable": true,
+      "types": [
+        "history.event",
+        "corner.item",
+        "corner.song",
+        "corner.movie",
+        "corner.activity",
+        "corner.place"
+      ]
+    },
+    "members": [
+      {
+        "avatar_url": null,
+        "id": 1,
+        "name": "Asha"
+      },
+      {
+        "avatar_url": null,
+        "id": 4,
+        "name": "Kabir"
+      },
+      {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+        "id": 3,
+        "name": "Meera"
+      },
+      {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+        "id": 2,
+        "name": "Ravi"
+      }
+    ],
+    "miniApps": [
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/History/",
+        "description": "The days you want to remember, with their photos.",
+        "name": "Our History",
+        "nav_label": "History",
+        "route": "/apps/our-history",
+        "slug": "our-history"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Corner/",
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "name": "Our Shelf",
+        "nav_label": "Shelf",
+        "route": "/apps/our-shelf",
+        "slug": "our-shelf"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Mailbox/",
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "name": "Our Exchange",
+        "nav_label": "Exchange",
+        "route": "/apps/our-exchange",
+        "slug": "our-exchange"
+      }
+    ],
+    "name": "Ghar",
+    "passwordSignIn": true,
+    "postcards": {
+      "counts": {
+        "active": 0,
+        "all": 0,
+        "done": 0
+      },
+      "data": [],
+      "next_cursor": null,
+      "next_page_url": null,
+      "per_page": 50,
+      "prev_cursor": null,
+      "prev_page_url": null
+    },
+    "presets": [
+      {
+        "key": "flowers",
+        "name": "Flowers",
+        "prompt": "A generous bouquet of peonies, ranunculus and eucalyptus in a glass jar on a sunlit kitchen table, painted in soft watercolour with loose, airy brushwork."
+      },
+      {
+        "key": "thanks",
+        "name": "Thank you",
+        "prompt": "The words \"Thank you\" in flowing hand-lettered script, framed by a wreath of wildflowers and leaves, in warm watercolour on cream paper."
+      },
+      {
+        "key": "sorry",
+        "name": "Sorry",
+        "prompt": "A shy little bear holding out a single red tulip, with the words \"I'm sorry\" in gentle hand lettering above, in a soft pastel illustration on a plain background."
+      },
+      {
+        "key": "birthday",
+        "name": "Happy birthday",
+        "prompt": "A tall layered birthday cake with lit candles, balloons and confetti around it, and the words \"Happy Birthday\" in bold, playful hand lettering, in a bright, joyful illustration."
+      },
+      {
+        "key": "thinking",
+        "name": "Thinking of you",
+        "prompt": "Two steaming mugs side by side on a windowsill on a rainy day, with the words \"Thinking of you\" in soft hand lettering, in a cosy watercolour of muted warm tones."
+      }
+    ],
+    "q": null,
+    "region": {
+      "currency": "GBP",
+      "locale": "en-GB",
+      "timezone": "UTC",
+      "week_start": 1
+    },
+    "savedPrompts": [],
+    "sort": "recent",
+    "tab": "received",
+    "tabCounts": {
+      "received": 0,
+      "sent": 0
+    },
+    "today": "2035-06-15",
+    "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
+    "version": "<build>"
+  }
+}

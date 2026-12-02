@@ -26,6 +26,8 @@
         "release:rc": "node scripts/release.mjs tag --rc",
         "smoke": "npm run build && playwright test -c scripts/smoke/smoke.config.mjs",
         "smoke-loadmore": "npm run build && playwright test -c scripts/smoke/loadmore.config.mjs",
+        "contract": "node scripts/contract/run.mjs",
+        "contract:check": "node scripts/contract/run.mjs --check",
         "smoke-mcp": "node scripts/smoke-mcp.mjs",
         "test": "vitest run",
         "test:rules": "node --test tools/eslint-rules/__tests__/*.test.js",

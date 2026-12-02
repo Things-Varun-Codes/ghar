@@ -55,7 +55,11 @@ export function defineSmokeConfig({
             },
         ],
         webServer: {
-            command: `php artisan serve --host=127.0.0.1 --port=${port}`,
+            // SMOKE_SERVER_COMMAND starts another backend instead; `{port}` is filled in.
+            command: (
+                process.env.SMOKE_SERVER_COMMAND ??
+                `php artisan serve --host=127.0.0.1 --port={port}`
+            ).replaceAll('{port}', port),
             cwd: REPO_ROOT,
             // A port, not a URL: the server starts before global setup creates the database.
             port,

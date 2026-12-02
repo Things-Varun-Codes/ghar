@@ -1,0 +1,110 @@
+{
+  "component": "MiniApps/Corner/Pages/List",
+  "props": {
+    "auth": {
+      "user": {
+        "avatar_url": null,
+        "email": "admin@example.test",
+        "id": 1,
+        "name": "Asha Rao",
+        "roles": [
+          "admin"
+        ],
+        "theme": "system"
+      }
+    },
+    "errors": {},
+    "filter": "all",
+    "flash": {
+      "error": null,
+      "status": null,
+      "success": null
+    },
+    "items": {
+      "counts": {
+        "active": 0,
+        "all": 0,
+        "done": 0
+      },
+      "data": [],
+      "next_cursor": null,
+      "next_page_url": null,
+      "per_page": 50,
+      "prev_cursor": null,
+      "prev_page_url": null
+    },
+    "linking": {
+      "searchable": true,
+      "types": [
+        "history.event",
+        "corner.item",
+        "corner.song",
+        "corner.movie",
+        "corner.activity",
+        "corner.place"
+      ]
+    },
+    "list": {
+      "can": {
+        "delete": true,
+        "update": true
+      },
+      "delete_needs_admin": false,
+      "done_icon": "check",
+      "done_label": "Played",
+      "done_per_person": false,
+      "icon": "dices",
+      "id": 7,
+      "name": "Board games",
+      "notify_on_add": false,
+      "slug": "board-games",
+      "todo_label": "To play"
+    },
+    "miniApps": [
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/History/",
+        "description": "The days you want to remember, with their photos.",
+        "name": "Our History",
+        "nav_label": "History",
+        "route": "/apps/our-history",
+        "slug": "our-history"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Corner/",
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "name": "Our Shelf",
+        "nav_label": "Shelf",
+        "route": "/apps/our-shelf",
+        "slug": "our-shelf"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Mailbox/",
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "name": "Our Exchange",
+        "nav_label": "Exchange",
+        "route": "/apps/our-exchange",
+        "slug": "our-exchange"
+      }
+    ],
+    "name": "Ghar",
+    "passwordSignIn": true,
+    "q": null,
+    "region": {
+      "currency": "GBP",
+      "locale": "en-GB",
+      "timezone": "UTC",
+      "week_start": 1
+    },
+    "sort": "recent",
+    "sorts": [
+      "recent",
+      "title"
+    ],
+    "today": "2035-06-15",
+    "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
+    "version": "<build>"
+  }
+}

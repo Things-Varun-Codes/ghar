@@ -1,0 +1,323 @@
+{
+  "component": "Shell/Pages/Dashboard",
+  "props": {
+    "auth": {
+      "user": {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+        "email": "meera@example.test",
+        "id": 3,
+        "name": "Meera Rao",
+        "roles": [
+          "user"
+        ],
+        "theme": "system"
+      }
+    },
+    "birthdays": [
+      {
+        "on": "2035-06-15",
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+          "id": 3,
+          "name": "Meera"
+        },
+        "turns": 43
+      }
+    ],
+    "errors": {},
+    "feed": [
+      {
+        "action": "Read",
+        "at": "2035-06-15T10:00:00+00:00",
+        "detail": "Not opened yet",
+        "href": "/apps/our-exchange/messages",
+        "image": null,
+        "kind": "needs",
+        "person": {
+          "avatar_url": null,
+          "id": 4,
+          "name": "Kabir"
+        },
+        "quoted": false,
+        "room": "our-exchange",
+        "title": "A note from Kabir"
+      },
+      {
+        "action": "Read",
+        "at": "2035-06-15T10:00:00+00:00",
+        "detail": "Not opened yet",
+        "href": "/apps/our-exchange/messages",
+        "image": null,
+        "kind": "needs",
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi"
+        },
+        "quoted": false,
+        "room": "our-exchange",
+        "title": "A note from Ravi"
+      },
+      {
+        "action": "Open",
+        "at": "2035-06-15T10:00:00+00:00",
+        "detail": "Not opened yet",
+        "href": "/apps/our-exchange/postcards",
+        "image": null,
+        "kind": "needs",
+        "person": {
+          "avatar_url": null,
+          "id": 1,
+          "name": "Asha"
+        },
+        "quoted": false,
+        "room": "our-exchange",
+        "title": "A postcard from Asha"
+      },
+      {
+        "action": "Open",
+        "at": "2035-06-15T10:00:00+00:00",
+        "detail": "Not opened yet",
+        "href": "/apps/our-exchange/postcards",
+        "image": null,
+        "kind": "needs",
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi"
+        },
+        "quoted": false,
+        "room": "our-exchange",
+        "title": "A postcard from Ravi"
+      },
+      {
+        "action": null,
+        "at": "2035-06-14T18:30:00+00:00",
+        "count": 3,
+        "detail": "Diwali on the terrace",
+        "href": "/apps/our-history?moment=1",
+        "image": "http://127.0.0.1:8766/storage/smoke-contract/1/conversions/moment-0-card.webp?<signed>",
+        "kind": "new",
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi"
+        },
+        "room": "our-history",
+        "title": "Ravi added a moment"
+      },
+      {
+        "action": "Answer",
+        "at": "2035-06-14T18:30:00+00:00",
+        "detail": "One foot massage",
+        "href": "/apps/our-exchange/coupons/2",
+        "image": null,
+        "kind": "needs",
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi"
+        },
+        "quoted": true,
+        "room": "our-exchange",
+        "title": "Ravi wants to use a coupon"
+      },
+      {
+        "action": null,
+        "at": "2035-06-13T18:30:00+00:00",
+        "detail": "Pottery cafe in Indiranagar",
+        "href": "/apps/our-shelf/weekend-ideas/191",
+        "image": "/apps/our-shelf/items/191/picture?v=177e86172dac",
+        "kind": "new",
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi"
+        },
+        "room": "our-shelf",
+        "title": "Ravi added to Weekend ideas"
+      },
+      {
+        "action": "Pay",
+        "at": "2035-06-13T18:30:00+00:00",
+        "detail": "Leaving wet towels on the bed",
+        "href": "/apps/our-exchange/citations/1",
+        "image": null,
+        "kind": "needs",
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi"
+        },
+        "quoted": true,
+        "room": "our-exchange",
+        "title": "Citation from Ravi"
+      },
+      {
+        "action": null,
+        "at": "2035-06-12T18:30:00+00:00",
+        "detail": "Sunday farmers market",
+        "href": "/apps/our-shelf/weekend-ideas/190",
+        "image": null,
+        "kind": "new",
+        "person": {
+          "avatar_url": null,
+          "id": 4,
+          "name": "Kabir"
+        },
+        "room": "our-shelf",
+        "title": "Kabir added to Weekend ideas"
+      },
+      {
+        "action": null,
+        "at": "2035-06-12T18:30:00+00:00",
+        "detail": "That picnic spot from the photo",
+        "href": "/apps/our-shelf/weekend-ideas/189",
+        "image": "/apps/our-shelf/items/189/picture?v=9d43b9a3c627",
+        "kind": "new",
+        "person": {
+          "avatar_url": null,
+          "id": 4,
+          "name": "Kabir"
+        },
+        "room": "our-shelf",
+        "title": "Kabir added to Weekend ideas"
+      },
+      {
+        "action": null,
+        "at": "2035-06-12T18:30:00+00:00",
+        "detail": "Rain on the Tin Roof",
+        "href": "/apps/our-shelf/songs/100",
+        "image": "/apps/our-shelf/items/100/picture?v=89a90f3c4c5d",
+        "kind": "new",
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi"
+        },
+        "room": "our-shelf",
+        "title": "Ravi added to Songs"
+      },
+      {
+        "action": "Settle",
+        "at": "2035-06-12T18:30:00+00:00",
+        "detail": "Shared expenses",
+        "href": "/apps/our-exchange/expenses",
+        "image": null,
+        "kind": "needs",
+        "person": {
+          "avatar_url": null,
+          "former": true,
+          "id": 6,
+          "name": "Nisha (deleted)"
+        },
+        "quoted": false,
+        "room": "our-exchange",
+        "title": "You owe Nisha (deleted)"
+      },
+      {
+        "action": null,
+        "at": "2035-06-10T18:30:00+00:00",
+        "detail": "Stargazing on a clear night",
+        "href": "/apps/our-shelf/weekend-ideas/187",
+        "image": "/apps/our-shelf/items/187/picture?v=3660c606007f",
+        "kind": "new",
+        "person": {
+          "avatar_url": null,
+          "id": 1,
+          "name": "Asha"
+        },
+        "room": "our-shelf",
+        "title": "Asha added to Weekend ideas"
+      },
+      {
+        "action": null,
+        "at": "2035-06-09T18:30:00+00:00",
+        "count": 2,
+        "detail": "Kabir's science fair",
+        "href": "/apps/our-history?moment=2",
+        "image": "http://127.0.0.1:8766/storage/smoke-contract/4/conversions/moment-3-card.webp?<signed>",
+        "kind": "new",
+        "person": {
+          "avatar_url": null,
+          "id": 4,
+          "name": "Kabir"
+        },
+        "room": "our-history",
+        "title": "Kabir added a moment"
+      },
+      {
+        "action": "Settle",
+        "at": "2035-05-27T18:30:00+00:00",
+        "detail": "Shared expenses",
+        "href": "/apps/our-exchange/expenses",
+        "image": null,
+        "kind": "needs",
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi"
+        },
+        "quoted": false,
+        "room": "our-exchange",
+        "title": "You owe Ravi"
+      }
+    ],
+    "flash": {
+      "error": null,
+      "status": null,
+      "success": null
+    },
+    "linking": {
+      "searchable": true,
+      "types": [
+        "history.event",
+        "corner.item",
+        "corner.song",
+        "corner.movie",
+        "corner.activity",
+        "corner.place"
+      ]
+    },
+    "miniApps": [
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/History/",
+        "description": "The days you want to remember, with their photos.",
+        "name": "Our History",
+        "nav_label": "History",
+        "route": "/apps/our-history",
+        "slug": "our-history"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Corner/",
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "name": "Our Shelf",
+        "nav_label": "Shelf",
+        "route": "/apps/our-shelf",
+        "slug": "our-shelf"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Mailbox/",
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "name": "Our Exchange",
+        "nav_label": "Exchange",
+        "route": "/apps/our-exchange",
+        "slug": "our-exchange"
+      }
+    ],
+    "name": "Ghar",
+    "passwordSignIn": true,
+    "region": {
+      "currency": "GBP",
+      "locale": "en-GB",
+      "timezone": "UTC",
+      "week_start": 1
+    },
+    "today": "2035-06-15",
+    "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
+    "version": "<build>"
+  }
+}

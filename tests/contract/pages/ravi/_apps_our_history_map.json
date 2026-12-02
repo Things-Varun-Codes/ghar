@@ -1,0 +1,157 @@
+{
+  "component": "MiniApps/History/Pages/Map",
+  "props": {
+    "auth": {
+      "user": {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+        "email": "ravi@example.test",
+        "id": 2,
+        "name": "Ravi Rao",
+        "roles": [
+          "user"
+        ],
+        "theme": "system"
+      }
+    },
+    "birthdays": [
+      {
+        "day": 14,
+        "month": 3,
+        "person": {
+          "avatar_url": null,
+          "id": 1,
+          "name": "Asha Rao"
+        }
+      },
+      {
+        "day": 15,
+        "month": 6,
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+          "id": 3,
+          "name": "Meera Rao"
+        }
+      },
+      {
+        "day": 2,
+        "month": 7,
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi Rao"
+        }
+      }
+    ],
+    "errors": {},
+    "flash": {
+      "error": null,
+      "status": null,
+      "success": null
+    },
+    "linking": {
+      "searchable": true,
+      "types": [
+        "history.event",
+        "corner.item",
+        "corner.song",
+        "corner.movie",
+        "corner.activity",
+        "corner.place"
+      ]
+    },
+    "miniApps": [
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/History/",
+        "description": "The days you want to remember, with their photos.",
+        "name": "Our History",
+        "nav_label": "History",
+        "route": "/apps/our-history",
+        "slug": "our-history"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Corner/",
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "name": "Our Shelf",
+        "nav_label": "Shelf",
+        "route": "/apps/our-shelf",
+        "slug": "our-shelf"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Mailbox/",
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "name": "Our Exchange",
+        "nav_label": "Exchange",
+        "route": "/apps/our-exchange",
+        "slug": "our-exchange"
+      }
+    ],
+    "moment": null,
+    "name": "Ghar",
+    "passwordSignIn": true,
+    "points": [
+      {
+        "date_label": "3 Jun 2035",
+        "id": 3,
+        "lat": 12.9719,
+        "lng": 77.6412,
+        "location_address": "Indiranagar, Bengaluru",
+        "location_freetext": null,
+        "location_name": "Clay Studio",
+        "title": "Meera's first pottery class"
+      },
+      {
+        "date_label": "21 May 2035",
+        "id": 4,
+        "lat": 12.983,
+        "lng": 77.619,
+        "location_address": "Ulsoor, Bengaluru",
+        "location_freetext": null,
+        "location_name": "Ulsoor Lake",
+        "title": "Sunday at the lake"
+      },
+      {
+        "date_label": "19 Aug 2034",
+        "id": 11,
+        "lat": 14.229,
+        "lng": 74.812,
+        "location_address": "Shimoga, Karnataka",
+        "location_freetext": null,
+        "location_name": "Jog Falls",
+        "title": "Trek to the waterfall"
+      },
+      {
+        "date_label": "13 Oct 2033",
+        "id": 16,
+        "lat": 15.335,
+        "lng": 76.46,
+        "location_address": "Vijayanagara, Karnataka",
+        "location_freetext": null,
+        "location_name": "Hampi",
+        "title": "Road trip to Hampi"
+      },
+      {
+        "date_label": "7 Mar 2033",
+        "id": 19,
+        "lat": 12.983,
+        "lng": 77.619,
+        "location_address": "Ulsoor, Bengaluru",
+        "location_freetext": null,
+        "location_name": "Ulsoor Lake",
+        "title": "Kabir's first bike"
+      }
+    ],
+    "region": {
+      "currency": "GBP",
+      "locale": "en-GB",
+      "timezone": "UTC",
+      "week_start": 1
+    },
+    "today": "2035-06-15",
+    "unplacedCount": 10,
+    "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
+    "version": "<build>"
+  }
+}

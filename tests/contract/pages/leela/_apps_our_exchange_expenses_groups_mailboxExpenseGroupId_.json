@@ -1,0 +1,584 @@
+{
+  "component": "MiniApps/Mailbox/Pages/Expenses/Group",
+  "props": {
+    "activity": null,
+    "auth": {
+      "user": {
+        "avatar_url": null,
+        "email": "leela@example.test",
+        "id": 5,
+        "name": "Leela Rao",
+        "roles": [
+          "user"
+        ],
+        "theme": "system"
+      }
+    },
+    "categories": [
+      {
+        "emoji": "🍴",
+        "icon": "utensils-crossed",
+        "key": "eating-out",
+        "label": "Eating out",
+        "words": [
+          "Restaurant",
+          "Cafe"
+        ]
+      },
+      {
+        "emoji": "🥕",
+        "icon": "shopping-basket",
+        "key": "groceries",
+        "label": "Groceries",
+        "words": [
+          "Groceries"
+        ]
+      },
+      {
+        "emoji": "🍺",
+        "icon": "beer",
+        "key": "drinks",
+        "label": "Drinks",
+        "words": [
+          "Drinks"
+        ]
+      },
+      {
+        "emoji": "🛍️",
+        "icon": "shopping-bag",
+        "key": "shopping",
+        "label": "Shopping",
+        "words": [
+          "Shopping"
+        ]
+      },
+      {
+        "emoji": "🏠",
+        "icon": "house",
+        "key": "rent",
+        "label": "Rent",
+        "words": [
+          "Rent"
+        ]
+      },
+      {
+        "emoji": "🔌",
+        "icon": "plug-zap",
+        "key": "electricity",
+        "label": "Electricity",
+        "words": [
+          "Electricity"
+        ]
+      },
+      {
+        "emoji": "🔥",
+        "icon": "flame",
+        "key": "gas",
+        "label": "Gas",
+        "words": [
+          "Gas"
+        ]
+      },
+      {
+        "emoji": "🛜",
+        "icon": "wifi",
+        "key": "internet",
+        "label": "Internet",
+        "words": [
+          "Internet"
+        ]
+      },
+      {
+        "emoji": "📱",
+        "icon": "smartphone",
+        "key": "phone",
+        "label": "Phone",
+        "words": [
+          "Recharge"
+        ]
+      },
+      {
+        "emoji": "📺",
+        "icon": "tv",
+        "key": "subscriptions",
+        "label": "Subscriptions",
+        "words": [
+          "Subscriptions"
+        ]
+      },
+      {
+        "emoji": "🔧",
+        "icon": "wrench",
+        "key": "repairs",
+        "label": "Repairs",
+        "words": [
+          "Repairs"
+        ]
+      },
+      {
+        "emoji": "🛋️",
+        "icon": "sofa",
+        "key": "furniture",
+        "label": "Furniture",
+        "words": [
+          "Furniture"
+        ]
+      },
+      {
+        "emoji": "🚕",
+        "icon": "car-taxi-front",
+        "key": "taxis",
+        "label": "Taxis",
+        "words": [
+          "Taxis"
+        ]
+      },
+      {
+        "emoji": "⛽",
+        "icon": "fuel",
+        "key": "fuel",
+        "label": "Fuel",
+        "words": [
+          "Petrol"
+        ]
+      },
+      {
+        "emoji": "🚌",
+        "icon": "bus",
+        "key": "buses",
+        "label": "Buses",
+        "words": [
+          "Buses"
+        ]
+      },
+      {
+        "emoji": "🚆",
+        "icon": "train-front",
+        "key": "trains",
+        "label": "Trains",
+        "words": [
+          "Train"
+        ]
+      },
+      {
+        "emoji": "✈️",
+        "icon": "plane",
+        "key": "flights",
+        "label": "Flights",
+        "words": [
+          "Flights"
+        ]
+      },
+      {
+        "emoji": "🛏️",
+        "icon": "bed-double",
+        "key": "stays",
+        "label": "Stays",
+        "words": [
+          "Stays"
+        ]
+      },
+      {
+        "emoji": "🎟️",
+        "icon": "ticket",
+        "key": "entertainment",
+        "label": "Entertainment",
+        "words": [
+          "Entertainment"
+        ]
+      },
+      {
+        "emoji": "🎬",
+        "icon": "clapperboard",
+        "key": "cinema",
+        "label": "Cinema",
+        "words": [
+          "Cinema"
+        ]
+      },
+      {
+        "emoji": "💊",
+        "icon": "pill",
+        "key": "medicine",
+        "label": "Medicine",
+        "words": []
+      },
+      {
+        "emoji": "🏫",
+        "icon": "graduation-cap",
+        "key": "school",
+        "label": "School",
+        "words": [
+          "School"
+        ]
+      },
+      {
+        "emoji": "🎁",
+        "icon": "gift",
+        "key": "gifts",
+        "label": "Gifts",
+        "words": [
+          "Gifts"
+        ]
+      },
+      {
+        "emoji": "🧾",
+        "icon": "file-text",
+        "key": "bills",
+        "label": "Bills",
+        "words": [
+          "Bills"
+        ]
+      }
+    ],
+    "category": null,
+    "errors": {},
+    "expenses": {
+      "counts": {
+        "active": 6,
+        "all": 6,
+        "done": 0
+      },
+      "data": [
+        {
+          "amount": 23334,
+          "category": null,
+          "created_at": "2035-06-12T18:30:00+00:00",
+          "created_by_id": 3,
+          "id": 16,
+          "is_settlement": true,
+          "paid_by_id": 3,
+          "shares": [
+            {
+              "amount": 23334,
+              "user_id": 1
+            }
+          ],
+          "spent_on": "2035-06-12",
+          "split_mode": "exact",
+          "title": "Payment",
+          "updated_by_id": null
+        },
+        {
+          "amount": 60000,
+          "category": null,
+          "created_at": "2035-06-10T18:30:00+00:00",
+          "created_by_id": 4,
+          "id": 4,
+          "is_settlement": true,
+          "paid_by_id": 4,
+          "shares": [
+            {
+              "amount": 60000,
+              "user_id": 1
+            }
+          ],
+          "spent_on": "2035-06-10",
+          "split_mode": "exact",
+          "title": "Payment",
+          "updated_by_id": null
+        },
+        {
+          "amount": 150000,
+          "category": null,
+          "created_at": "2035-06-08T18:30:00+00:00",
+          "created_by_id": 1,
+          "id": 3,
+          "is_settlement": false,
+          "paid_by_id": 1,
+          "shares": [
+            {
+              "amount": 90000,
+              "user_id": 2
+            },
+            {
+              "amount": 60000,
+              "user_id": 3
+            }
+          ],
+          "spent_on": "2035-06-08",
+          "split_mode": "exact",
+          "title": "School trip fee",
+          "updated_by_id": null
+        },
+        {
+          "amount": 10000,
+          "category": "taxis",
+          "created_at": "2035-06-06T18:30:00+00:00",
+          "created_by_id": 3,
+          "id": 2,
+          "is_settlement": false,
+          "paid_by_id": 3,
+          "shares": [
+            {
+              "amount": 3333,
+              "user_id": 1
+            },
+            {
+              "amount": 3333,
+              "user_id": 2
+            },
+            {
+              "amount": 3334,
+              "user_id": 3
+            }
+          ],
+          "spent_on": "2035-06-06",
+          "split_mode": "equal",
+          "title": "Auto to the station",
+          "updated_by_id": null
+        },
+        {
+          "amount": 240000,
+          "category": "groceries",
+          "created_at": "2035-06-03T18:30:00+00:00",
+          "created_by_id": 1,
+          "id": 1,
+          "is_settlement": false,
+          "paid_by_id": 1,
+          "shares": [
+            {
+              "amount": 60000,
+              "user_id": 1
+            },
+            {
+              "amount": 60000,
+              "user_id": 2
+            },
+            {
+              "amount": 60000,
+              "user_id": 3
+            },
+            {
+              "amount": 60000,
+              "user_id": 4
+            }
+          ],
+          "spent_on": "2035-06-03",
+          "split_mode": "equal",
+          "title": "Groceries",
+          "updated_by_id": null
+        },
+        {
+          "amount": 180000,
+          "category": null,
+          "created_at": "2035-05-30T18:30:00+00:00",
+          "created_by_id": 6,
+          "id": 11,
+          "is_settlement": false,
+          "paid_by_id": 6,
+          "shares": [
+            {
+              "amount": 90000,
+              "user_id": 2
+            },
+            {
+              "amount": 90000,
+              "user_id": 6
+            }
+          ],
+          "spent_on": "2035-05-30",
+          "split_mode": "equal",
+          "title": "Farewell dinner",
+          "updated_by_id": null
+        }
+      ],
+      "next_cursor": null,
+      "next_page_url": null,
+      "per_page": 50,
+      "prev_cursor": null,
+      "prev_page_url": null
+    },
+    "flash": {
+      "error": null,
+      "status": null,
+      "success": null
+    },
+    "focus": null,
+    "group": {
+      "archived": false,
+      "can": {
+        "archive": false,
+        "delete": false,
+        "manage": false,
+        "write": true
+      },
+      "id": 1,
+      "is_general": true,
+      "member_ids": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "name": "General"
+    },
+    "household": [
+      {
+        "avatar_url": null,
+        "id": 1,
+        "name": "Asha"
+      },
+      {
+        "avatar_url": null,
+        "id": 4,
+        "name": "Kabir"
+      },
+      {
+        "avatar_url": null,
+        "id": 5,
+        "name": "Leela"
+      },
+      {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+        "id": 3,
+        "name": "Meera"
+      },
+      {
+        "avatar_url": null,
+        "former": true,
+        "id": 6,
+        "name": "Nisha (deleted)"
+      },
+      {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+        "id": 2,
+        "name": "Ravi"
+      }
+    ],
+    "linking": {
+      "searchable": true,
+      "types": [
+        "history.event",
+        "corner.item",
+        "corner.song",
+        "corner.movie",
+        "corner.activity",
+        "corner.place"
+      ]
+    },
+    "members": [
+      {
+        "avatar_url": null,
+        "id": 1,
+        "name": "Asha"
+      },
+      {
+        "avatar_url": null,
+        "id": 4,
+        "name": "Kabir"
+      },
+      {
+        "avatar_url": null,
+        "id": 5,
+        "name": "Leela"
+      },
+      {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+        "id": 3,
+        "name": "Meera"
+      },
+      {
+        "avatar_url": null,
+        "former": true,
+        "id": 6,
+        "name": "Nisha (deleted)"
+      },
+      {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+        "id": 2,
+        "name": "Ravi"
+      }
+    ],
+    "miniApps": [
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/History/",
+        "description": "The days you want to remember, with their photos.",
+        "name": "Our History",
+        "nav_label": "History",
+        "route": "/apps/our-history",
+        "slug": "our-history"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Corner/",
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "name": "Our Shelf",
+        "nav_label": "Shelf",
+        "route": "/apps/our-shelf",
+        "slug": "our-shelf"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Mailbox/",
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "name": "Our Exchange",
+        "nav_label": "Exchange",
+        "route": "/apps/our-exchange",
+        "slug": "our-exchange"
+      }
+    ],
+    "name": "Ghar",
+    "nets": [
+      {
+        "net": 243333,
+        "user_id": 1
+      },
+      {
+        "net": -243333,
+        "user_id": 2
+      },
+      {
+        "net": -90000,
+        "user_id": 3
+      },
+      {
+        "net": 0,
+        "user_id": 4
+      },
+      {
+        "net": 0,
+        "user_id": 5
+      },
+      {
+        "net": 90000,
+        "user_id": 6
+      }
+    ],
+    "passwordSignIn": true,
+    "q": null,
+    "region": {
+      "currency": "GBP",
+      "locale": "en-GB",
+      "timezone": "UTC",
+      "week_start": 1
+    },
+    "sort": "recent",
+    "suggestions": [
+      {
+        "amount": 243333,
+        "from_id": 2,
+        "to_id": 1
+      },
+      {
+        "amount": 90000,
+        "from_id": 3,
+        "to_id": 6
+      }
+    ],
+    "tab": "expenses",
+    "today": "2035-06-15",
+    "totals": {
+      "spent": 580000,
+      "yours": 0
+    },
+    "used_categories": [
+      "groceries",
+      "taxis"
+    ],
+    "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
+    "version": "<build>"
+  }
+}

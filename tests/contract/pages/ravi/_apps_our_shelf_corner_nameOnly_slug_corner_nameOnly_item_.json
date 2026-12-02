@@ -1,0 +1,121 @@
+{
+  "component": "MiniApps/Corner/Pages/Item",
+  "props": {
+    "auth": {
+      "user": {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+        "email": "ravi@example.test",
+        "id": 2,
+        "name": "Ravi Rao",
+        "roles": [
+          "user"
+        ],
+        "theme": "system"
+      }
+    },
+    "errors": {},
+    "flash": {
+      "error": null,
+      "status": null,
+      "success": null
+    },
+    "item": {
+      "addedBy": {
+        "avatar_url": null,
+        "id": 1,
+        "name": "Asha"
+      },
+      "author": null,
+      "can": {
+        "delete": false,
+        "update": false
+      },
+      "done_by": [
+        {
+          "on": "2035-06-05",
+          "person": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+            "id": 3,
+            "name": "Meera"
+          }
+        }
+      ],
+      "id": 164,
+      "image_url": null,
+      "is_done": true,
+      "notes": null,
+      "picture_url": null,
+      "site_name": null,
+      "title": "Three Weddings and a Flood",
+      "url": null
+    },
+    "linking": {
+      "searchable": true,
+      "types": [
+        "history.event",
+        "corner.item",
+        "corner.song",
+        "corner.movie",
+        "corner.activity",
+        "corner.place"
+      ]
+    },
+    "list": {
+      "can": {
+        "delete": false,
+        "update": false
+      },
+      "delete_needs_admin": false,
+      "done_icon": "check",
+      "done_label": "Watched",
+      "done_per_person": false,
+      "icon": "film",
+      "id": 2,
+      "name": "Movies",
+      "notify_on_add": true,
+      "slug": "movies",
+      "todo_label": "To watch"
+    },
+    "mentioned_in": [],
+    "miniApps": [
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/History/",
+        "description": "The days you want to remember, with their photos.",
+        "name": "Our History",
+        "nav_label": "History",
+        "route": "/apps/our-history",
+        "slug": "our-history"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Corner/",
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "name": "Our Shelf",
+        "nav_label": "Shelf",
+        "route": "/apps/our-shelf",
+        "slug": "our-shelf"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Mailbox/",
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "name": "Our Exchange",
+        "nav_label": "Exchange",
+        "route": "/apps/our-exchange",
+        "slug": "our-exchange"
+      }
+    ],
+    "name": "Ghar",
+    "passwordSignIn": true,
+    "region": {
+      "currency": "GBP",
+      "locale": "en-GB",
+      "timezone": "UTC",
+      "week_start": 1
+    },
+    "today": "2035-06-15",
+    "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
+    "version": "<build>"
+  }
+}

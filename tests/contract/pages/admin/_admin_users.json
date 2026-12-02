@@ -1,0 +1,193 @@
+{
+  "component": "Shell/Pages/Admin/UsersIndex",
+  "props": {
+    "auth": {
+      "user": {
+        "avatar_url": null,
+        "email": "admin@example.test",
+        "id": 1,
+        "name": "Asha Rao",
+        "roles": [
+          "admin"
+        ],
+        "theme": "system"
+      }
+    },
+    "errors": {},
+    "flash": {
+      "error": null,
+      "status": null,
+      "success": null
+    },
+    "linking": {
+      "searchable": true,
+      "types": [
+        "history.event",
+        "corner.item",
+        "corner.song",
+        "corner.movie",
+        "corner.activity",
+        "corner.place"
+      ]
+    },
+    "miniApps": [
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/History/",
+        "description": "The days you want to remember, with their photos.",
+        "name": "Our History",
+        "nav_label": "History",
+        "route": "/apps/our-history",
+        "slug": "our-history"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Corner/",
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "name": "Our Shelf",
+        "nav_label": "Shelf",
+        "route": "/apps/our-shelf",
+        "slug": "our-shelf"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Mailbox/",
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "name": "Our Exchange",
+        "nav_label": "Exchange",
+        "route": "/apps/our-exchange",
+        "slug": "our-exchange"
+      }
+    ],
+    "name": "Ghar",
+    "passwordSignIn": true,
+    "region": {
+      "currency": "GBP",
+      "locale": "en-GB",
+      "timezone": "UTC",
+      "week_start": 1
+    },
+    "today": "2035-06-15",
+    "users": {
+      "data": [
+        {
+          "avatar_url": null,
+          "email": "admin@example.test",
+          "id": 1,
+          "last_login_at": "2035-06-15T10:00:00+00:00",
+          "name": "Asha Rao",
+          "removed_at": null,
+          "roles": [
+            {
+              "name": "admin"
+            }
+          ],
+          "two_factor": false
+        },
+        {
+          "avatar_url": null,
+          "email": "kabir@example.test",
+          "id": 4,
+          "last_login_at": null,
+          "name": "Kabir Rao",
+          "removed_at": null,
+          "roles": [
+            {
+              "name": "user"
+            }
+          ],
+          "two_factor": true
+        },
+        {
+          "avatar_url": null,
+          "email": "leela@example.test",
+          "id": 5,
+          "last_login_at": null,
+          "name": "Leela Rao",
+          "removed_at": null,
+          "roles": [
+            {
+              "name": "user"
+            }
+          ],
+          "two_factor": true
+        },
+        {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+          "email": "meera@example.test",
+          "id": 3,
+          "last_login_at": null,
+          "name": "Meera Rao",
+          "removed_at": null,
+          "roles": [
+            {
+              "name": "user"
+            }
+          ],
+          "two_factor": false
+        },
+        {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "email": "ravi@example.test",
+          "id": 2,
+          "last_login_at": null,
+          "name": "Ravi Rao",
+          "removed_at": null,
+          "roles": [
+            {
+              "name": "user"
+            }
+          ],
+          "two_factor": false
+        },
+        {
+          "avatar_url": null,
+          "email": "nisha@example.test",
+          "id": 6,
+          "last_login_at": null,
+          "name": "Nisha Rao",
+          "removed_at": "2035-06-01T18:30:00+00:00",
+          "roles": [],
+          "two_factor": false
+        }
+      ],
+      "links": {
+        "first": "http://127.0.0.1:8766/admin/users?page=1",
+        "last": "http://127.0.0.1:8766/admin/users?page=1",
+        "next": null,
+        "prev": null
+      },
+      "meta": {
+        "current_page": 1,
+        "from": 1,
+        "last_page": 1,
+        "links": [
+          {
+            "active": false,
+            "label": "&laquo; Previous",
+            "page": null,
+            "url": null
+          },
+          {
+            "active": true,
+            "label": "1",
+            "page": 1,
+            "url": "http://127.0.0.1:8766/admin/users?page=1"
+          },
+          {
+            "active": false,
+            "label": "Next &raquo;",
+            "page": null,
+            "url": null
+          }
+        ],
+        "path": "http://127.0.0.1:8766/admin/users",
+        "per_page": 25,
+        "to": 6,
+        "total": 6
+      }
+    },
+    "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
+    "version": "<build>"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "component": "Shell/Pages/Admin/ShortLinks",
+  "props": {
+    "auth": {
+      "user": {
+        "avatar_url": null,
+        "email": "admin@example.test",
+        "id": 1,
+        "name": "Asha Rao",
+        "roles": [
+          "admin"
+        ],
+        "theme": "system"
+      }
+    },
+    "errors": {},
+    "flash": {
+      "error": null,
+      "status": null,
+      "success": null
+    },
+    "linking": {
+      "searchable": true,
+      "types": [
+        "history.event",
+        "corner.item",
+        "corner.song",
+        "corner.movie",
+        "corner.activity",
+        "corner.place"
+      ]
+    },
+    "miniApps": [
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/History/",
+        "description": "The days you want to remember, with their photos.",
+        "name": "Our History",
+        "nav_label": "History",
+        "route": "/apps/our-history",
+        "slug": "our-history"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Corner/",
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "name": "Our Shelf",
+        "nav_label": "Shelf",
+        "route": "/apps/our-shelf",
+        "slug": "our-shelf"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Mailbox/",
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "name": "Our Exchange",
+        "nav_label": "Exchange",
+        "route": "/apps/our-exchange",
+        "slug": "our-exchange"
+      }
+    ],
+    "name": "Ghar",
+    "passwordSignIn": true,
+    "region": {
+      "currency": "GBP",
+      "locale": "en-GB",
+      "timezone": "UTC",
+      "week_start": 1
+    },
+    "shortlinks": [
+      {
+        "code": "pantry23",
+        "created_at": "2035-06-15T10:00:00.000000Z",
+        "destination": "http://127.0.0.1:8766/apps/our-shelf/activities",
+        "enabled": true,
+        "id": 1,
+        "label": "Pantry shopping list",
+        "url": "http://127.0.0.1:8766/go/pantry23"
+      },
+      {
+        "code": "garage23",
+        "created_at": "2035-06-15T10:00:00.000000Z",
+        "destination": "https://www.google.com/maps/dir/?api=1&destination=15.2993,74.1240",
+        "enabled": true,
+        "id": 2,
+        "label": "Directions to the cabin",
+        "url": "http://127.0.0.1:8766/go/garage23"
+      },
+      {
+        "code": "bench789",
+        "created_at": "2035-06-15T10:00:00.000000Z",
+        "destination": "http://127.0.0.1:8766/apps/our-history",
+        "enabled": false,
+        "id": 3,
+        "label": "Old garden tag (retired)",
+        "url": "http://127.0.0.1:8766/go/bench789"
+      }
+    ],
+    "today": "2035-06-15",
+    "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
+    "version": "<build>"
+  }
+}

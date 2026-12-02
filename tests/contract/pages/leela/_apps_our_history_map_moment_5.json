@@ -1,0 +1,368 @@
+{
+  "component": "MiniApps/History/Pages/Map",
+  "props": {
+    "auth": {
+      "user": {
+        "avatar_url": null,
+        "email": "leela@example.test",
+        "id": 5,
+        "name": "Leela Rao",
+        "roles": [
+          "user"
+        ],
+        "theme": "system"
+      }
+    },
+    "birthdays": [
+      {
+        "day": 14,
+        "month": 3,
+        "person": {
+          "avatar_url": null,
+          "id": 1,
+          "name": "Asha Rao"
+        }
+      },
+      {
+        "day": 15,
+        "month": 6,
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+          "id": 3,
+          "name": "Meera Rao"
+        }
+      },
+      {
+        "day": 2,
+        "month": 7,
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi Rao"
+        }
+      }
+    ],
+    "errors": {},
+    "flash": {
+      "error": null,
+      "status": null,
+      "success": null
+    },
+    "linking": {
+      "searchable": true,
+      "types": [
+        "history.event",
+        "corner.item",
+        "corner.song",
+        "corner.movie",
+        "corner.activity",
+        "corner.place"
+      ]
+    },
+    "miniApps": [
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/History/",
+        "description": "The days you want to remember, with their photos.",
+        "name": "Our History",
+        "nav_label": "History",
+        "route": "/apps/our-history",
+        "slug": "our-history"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Corner/",
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "name": "Our Shelf",
+        "nav_label": "Shelf",
+        "route": "/apps/our-shelf",
+        "slug": "our-shelf"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Mailbox/",
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "name": "Our Exchange",
+        "nav_label": "Exchange",
+        "route": "/apps/our-exchange",
+        "slug": "our-exchange"
+      }
+    ],
+    "moment": {
+      "birthday_of": null,
+      "body_html": null,
+      "can": {
+        "delete": false,
+        "update": false
+      },
+      "changes": [
+        {
+          "action": "edit",
+          "created_at": "2035-05-08T18:30:00+00:00",
+          "id": 25,
+          "summary": "Changed the location",
+          "user_name": "Asha"
+        },
+        {
+          "action": "create",
+          "created_at": "2035-05-06T18:30:00+00:00",
+          "id": 5,
+          "summary": "Moment created",
+          "user_name": "Ravi"
+        }
+      ],
+      "comments": [
+        {
+          "author": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+            "id": 3,
+            "name": "Meera"
+          },
+          "body": "The chai stop at the ghat was the best part.",
+          "can": {
+            "delete": false
+          },
+          "created_at": "2035-05-07T18:30:00+00:00",
+          "id": 1
+        },
+        {
+          "author": {
+            "avatar_url": null,
+            "id": 4,
+            "name": "Kabir"
+          },
+          "body": "Next time I'm choosing the music.",
+          "can": {
+            "delete": false
+          },
+          "created_at": "2035-05-07T18:30:00+00:00",
+          "id": 2
+        },
+        {
+          "author": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+            "id": 2,
+            "name": "Ravi"
+          },
+          "body": "Deal, but no more of that one song on repeat.",
+          "can": {
+            "delete": false
+          },
+          "created_at": "2035-05-08T18:30:00+00:00",
+          "id": 3
+        },
+        {
+          "author": {
+            "avatar_url": null,
+            "former": true,
+            "id": 6,
+            "name": "Nisha (deleted)"
+          },
+          "body": "Wish I had come along.",
+          "can": {
+            "delete": false
+          },
+          "created_at": "2035-05-30T18:30:00+00:00",
+          "id": 4
+        }
+      ],
+      "created_at": "2035-05-06T18:30:00+00:00",
+      "creator": {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+        "id": 2,
+        "name": "Ravi"
+      },
+      "date": "2035-05-06",
+      "date_label": "6 May 2035",
+      "id": 5,
+      "links": {},
+      "location_address": null,
+      "location_freetext": "Coastal highway",
+      "location_lat": null,
+      "location_lng": null,
+      "location_name": null,
+      "location_place_id": null,
+      "media": [
+        {
+          "alt": "",
+          "card": "http://127.0.0.1:8766/storage/smoke-contract/9/conversions/moment-8-card.webp?<signed>",
+          "height": 960,
+          "id": 9,
+          "kind": "photo",
+          "large": "http://127.0.0.1:8766/storage/smoke-contract/9/conversions/moment-8-large.webp?<signed>",
+          "medium": "http://127.0.0.1:8766/storage/smoke-contract/9/conversions/moment-8-medium.webp?<signed>",
+          "mime_type": "image/jpeg",
+          "original": "http://127.0.0.1:8766/storage/smoke-contract/9/moment-8.jpg?<signed>",
+          "pending": false,
+          "poster": null,
+          "thumb": "http://127.0.0.1:8766/storage/smoke-contract/9/conversions/moment-8-thumb.webp?<signed>",
+          "width": 640
+        },
+        {
+          "alt": "",
+          "card": "http://127.0.0.1:8766/storage/smoke-contract/10/conversions/moment-9-card.webp?<signed>",
+          "height": 640,
+          "id": 10,
+          "kind": "photo",
+          "large": "http://127.0.0.1:8766/storage/smoke-contract/10/conversions/moment-9-large.webp?<signed>",
+          "medium": "http://127.0.0.1:8766/storage/smoke-contract/10/conversions/moment-9-medium.webp?<signed>",
+          "mime_type": "image/jpeg",
+          "original": "http://127.0.0.1:8766/storage/smoke-contract/10/moment-9.jpg?<signed>",
+          "pending": false,
+          "poster": null,
+          "thumb": "http://127.0.0.1:8766/storage/smoke-contract/10/conversions/moment-9-thumb.webp?<signed>",
+          "width": 960
+        },
+        {
+          "alt": "",
+          "card": "http://127.0.0.1:8766/storage/smoke-contract/11/conversions/moment-10-card.webp?<signed>",
+          "height": 640,
+          "id": 11,
+          "kind": "photo",
+          "large": "http://127.0.0.1:8766/storage/smoke-contract/11/conversions/moment-10-large.webp?<signed>",
+          "medium": "http://127.0.0.1:8766/storage/smoke-contract/11/conversions/moment-10-medium.webp?<signed>",
+          "mime_type": "image/jpeg",
+          "original": "http://127.0.0.1:8766/storage/smoke-contract/11/moment-10.jpg?<signed>",
+          "pending": false,
+          "poster": null,
+          "thumb": "http://127.0.0.1:8766/storage/smoke-contract/11/conversions/moment-10-thumb.webp?<signed>",
+          "width": 960
+        }
+      ],
+      "reactions": [
+        {
+          "count": 2,
+          "emoji": "❤️",
+          "key": "heart",
+          "mine": false,
+          "people": [
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            },
+            {
+              "avatar_url": null,
+              "id": 1,
+              "name": "Asha"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "emoji": "😂",
+          "key": "laugh",
+          "mine": false,
+          "people": [
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            }
+          ]
+        },
+        {
+          "count": 0,
+          "emoji": "😮",
+          "key": "wow",
+          "mine": false,
+          "people": []
+        },
+        {
+          "count": 0,
+          "emoji": "😢",
+          "key": "sad",
+          "mine": false,
+          "people": []
+        },
+        {
+          "count": 0,
+          "emoji": "🙏",
+          "key": "pray",
+          "mine": false,
+          "people": []
+        },
+        {
+          "count": 1,
+          "emoji": "🎉",
+          "key": "party",
+          "mine": false,
+          "people": [
+            {
+              "avatar_url": null,
+              "id": 1,
+              "name": "Asha"
+            }
+          ]
+        }
+      ],
+      "title": "Monsoon drive to the coast",
+      "updated_at": "2035-05-06T18:30:00+00:00",
+      "year": 2035
+    },
+    "name": "Ghar",
+    "passwordSignIn": true,
+    "points": [
+      {
+        "date_label": "3 Jun 2035",
+        "id": 3,
+        "lat": 12.9719,
+        "lng": 77.6412,
+        "location_address": "Indiranagar, Bengaluru",
+        "location_freetext": null,
+        "location_name": "Clay Studio",
+        "title": "Meera's first pottery class"
+      },
+      {
+        "date_label": "21 May 2035",
+        "id": 4,
+        "lat": 12.983,
+        "lng": 77.619,
+        "location_address": "Ulsoor, Bengaluru",
+        "location_freetext": null,
+        "location_name": "Ulsoor Lake",
+        "title": "Sunday at the lake"
+      },
+      {
+        "date_label": "19 Aug 2034",
+        "id": 11,
+        "lat": 14.229,
+        "lng": 74.812,
+        "location_address": "Shimoga, Karnataka",
+        "location_freetext": null,
+        "location_name": "Jog Falls",
+        "title": "Trek to the waterfall"
+      },
+      {
+        "date_label": "13 Oct 2033",
+        "id": 16,
+        "lat": 15.335,
+        "lng": 76.46,
+        "location_address": "Vijayanagara, Karnataka",
+        "location_freetext": null,
+        "location_name": "Hampi",
+        "title": "Road trip to Hampi"
+      },
+      {
+        "date_label": "7 Mar 2033",
+        "id": 19,
+        "lat": 12.983,
+        "lng": 77.619,
+        "location_address": "Ulsoor, Bengaluru",
+        "location_freetext": null,
+        "location_name": "Ulsoor Lake",
+        "title": "Kabir's first bike"
+      }
+    ],
+    "region": {
+      "currency": "GBP",
+      "locale": "en-GB",
+      "timezone": "UTC",
+      "week_start": 1
+    },
+    "today": "2035-06-15",
+    "unplacedCount": 10,
+    "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
+    "version": "<build>"
+  }
+}

@@ -1,0 +1,687 @@
+[
+  {
+    "name": "home",
+    "method": "GET|HEAD",
+    "uri": "/"
+  },
+  {
+    "name": "admin.index",
+    "method": "GET|HEAD",
+    "uri": "admin"
+  },
+  {
+    "name": "admin.invites.index",
+    "method": "GET|HEAD",
+    "uri": "admin/invites"
+  },
+  {
+    "name": "admin.invites.store",
+    "method": "POST",
+    "uri": "admin/invites"
+  },
+  {
+    "name": "admin.invites.destroy",
+    "method": "DELETE",
+    "uri": "admin/invites/{invite}"
+  },
+  {
+    "name": "admin.invites.resend",
+    "method": "POST",
+    "uri": "admin/invites/{invite}/resend"
+  },
+  {
+    "name": "admin.notifications.show",
+    "method": "GET|HEAD",
+    "uri": "admin/notifications"
+  },
+  {
+    "name": "admin.notifications.send",
+    "method": "POST",
+    "uri": "admin/notifications"
+  },
+  {
+    "name": "admin.rooms.index",
+    "method": "GET|HEAD",
+    "uri": "admin/rooms"
+  },
+  {
+    "name": "admin.rooms.update",
+    "method": "PATCH",
+    "uri": "admin/rooms/{room}"
+  },
+  {
+    "name": "admin.shortlinks.index",
+    "method": "GET|HEAD",
+    "uri": "admin/shortlinks"
+  },
+  {
+    "name": "admin.shortlinks.store",
+    "method": "POST",
+    "uri": "admin/shortlinks"
+  },
+  {
+    "name": "admin.shortlinks.destroy",
+    "method": "DELETE",
+    "uri": "admin/shortlinks/{shortlink}"
+  },
+  {
+    "name": "admin.shortlinks.update",
+    "method": "PATCH",
+    "uri": "admin/shortlinks/{shortlink}"
+  },
+  {
+    "name": "admin.users.index",
+    "method": "GET|HEAD",
+    "uri": "admin/users"
+  },
+  {
+    "name": "admin.users.destroy",
+    "method": "DELETE",
+    "uri": "admin/users/{user}"
+  },
+  {
+    "name": "admin.users.update",
+    "method": "PATCH",
+    "uri": "admin/users/{user}"
+  },
+  {
+    "name": "admin.users.edit",
+    "method": "GET|HEAD",
+    "uri": "admin/users/{user}/edit"
+  },
+  {
+    "name": "admin.users.picture.destroy",
+    "method": "DELETE",
+    "uri": "admin/users/{user}/picture"
+  },
+  {
+    "name": "admin.users.remove",
+    "method": "POST",
+    "uri": "admin/users/{user}/remove"
+  },
+  {
+    "name": "admin.users.restore",
+    "method": "POST",
+    "uri": "admin/users/{user}/restore"
+  },
+  {
+    "name": "apps.our-shelf.link.preview",
+    "method": "GET|HEAD",
+    "uri": "api/corner/link-preview"
+  },
+  {
+    "name": "apps.our-shelf.picture.preview",
+    "method": "GET|HEAD",
+    "uri": "api/corner/picture-preview"
+  },
+  {
+    "name": "linkable.search",
+    "method": "GET|HEAD",
+    "uri": "api/linkable/search"
+  },
+  {
+    "name": "map.tiles",
+    "method": "GET|HEAD",
+    "uri": "api/map/{path}"
+  },
+  {
+    "name": "places.search",
+    "method": "GET|HEAD",
+    "uri": "api/places/search"
+  },
+  {
+    "name": "apps.our-exchange.landing",
+    "method": "GET|HEAD",
+    "uri": "apps/our-exchange"
+  },
+  {
+    "name": "apps.our-exchange.citations.index",
+    "method": "GET|HEAD",
+    "uri": "apps/our-exchange/citations"
+  },
+  {
+    "name": "apps.our-exchange.citations.store",
+    "method": "POST",
+    "uri": "apps/our-exchange/citations"
+  },
+  {
+    "name": "apps.our-exchange.citations.destroy",
+    "method": "DELETE",
+    "uri": "apps/our-exchange/citations/{citation}"
+  },
+  {
+    "name": "apps.our-exchange.citations.show",
+    "method": "GET|HEAD",
+    "uri": "apps/our-exchange/citations/{citation}"
+  },
+  {
+    "name": "apps.our-exchange.citations.pay",
+    "method": "PATCH",
+    "uri": "apps/our-exchange/citations/{citation}/pay"
+  },
+  {
+    "name": "apps.our-exchange.coupons.index",
+    "method": "GET|HEAD",
+    "uri": "apps/our-exchange/coupons"
+  },
+  {
+    "name": "apps.our-exchange.coupons.store",
+    "method": "POST",
+    "uri": "apps/our-exchange/coupons"
+  },
+  {
+    "name": "apps.our-exchange.coupons.destroy",
+    "method": "DELETE",
+    "uri": "apps/our-exchange/coupons/{coupon}"
+  },
+  {
+    "name": "apps.our-exchange.coupons.show",
+    "method": "GET|HEAD",
+    "uri": "apps/our-exchange/coupons/{coupon}"
+  },
+  {
+    "name": "apps.our-exchange.coupons.cancel",
+    "method": "PATCH",
+    "uri": "apps/our-exchange/coupons/{coupon}/cancel"
+  },
+  {
+    "name": "apps.our-exchange.coupons.fulfill",
+    "method": "PATCH",
+    "uri": "apps/our-exchange/coupons/{coupon}/fulfill"
+  },
+  {
+    "name": "apps.our-exchange.coupons.request",
+    "method": "PATCH",
+    "uri": "apps/our-exchange/coupons/{coupon}/request"
+  },
+  {
+    "name": "apps.our-exchange.expenses.index",
+    "method": "GET|HEAD",
+    "uri": "apps/our-exchange/expenses"
+  },
+  {
+    "name": "apps.our-exchange.expenses.destroy",
+    "method": "DELETE",
+    "uri": "apps/our-exchange/expenses/{expense}"
+  },
+  {
+    "name": "apps.our-exchange.expenses.show",
+    "method": "GET|HEAD",
+    "uri": "apps/our-exchange/expenses/{expense}"
+  },
+  {
+    "name": "apps.our-exchange.expenses.update",
+    "method": "PATCH",
+    "uri": "apps/our-exchange/expenses/{expense}"
+  },
+  {
+    "name": "apps.our-exchange.expenses.restore",
+    "method": "PATCH",
+    "uri": "apps/our-exchange/expenses/{expense}/restore"
+  },
+  {
+    "name": "apps.our-exchange.expenses.balances",
+    "method": "GET|HEAD",
+    "uri": "apps/our-exchange/expenses/balances"
+  },
+  {
+    "name": "apps.our-exchange.expenses.groups.store",
+    "method": "POST",
+    "uri": "apps/our-exchange/expenses/groups"
+  },
+  {
+    "name": "apps.our-exchange.expenses.groups.destroy",
+    "method": "DELETE",
+    "uri": "apps/our-exchange/expenses/groups/{group}"
+  },
+  {
+    "name": "apps.our-exchange.expenses.groups.show",
+    "method": "GET|HEAD",
+    "uri": "apps/our-exchange/expenses/groups/{group}"
+  },
+  {
+    "name": "apps.our-exchange.expenses.groups.update",
+    "method": "PATCH",
+    "uri": "apps/our-exchange/expenses/groups/{group}"
+  },
+  {
+    "name": "apps.our-exchange.expenses.groups.archive",
+    "method": "PATCH",
+    "uri": "apps/our-exchange/expenses/groups/{group}/archive"
+  },
+  {
+    "name": "apps.our-exchange.expenses.store",
+    "method": "POST",
+    "uri": "apps/our-exchange/expenses/groups/{group}/expenses"
+  },
+  {
+    "name": "apps.our-exchange.expenses.settlements.store",
+    "method": "POST",
+    "uri": "apps/our-exchange/expenses/groups/{group}/settlements"
+  },
+  {
+    "name": "apps.our-exchange.expenses.groups.unarchive",
+    "method": "PATCH",
+    "uri": "apps/our-exchange/expenses/groups/{group}/unarchive"
+  },
+  {
+    "name": "apps.our-exchange.expenses.groups.order",
+    "method": "PUT",
+    "uri": "apps/our-exchange/expenses/groups/order"
+  },
+  {
+    "name": "apps.our-exchange.expenses.settle",
+    "method": "POST",
+    "uri": "apps/our-exchange/expenses/settle/{user}"
+  },
+  {
+    "name": "apps.our-exchange.",
+    "method": "GET|HEAD",
+    "uri": "apps/our-exchange/flowers"
+  },
+  {
+    "name": "apps.our-exchange.messages.index",
+    "method": "GET|HEAD",
+    "uri": "apps/our-exchange/messages"
+  },
+  {
+    "name": "apps.our-exchange.messages.store",
+    "method": "POST",
+    "uri": "apps/our-exchange/messages"
+  },
+  {
+    "name": "apps.our-exchange.messages.destroy",
+    "method": "DELETE",
+    "uri": "apps/our-exchange/messages/{message}"
+  },
+  {
+    "name": "apps.our-exchange.postcards.index",
+    "method": "GET|HEAD",
+    "uri": "apps/our-exchange/postcards"
+  },
+  {
+    "name": "apps.our-exchange.postcards.store",
+    "method": "POST",
+    "uri": "apps/our-exchange/postcards"
+  },
+  {
+    "name": "apps.our-exchange.postcards.destroy",
+    "method": "DELETE",
+    "uri": "apps/our-exchange/postcards/{postcard}"
+  },
+  {
+    "name": "apps.our-exchange.postcards.generate",
+    "method": "POST",
+    "uri": "apps/our-exchange/postcards/generate"
+  },
+  {
+    "name": "apps.our-exchange.postcards.prompts.store",
+    "method": "POST",
+    "uri": "apps/our-exchange/postcards/prompts"
+  },
+  {
+    "name": "apps.our-exchange.postcards.prompts.destroy",
+    "method": "DELETE",
+    "uri": "apps/our-exchange/postcards/prompts/{prompt}"
+  },
+  {
+    "name": "apps.our-history.timeline",
+    "method": "GET|HEAD",
+    "uri": "apps/our-history"
+  },
+  {
+    "name": "apps.our-history.calendar",
+    "method": "GET|HEAD",
+    "uri": "apps/our-history/calendar"
+  },
+  {
+    "name": "apps.our-history.events.store",
+    "method": "POST",
+    "uri": "apps/our-history/events"
+  },
+  {
+    "name": "apps.our-history.events.destroy",
+    "method": "DELETE",
+    "uri": "apps/our-history/events/{event}"
+  },
+  {
+    "name": "apps.our-history.events.update",
+    "method": "PATCH",
+    "uri": "apps/our-history/events/{event}"
+  },
+  {
+    "name": "apps.our-history.events.comments.store",
+    "method": "POST",
+    "uri": "apps/our-history/events/{event}/comments"
+  },
+  {
+    "name": "apps.our-history.events.comments.destroy",
+    "method": "DELETE",
+    "uri": "apps/our-history/events/{event}/comments/{comment}"
+  },
+  {
+    "name": "apps.our-history.media.store",
+    "method": "POST",
+    "uri": "apps/our-history/events/{event}/media"
+  },
+  {
+    "name": "apps.our-history.media.destroy",
+    "method": "DELETE",
+    "uri": "apps/our-history/events/{event}/media/{media}"
+  },
+  {
+    "name": "apps.our-history.events.reactions.destroy",
+    "method": "DELETE",
+    "uri": "apps/our-history/events/{event}/reactions/{reaction}"
+  },
+  {
+    "name": "apps.our-history.events.reactions.update",
+    "method": "PUT",
+    "uri": "apps/our-history/events/{event}/reactions/{reaction}"
+  },
+  {
+    "name": "apps.our-history.gallery",
+    "method": "GET|HEAD",
+    "uri": "apps/our-history/gallery"
+  },
+  {
+    "name": "apps.our-history.map",
+    "method": "GET|HEAD",
+    "uri": "apps/our-history/map"
+  },
+  {
+    "name": "apps.our-shelf.landing",
+    "method": "GET|HEAD",
+    "uri": "apps/our-shelf"
+  },
+  {
+    "name": "apps.our-shelf.items.store",
+    "method": "POST",
+    "uri": "apps/our-shelf/{list:slug}"
+  },
+  {
+    "name": "apps.our-shelf.lists.show",
+    "method": "GET|HEAD",
+    "uri": "apps/our-shelf/{list}"
+  },
+  {
+    "name": "apps.our-shelf.items.show",
+    "method": "GET|HEAD",
+    "uri": "apps/our-shelf/{list}/{item}"
+  },
+  {
+    "name": "apps.our-shelf.items.destroy",
+    "method": "DELETE",
+    "uri": "apps/our-shelf/items/{item}"
+  },
+  {
+    "name": "apps.our-shelf.items.update",
+    "method": "PATCH",
+    "uri": "apps/our-shelf/items/{item}"
+  },
+  {
+    "name": "apps.our-shelf.items.picture",
+    "method": "GET|HEAD",
+    "uri": "apps/our-shelf/items/{item}/picture"
+  },
+  {
+    "name": "apps.our-shelf.items.toggleDone",
+    "method": "PATCH",
+    "uri": "apps/our-shelf/items/{item}/toggle-done"
+  },
+  {
+    "name": "apps.our-shelf.lists.store",
+    "method": "POST",
+    "uri": "apps/our-shelf/lists"
+  },
+  {
+    "name": "apps.our-shelf.lists.destroy",
+    "method": "DELETE",
+    "uri": "apps/our-shelf/lists/{list}"
+  },
+  {
+    "name": "apps.our-shelf.lists.update",
+    "method": "PATCH",
+    "uri": "apps/our-shelf/lists/{list}"
+  },
+  {
+    "name": "apps.our-shelf.lists.order",
+    "method": "PUT",
+    "uri": "apps/our-shelf/lists/order"
+  },
+  {
+    "name": "oidc.callback",
+    "method": "GET|HEAD",
+    "uri": "auth/oidc/callback"
+  },
+  {
+    "name": "oidc.redirect",
+    "method": "GET|HEAD",
+    "uri": "auth/oidc/redirect"
+  },
+  {
+    "name": "dashboard",
+    "method": "GET|HEAD",
+    "uri": "dashboard"
+  },
+  {
+    "name": "password.request",
+    "method": "GET|HEAD",
+    "uri": "forgot-password"
+  },
+  {
+    "name": "password.email",
+    "method": "POST",
+    "uri": "forgot-password"
+  },
+  {
+    "name": "go",
+    "method": "GET|HEAD",
+    "uri": "go/{code}"
+  },
+  {
+    "name": "healthz",
+    "method": "GET|HEAD",
+    "uri": "healthz"
+  },
+  {
+    "name": "invitations.accept.show",
+    "method": "GET|HEAD",
+    "uri": "invitations/{token}"
+  },
+  {
+    "name": "invitations.accept.store",
+    "method": "POST",
+    "uri": "invitations/{token}/accept"
+  },
+  {
+    "name": "login",
+    "method": "GET|HEAD",
+    "uri": "login"
+  },
+  {
+    "name": "login.store",
+    "method": "POST",
+    "uri": "login"
+  },
+  {
+    "name": "logout",
+    "method": "POST",
+    "uri": "logout"
+  },
+  {
+    "name": "manifest",
+    "method": "GET|HEAD",
+    "uri": "manifest.webmanifest"
+  },
+  {
+    "name": "password.update",
+    "method": "POST",
+    "uri": "reset-password"
+  },
+  {
+    "name": "password.reset",
+    "method": "GET|HEAD",
+    "uri": "reset-password/{token}"
+  },
+  {
+    "name": "settings.index",
+    "method": "GET|HEAD",
+    "uri": "settings"
+  },
+  {
+    "name": "settings.appearance.show",
+    "method": "GET|HEAD",
+    "uri": "settings/appearance"
+  },
+  {
+    "name": "settings.appearance.update",
+    "method": "PATCH",
+    "uri": "settings/appearance"
+  },
+  {
+    "name": "settings.email.verify",
+    "method": "GET|HEAD",
+    "uri": "settings/email/verify"
+  },
+  {
+    "name": "settings.notifications.show",
+    "method": "GET|HEAD",
+    "uri": "settings/notifications"
+  },
+  {
+    "name": "settings.notifications.morning-memories.update",
+    "method": "PATCH",
+    "uri": "settings/notifications/morning-memories"
+  },
+  {
+    "name": "settings.notifications.unsubscribe",
+    "method": "DELETE",
+    "uri": "settings/notifications/subscribe"
+  },
+  {
+    "name": "settings.notifications.subscribe",
+    "method": "POST",
+    "uri": "settings/notifications/subscribe"
+  },
+  {
+    "name": "settings.password.show",
+    "method": "GET|HEAD",
+    "uri": "settings/password"
+  },
+  {
+    "name": "settings.password.update",
+    "method": "PUT",
+    "uri": "settings/password"
+  },
+  {
+    "name": "settings.profile.show",
+    "method": "GET|HEAD",
+    "uri": "settings/profile"
+  },
+  {
+    "name": "settings.profile.update",
+    "method": "PATCH",
+    "uri": "settings/profile"
+  },
+  {
+    "name": "settings.profile.picture.destroy",
+    "method": "DELETE",
+    "uri": "settings/profile/picture"
+  },
+  {
+    "name": "settings.profile.picture.update",
+    "method": "POST",
+    "uri": "settings/profile/picture"
+  },
+  {
+    "name": "settings.security.show",
+    "method": "GET|HEAD",
+    "uri": "settings/security"
+  },
+  {
+    "name": "settings.security.oidc.disconnect",
+    "method": "DELETE",
+    "uri": "settings/security/oidc"
+  },
+  {
+    "name": "settings.security.oidc.connect",
+    "method": "POST",
+    "uri": "settings/security/oidc"
+  },
+  {
+    "name": "storage.local",
+    "method": "GET|HEAD",
+    "uri": "storage/{path}"
+  },
+  {
+    "name": "storage.local.upload",
+    "method": "PUT",
+    "uri": "storage/{path}"
+  },
+  {
+    "name": "two-factor.login",
+    "method": "GET|HEAD",
+    "uri": "two-factor-challenge"
+  },
+  {
+    "name": "two-factor.login.store",
+    "method": "POST",
+    "uri": "two-factor-challenge"
+  },
+  {
+    "name": null,
+    "method": "GET|HEAD",
+    "uri": "up"
+  },
+  {
+    "name": "password.confirm",
+    "method": "GET|HEAD",
+    "uri": "user/confirm-password"
+  },
+  {
+    "name": "password.confirm.store",
+    "method": "POST",
+    "uri": "user/confirm-password"
+  },
+  {
+    "name": "password.confirmation",
+    "method": "GET|HEAD",
+    "uri": "user/confirmed-password-status"
+  },
+  {
+    "name": "two-factor.confirm",
+    "method": "POST",
+    "uri": "user/confirmed-two-factor-authentication"
+  },
+  {
+    "name": "two-factor.disable",
+    "method": "DELETE",
+    "uri": "user/two-factor-authentication"
+  },
+  {
+    "name": "two-factor.enable",
+    "method": "POST",
+    "uri": "user/two-factor-authentication"
+  },
+  {
+    "name": "two-factor.qr-code",
+    "method": "GET|HEAD",
+    "uri": "user/two-factor-qr-code"
+  },
+  {
+    "name": "two-factor.recovery-codes",
+    "method": "GET|HEAD",
+    "uri": "user/two-factor-recovery-codes"
+  },
+  {
+    "name": "two-factor.regenerate-recovery-codes",
+    "method": "POST",
+    "uri": "user/two-factor-recovery-codes"
+  },
+  {
+    "name": "two-factor.secret-key",
+    "method": "GET|HEAD",
+    "uri": "user/two-factor-secret-key"
+  }
+]
