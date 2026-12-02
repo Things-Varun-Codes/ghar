@@ -271,6 +271,7 @@ echo json_encode([
     'cornerEmptyList'   => CornerList::query()->whereDoesntHave('items')->value('slug'),
     'mailboxCitationId'  => Citation::where('recipient_id', $admin->id)->firstOrFail()->id,
     'mailboxCouponId'   => Coupon::where('recipient_id', $admin->id)->firstOrFail()->id,
+    'mailboxCoastTripId' => ExpenseGroup::where('name', 'Coast trip')->firstOrFail()->id,
     'mailboxExpenseGroupId' => ExpenseGroup::general()->id,
     'mailboxExpenseId' => ExpenseGroup::general()->expenses()->where('is_settlement', false)->orderBy('id')->firstOrFail()->id,
     // A plain member, never the logged-in account, so no self-edit or
@@ -278,6 +279,17 @@ echo json_encode([
     'otherUserId'       => $kabir->id,
 ]);
 `;
+
+// Only for the contract capture (the smoke walk is the admin's, who gets a 403 on these):
+// what each account is refused. Notes and postcards have no show page; their lists are walked.
+export const privacyRoutes = [
+    { path: '/apps/our-exchange/citations/1', auth: true },
+    { path: '/apps/our-exchange/coupons/1', auth: true },
+    {
+        path: '/apps/our-exchange/expenses/groups/{mailboxCoastTripId}',
+        auth: true,
+    },
+];
 
 /** @param {import('@playwright/test').FullConfig} config */
 export function loadFixtures(config) {

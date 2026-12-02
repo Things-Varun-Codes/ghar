@@ -10,7 +10,7 @@ import path from 'node:path';
 import { mask } from '../contract/mask.mjs';
 import { DEV_ACCOUNTS, DEV_PASSWORD } from '../lib/dev-data.mjs';
 import { artisan, expect, test } from './harness.mjs';
-import { loadFixtures, resolve, routes } from './routes.mjs';
+import { loadFixtures, privacyRoutes, resolve, routes } from './routes.mjs';
 
 let lastOtp;
 const OUT = process.env.CONTRACT_OUT;
@@ -140,7 +140,10 @@ test('capture', async ({ playwright, baseURL }) => {
             code: TWO_STEP.includes(who),
         });
 
-        for (const route of pages.filter((r) => r.auth)) {
+        for (const route of [
+            ...pages.filter((r) => r.auth),
+            ...privacyRoutes,
+        ]) {
             await record(who, session, route);
         }
 
