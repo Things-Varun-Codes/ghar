@@ -39,15 +39,16 @@ If your scenario isn't covered, extend `database/seeders/DevDataSeeder.php`.
 
 ## Tests
 
-| Command                  | What it proves                                                                                 |
-| ------------------------ | ---------------------------------------------------------------------------------------------- |
-| `npm test`               | Hooks and utilities (Vitest). Inertia is mocked, so it shows the right call was made.          |
-| `npm run test:rules`     | The custom ESLint rules.                                                                       |
-| `npm run test:scripts`   | The release script: change files, versions and the changelog section.                          |
-| `php artisan test`       | HTTP, payload shape, database state, policies (PHPUnit on Postgres, database `ghar_test`).     |
-| `npm run smoke`          | Every page mounts without a console error (headless Chromium).                                 |
-| `npm run smoke-loadmore` | The load-more retry recovers from network and server failures. Run it if you touch pagination. |
-| `npm run smoke-mcp`      | Serves the seeded data on `127.0.0.1:8000` for testing in a real browser.                      |
+| Command                  | What it proves                                                                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm test`               | Hooks and utilities (Vitest). Inertia is mocked, so it shows the right call was made.                                                                  |
+| `npm run test:rules`     | The custom ESLint rules.                                                                                                                               |
+| `npm run test:scripts`   | The release script: change files, versions and the changelog section.                                                                                  |
+| `php artisan test`       | HTTP, payload shape, database state, policies (PHPUnit on Postgres, database `ghar_test`).                                                             |
+| `npm run smoke`          | Every page mounts without a console error (headless Chromium).                                                                                         |
+| `npm run smoke-loadmore` | The load-more retry recovers from network and server failures. Run it if you touch pagination.                                                         |
+| `npm run contract:check` | Each page's props and refusals, per account, still match `tests/contract/`. After a props or route change, run `npm run contract` and commit the diff. |
+| `npm run smoke-mcp`      | Serves the seeded data on `127.0.0.1:8000` for testing in a real browser.                                                                              |
 
 Test in a real browser as well when you touch uploads, drag and drop, dialogs and sheets, or a
 multi-step form. Add every new page to `scripts/smoke/smoke.spec.mjs`; a check fails if a route is missing.

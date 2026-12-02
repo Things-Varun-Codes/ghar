@@ -173,7 +173,7 @@ it, so worktrees serve and smoke side by side. Open the URL `smoke-mcp` prints, 
 
 ## Testing
 
-Five tiers; none replaces another. Start with [How to test locally](#how-to-test-locally).
+Six tiers; none replaces another. Start with [How to test locally](#how-to-test-locally).
 
 - **Unit — `npm test`.** Vitest + jsdom, files co-located with source. Inertia `router` and sonner
   `toast` are mocked, so green proves the right call was issued, not that it landed. Pins three
@@ -199,6 +199,10 @@ Five tiers; none replaces another. Start with [How to test locally](#how-to-test
   seed) + `artisan serve` on 8877 (a worktree offsets both); forces transport failure and 5xx on the Shelf Songs cursor
   request, and transport failure on the History timeline's, and asserts each inline retry recovers. CI runs it on every pull request; run it locally
   when touching cursor pagination, the list footer or the pagination hook.
+- **Contract — `npm run contract:check`.** Records every smoke route's Inertia `{component, props}`
+  as each seeded account (and the routes table) on a clock frozen at 2035-06-15, and diffs it
+  against `tests/contract/`. It pins the payload shape and who gets a 403, for any backend. A
+  change to page props or routes reruns `npm run contract` and commits the diff. CI runs it.
 - **Interactive — Playwright MCP.** Start with `npm run smoke-mcp` (rebuilds the bundle, serves the
   seeded data on `127.0.0.1:8000` or the worktree's own port; plain `artisan serve` serves a stale `public/build/`). **Required
   when** a change touches XHR/fetch/upload/drag-drop/`FormData`, any Base UI portal (Dialog, Drawer,
