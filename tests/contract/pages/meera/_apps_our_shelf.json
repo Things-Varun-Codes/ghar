@@ -1,0 +1,393 @@
+{
+  "component": "MiniApps/Corner/Pages/Landing",
+  "props": {
+    "auth": {
+      "user": {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+        "email": "meera@example.test",
+        "id": 3,
+        "name": "Meera Rao",
+        "roles": [
+          "user"
+        ],
+        "theme": "system"
+      }
+    },
+    "can": {
+      "create": true
+    },
+    "errors": {},
+    "flash": {
+      "error": null,
+      "status": null,
+      "success": null
+    },
+    "linking": {
+      "searchable": true,
+      "types": [
+        "history.event",
+        "corner.item",
+        "corner.song",
+        "corner.movie",
+        "corner.activity",
+        "corner.place"
+      ]
+    },
+    "lists": [
+      {
+        "can": {
+          "delete": false,
+          "update": false
+        },
+        "count": 62,
+        "delete_needs_admin": false,
+        "done": 6,
+        "done_icon": "heart",
+        "done_label": "Loved",
+        "done_per_person": true,
+        "icon": "music",
+        "id": 1,
+        "name": "Songs",
+        "notify_on_add": true,
+        "peek": [
+          {
+            "done": false,
+            "picture_url": "/apps/our-shelf/items/100/picture?v=89a90f3c4c5d",
+            "title": "Rain on the Tin Roof"
+          },
+          {
+            "done": true,
+            "picture_url": "/apps/our-shelf/items/101/picture?v=dc2242a24099",
+            "title": "Kitchen Radio"
+          },
+          {
+            "done": true,
+            "picture_url": "/apps/our-shelf/items/102/picture?v=9a4d226d2347",
+            "title": "Sunday Morning Chai"
+          },
+          {
+            "done": false,
+            "picture_url": "/apps/our-shelf/items/103/picture?v=f59ce46373a2",
+            "title": "Night Bus Home"
+          },
+          {
+            "done": true,
+            "picture_url": "/apps/our-shelf/items/104/picture?v=bb5dcadb5db4",
+            "title": "Grandfather Clock"
+          }
+        ],
+        "slug": "songs",
+        "todo_label": "Playlist"
+      },
+      {
+        "can": {
+          "delete": false,
+          "update": false
+        },
+        "count": 8,
+        "delete_needs_admin": false,
+        "done": 4,
+        "done_icon": "check",
+        "done_label": "Watched",
+        "done_per_person": false,
+        "icon": "film",
+        "id": 2,
+        "name": "Movies",
+        "notify_on_add": true,
+        "peek": [
+          {
+            "done": false,
+            "picture_url": "/apps/our-shelf/items/162/picture?v=226e65ef5f76",
+            "title": "The Long Train South"
+          },
+          {
+            "done": true,
+            "picture_url": "/apps/our-shelf/items/163/picture?v=3bc82f34f0df",
+            "title": "Tiger at the Gate"
+          },
+          {
+            "done": true,
+            "picture_url": null,
+            "title": "Three Weddings and a Flood"
+          },
+          {
+            "done": false,
+            "picture_url": "/apps/our-shelf/items/165/picture?v=1b5942737e1e",
+            "title": "The Spice Merchant"
+          },
+          {
+            "done": true,
+            "picture_url": null,
+            "title": "Letters from the Hills"
+          }
+        ],
+        "slug": "movies",
+        "todo_label": "To watch"
+      },
+      {
+        "can": {
+          "delete": false,
+          "update": false
+        },
+        "count": 6,
+        "delete_needs_admin": false,
+        "done": 3,
+        "done_icon": "check",
+        "done_label": "Visited",
+        "done_per_person": false,
+        "icon": "map-pin",
+        "id": 3,
+        "name": "Places",
+        "notify_on_add": true,
+        "peek": [
+          {
+            "done": false,
+            "picture_url": null,
+            "title": "Blue Door Cafe"
+          },
+          {
+            "done": true,
+            "picture_url": null,
+            "title": "Hilltop Tea Estate"
+          },
+          {
+            "done": false,
+            "picture_url": null,
+            "title": "The Old Lighthouse"
+          },
+          {
+            "done": true,
+            "picture_url": null,
+            "title": "Stepwell Museum"
+          },
+          {
+            "done": true,
+            "picture_url": null,
+            "title": "Grandma's Bakery"
+          }
+        ],
+        "slug": "places",
+        "todo_label": "Wishlist"
+      },
+      {
+        "can": {
+          "delete": false,
+          "update": false
+        },
+        "count": 6,
+        "delete_needs_admin": false,
+        "done": 3,
+        "done_icon": "check",
+        "done_label": "Done",
+        "done_per_person": false,
+        "icon": "compass",
+        "id": 4,
+        "name": "Activities",
+        "notify_on_add": true,
+        "peek": [
+          {
+            "done": false,
+            "picture_url": null,
+            "title": "Teach Kabir to make dal"
+          },
+          {
+            "done": true,
+            "picture_url": null,
+            "title": "Board game night"
+          },
+          {
+            "done": false,
+            "picture_url": null,
+            "title": "Clear out the loft"
+          },
+          {
+            "done": true,
+            "picture_url": null,
+            "title": "Plant the balcony herbs"
+          },
+          {
+            "done": false,
+            "picture_url": null,
+            "title": "Learn one card trick each"
+          }
+        ],
+        "slug": "activities",
+        "todo_label": "To do"
+      },
+      {
+        "can": {
+          "delete": false,
+          "update": false
+        },
+        "count": 3,
+        "delete_needs_admin": false,
+        "done": 1,
+        "done_icon": "heart",
+        "done_label": "Read",
+        "done_per_person": false,
+        "icon": "book-open",
+        "id": 5,
+        "name": "Books",
+        "notify_on_add": true,
+        "peek": [
+          {
+            "done": false,
+            "picture_url": null,
+            "title": "The Salt Road"
+          },
+          {
+            "done": true,
+            "picture_url": null,
+            "title": "A Year of Small Gardens"
+          },
+          {
+            "done": false,
+            "picture_url": null,
+            "title": "The River Children"
+          }
+        ],
+        "slug": "books",
+        "todo_label": "To read"
+      },
+      {
+        "can": {
+          "delete": false,
+          "update": true
+        },
+        "count": 3,
+        "delete_needs_admin": true,
+        "done": 1,
+        "done_icon": "check",
+        "done_label": "Eaten at",
+        "done_per_person": false,
+        "icon": "utensils",
+        "id": 6,
+        "name": "Restaurants we keep meaning to try on a slow Sunday",
+        "notify_on_add": true,
+        "peek": [
+          {
+            "done": false,
+            "picture_url": null,
+            "title": "The Dosa Window"
+          },
+          {
+            "done": true,
+            "picture_url": null,
+            "title": "Malabar Kitchen"
+          },
+          {
+            "done": false,
+            "picture_url": null,
+            "title": "The coastal thali place near the old bus stand"
+          }
+        ],
+        "slug": "restaurants-we-keep-meaning-to-try-on-a-slow-sunday",
+        "todo_label": "To try"
+      },
+      {
+        "can": {
+          "delete": false,
+          "update": true
+        },
+        "count": 5,
+        "delete_needs_admin": true,
+        "done": 2,
+        "done_icon": "heart",
+        "done_label": "Tried",
+        "done_per_person": false,
+        "icon": "sailboat",
+        "id": 8,
+        "name": "Weekend ideas",
+        "notify_on_add": true,
+        "peek": [
+          {
+            "done": false,
+            "picture_url": "/apps/our-shelf/items/191/picture?v=177e86172dac",
+            "title": "Pottery cafe in Indiranagar"
+          },
+          {
+            "done": true,
+            "picture_url": null,
+            "title": "Sunday farmers market"
+          },
+          {
+            "done": false,
+            "picture_url": "/apps/our-shelf/items/189/picture?v=9d43b9a3c627",
+            "title": "That picnic spot from the photo"
+          },
+          {
+            "done": false,
+            "picture_url": null,
+            "title": "Film club at the library"
+          },
+          {
+            "done": true,
+            "picture_url": "/apps/our-shelf/items/187/picture?v=3660c606007f",
+            "title": "Stargazing on a clear night"
+          }
+        ],
+        "slug": "weekend-ideas",
+        "todo_label": "Some day"
+      },
+      {
+        "can": {
+          "delete": false,
+          "update": false
+        },
+        "count": 0,
+        "delete_needs_admin": false,
+        "done": 0,
+        "done_icon": "check",
+        "done_label": "Played",
+        "done_per_person": false,
+        "icon": "dices",
+        "id": 7,
+        "name": "Board games",
+        "notify_on_add": false,
+        "peek": [],
+        "slug": "board-games",
+        "todo_label": "To play"
+      }
+    ],
+    "miniApps": [
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/History/",
+        "description": "The days you want to remember, with their photos.",
+        "name": "Our History",
+        "nav_label": "History",
+        "route": "/apps/our-history",
+        "slug": "our-history"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Corner/",
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "name": "Our Shelf",
+        "nav_label": "Shelf",
+        "route": "/apps/our-shelf",
+        "slug": "our-shelf"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Mailbox/",
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "name": "Our Exchange",
+        "nav_label": "Exchange",
+        "route": "/apps/our-exchange",
+        "slug": "our-exchange"
+      }
+    ],
+    "name": "Ghar",
+    "passwordSignIn": true,
+    "region": {
+      "currency": "GBP",
+      "locale": "en-GB",
+      "timezone": "UTC",
+      "week_start": 1
+    },
+    "today": "2035-06-15",
+    "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
+    "version": "<build>"
+  }
+}

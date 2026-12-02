@@ -23,6 +23,8 @@ Design: **`DESIGN.md`**. Everything else below guards against a real bug; the co
   screens show them). A saved postcard prompt is its owner's alone.
   An expense group is seen only by its members, not admins, and a push or Home row never carries
   an amount, an expense's title or a group's name.
+  A page only some members may open gets an entry in `privacyRoutes` (`scripts/smoke/routes.mjs`),
+  so the contract records who is refused.
 - **Money** is whole minor units (`bigInteger`, PHP `int`) in the one `Region::currency()`: no
   floats or decimals. Balances are never stored; the split and debt maths is `ExpenseMath`.
 - **Permissions are server-side** (policies, `Gate::authorize`, `can:admin` on the `/admin`
@@ -60,7 +62,8 @@ Design: **`DESIGN.md`**. Everything else below guards against a real bug; the co
 provider holding `SLUG` that registers everything in `boot()` (policies, limiters, commands,
 `registerFeed`, `LinkableEntities`, `UserOwnedContent`), `routes/miniapps/{slug}.php`,
 `database/migrations/{slug}/`, `MiniApps/{App}/nav-icon.tsx`, `themes/{slug}.css` imported in
-`app.css`, smoke routes in `scripts/smoke/smoke.spec.mjs`, and a `DevData/{App}Data.php` seeder. The shell
+`app.css`, smoke routes in `scripts/smoke/routes.mjs` (and `privacyRoutes` for its private pages), the
+regenerated `tests/contract/`, and a `DevData/{App}Data.php` seeder. The shell
 never names a room (`scripts/check-boundaries.sh`).
 
 ## How to test locally
@@ -173,7 +176,7 @@ it, so worktrees serve and smoke side by side. Open the URL `smoke-mcp` prints, 
 
 ## Testing
 
-Five tiers; none replaces another. Start with [How to test locally](#how-to-test-locally).
+Six tiers; none replaces another. Start with [How to test locally](#how-to-test-locally).
 
 - **Unit — `npm test`.** Vitest + jsdom, files co-located with source. Inertia `router` and sonner
   `toast` are mocked, so green proves the right call was issued, not that it landed. Pins three
@@ -199,6 +202,10 @@ Five tiers; none replaces another. Start with [How to test locally](#how-to-test
   seed) + `artisan serve` on 8877 (a worktree offsets both); forces transport failure and 5xx on the Shelf Songs cursor
   request, and transport failure on the History timeline's, and asserts each inline retry recovers. CI runs it on every pull request; run it locally
   when touching cursor pagination, the list footer or the pagination hook.
+- **Contract — `npm run contract:check`.** Records every smoke route's Inertia `{component, props}`
+  as each seeded account (and the routes table) on a clock frozen at 2035-06-15, and diffs it
+  against `tests/contract/`. It pins the payload shape and who gets a 403, for any backend. A
+  change to page props or routes reruns `npm run contract` and commits the diff. CI runs it.
 - **Interactive — Playwright MCP.** Start with `npm run smoke-mcp` (rebuilds the bundle, serves the
   seeded data on `127.0.0.1:8000` or the worktree's own port; plain `artisan serve` serves a stale `public/build/`). **Required
   when** a change touches XHR/fetch/upload/drag-drop/`FormData`, any Base UI portal (Dialog, Drawer,

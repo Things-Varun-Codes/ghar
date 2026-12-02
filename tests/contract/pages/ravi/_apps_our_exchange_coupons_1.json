@@ -1,0 +1,105 @@
+{
+  "component": "MiniApps/Mailbox/Pages/Coupons/Show",
+  "props": {
+    "auth": {
+      "user": {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+        "email": "ravi@example.test",
+        "id": 2,
+        "name": "Ravi Rao",
+        "roles": [
+          "user"
+        ],
+        "theme": "system"
+      }
+    },
+    "coupon": {
+      "available_actions": [
+        "delete"
+      ],
+      "code": "GC/2035/000001",
+      "description": "Any Sunday, your choice of eggs.",
+      "expires_at": "2035-07-15",
+      "has_pending_request": false,
+      "id": 1,
+      "is_expired": false,
+      "is_mine": true,
+      "issued_at": "2035-06-12T18:30:00+00:00",
+      "issued_at_human": "2 days ago",
+      "issuer": {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+        "id": 2,
+        "name": "Ravi"
+      },
+      "last_fulfilled_at": null,
+      "quantity": 3,
+      "recipient": {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+        "id": 3,
+        "name": "Meera"
+      },
+      "redeemed_count": 0,
+      "remaining": 3,
+      "requested_at": null,
+      "status": "issued",
+      "title": "Breakfast in bed"
+    },
+    "errors": {},
+    "flash": {
+      "error": null,
+      "status": null,
+      "success": null
+    },
+    "linking": {
+      "searchable": true,
+      "types": [
+        "history.event",
+        "corner.item",
+        "corner.song",
+        "corner.movie",
+        "corner.activity",
+        "corner.place"
+      ]
+    },
+    "miniApps": [
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/History/",
+        "description": "The days you want to remember, with their photos.",
+        "name": "Our History",
+        "nav_label": "History",
+        "route": "/apps/our-history",
+        "slug": "our-history"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Corner/",
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "name": "Our Shelf",
+        "nav_label": "Shelf",
+        "route": "/apps/our-shelf",
+        "slug": "our-shelf"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Mailbox/",
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "name": "Our Exchange",
+        "nav_label": "Exchange",
+        "route": "/apps/our-exchange",
+        "slug": "our-exchange"
+      }
+    ],
+    "name": "Ghar",
+    "passwordSignIn": true,
+    "region": {
+      "currency": "GBP",
+      "locale": "en-GB",
+      "timezone": "UTC",
+      "week_start": 1
+    },
+    "today": "2035-06-15",
+    "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
+    "version": "<build>"
+  }
+}

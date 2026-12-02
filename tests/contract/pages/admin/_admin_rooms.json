@@ -1,0 +1,133 @@
+{
+  "component": "Shell/Pages/Admin/Rooms",
+  "props": {
+    "auth": {
+      "user": {
+        "avatar_url": null,
+        "email": "admin@example.test",
+        "id": 1,
+        "name": "Asha Rao",
+        "roles": [
+          "admin"
+        ],
+        "theme": "system"
+      }
+    },
+    "errors": {},
+    "flash": {
+      "error": null,
+      "status": null,
+      "success": null
+    },
+    "linking": {
+      "searchable": true,
+      "types": [
+        "history.event",
+        "corner.item",
+        "corner.song",
+        "corner.movie",
+        "corner.activity",
+        "corner.place"
+      ]
+    },
+    "miniApps": [
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/History/",
+        "description": "The days you want to remember, with their photos.",
+        "name": "Our History",
+        "nav_label": "History",
+        "route": "/apps/our-history",
+        "slug": "our-history"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Corner/",
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "name": "Our Shelf",
+        "nav_label": "Shelf",
+        "route": "/apps/our-shelf",
+        "slug": "our-shelf"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Mailbox/",
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "name": "Our Exchange",
+        "nav_label": "Exchange",
+        "route": "/apps/our-exchange",
+        "slug": "our-exchange"
+      }
+    ],
+    "name": "Ghar",
+    "passwordSignIn": true,
+    "region": {
+      "currency": "GBP",
+      "locale": "en-GB",
+      "timezone": "UTC",
+      "week_start": 1
+    },
+    "rooms": [
+      {
+        "description": "The days you want to remember, with their photos.",
+        "enabled": true,
+        "name": "Our History",
+        "options": [],
+        "slug": "our-history"
+      },
+      {
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "enabled": true,
+        "name": "Our Shelf",
+        "options": [],
+        "slug": "our-shelf"
+      },
+      {
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "enabled": true,
+        "name": "Our Exchange",
+        "options": [
+          {
+            "description": "Short handwritten notes to one or more people.",
+            "enabled": true,
+            "key": "messages",
+            "label": "Notes",
+            "unavailable": null
+          },
+          {
+            "description": "A picture made from a prompt, with a line to go with it.",
+            "enabled": true,
+            "key": "postcards",
+            "label": "Postcards",
+            "unavailable": null
+          },
+          {
+            "description": "Joke tickets for household offences, to be paid in kind.",
+            "enabled": true,
+            "key": "citations",
+            "label": "Citations",
+            "unavailable": null
+          },
+          {
+            "description": "Favours to give and redeem.",
+            "enabled": true,
+            "key": "coupons",
+            "label": "Coupons",
+            "unavailable": null
+          },
+          {
+            "description": "Shared costs, who owes whom, and settling up.",
+            "enabled": true,
+            "key": "expenses",
+            "label": "Expenses",
+            "unavailable": null
+          }
+        ],
+        "slug": "our-exchange"
+      }
+    ],
+    "today": "2035-06-15",
+    "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
+    "version": "<build>"
+  }
+}

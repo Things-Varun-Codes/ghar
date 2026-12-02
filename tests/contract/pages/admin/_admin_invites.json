@@ -1,0 +1,123 @@
+{
+  "component": "Shell/Pages/Admin/InvitesIndex",
+  "props": {
+    "auth": {
+      "user": {
+        "avatar_url": null,
+        "email": "admin@example.test",
+        "id": 1,
+        "name": "Asha Rao",
+        "roles": [
+          "admin"
+        ],
+        "theme": "system"
+      }
+    },
+    "errors": {},
+    "flash": {
+      "error": null,
+      "status": null,
+      "success": null
+    },
+    "invites": {
+      "current_page": 1,
+      "data": [
+        {
+          "accepted_at": null,
+          "created_at": "2035-06-15T10:00:00.000000Z",
+          "email": "invitee@example.test",
+          "expires_at": "2035-06-22T00:00:00.000000Z",
+          "id": 1,
+          "invited_by": {
+            "avatar_url": null,
+            "id": 1,
+            "name": "Asha Rao"
+          },
+          "revoked_at": null,
+          "role_name": "user"
+        }
+      ],
+      "first_page_url": "http://127.0.0.1:8766/admin/invites?page=1",
+      "from": 1,
+      "last_page": 1,
+      "last_page_url": "http://127.0.0.1:8766/admin/invites?page=1",
+      "links": [
+        {
+          "active": false,
+          "label": "&laquo; Previous",
+          "page": null,
+          "url": null
+        },
+        {
+          "active": true,
+          "label": "1",
+          "page": 1,
+          "url": "http://127.0.0.1:8766/admin/invites?page=1"
+        },
+        {
+          "active": false,
+          "label": "Next &raquo;",
+          "page": null,
+          "url": null
+        }
+      ],
+      "next_page_url": null,
+      "path": "http://127.0.0.1:8766/admin/invites",
+      "per_page": 25,
+      "prev_page_url": null,
+      "to": 1,
+      "total": 1
+    },
+    "linking": {
+      "searchable": true,
+      "types": [
+        "history.event",
+        "corner.item",
+        "corner.song",
+        "corner.movie",
+        "corner.activity",
+        "corner.place"
+      ]
+    },
+    "miniApps": [
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/History/",
+        "description": "The days you want to remember, with their photos.",
+        "name": "Our History",
+        "nav_label": "History",
+        "route": "/apps/our-history",
+        "slug": "our-history"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Corner/",
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "name": "Our Shelf",
+        "nav_label": "Shelf",
+        "route": "/apps/our-shelf",
+        "slug": "our-shelf"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Mailbox/",
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "name": "Our Exchange",
+        "nav_label": "Exchange",
+        "route": "/apps/our-exchange",
+        "slug": "our-exchange"
+      }
+    ],
+    "name": "Ghar",
+    "passwordSignIn": true,
+    "region": {
+      "currency": "GBP",
+      "locale": "en-GB",
+      "timezone": "UTC",
+      "week_start": 1
+    },
+    "today": "2035-06-15",
+    "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
+    "version": "<build>"
+  }
+}

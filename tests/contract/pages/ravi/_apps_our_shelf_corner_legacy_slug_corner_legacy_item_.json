@@ -1,0 +1,123 @@
+{
+  "component": "MiniApps/Corner/Pages/Item",
+  "props": {
+    "auth": {
+      "user": {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+        "email": "ravi@example.test",
+        "id": 2,
+        "name": "Ravi Rao",
+        "roles": [
+          "user"
+        ],
+        "theme": "system"
+      }
+    },
+    "errors": {},
+    "flash": {
+      "error": null,
+      "status": null,
+      "success": null
+    },
+    "item": {
+      "addedBy": {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+        "id": 2,
+        "name": "Ravi"
+      },
+      "author": "The Monsoon Club",
+      "can": {
+        "delete": true,
+        "update": true
+      },
+      "done_by": [],
+      "id": 100,
+      "image_url": "https://i.ytimg.com/vi/854594aefca/hqdefault.jpg",
+      "is_done": false,
+      "notes": null,
+      "picture_url": "/apps/our-shelf/items/100/picture?v=89a90f3c4c5d",
+      "site_name": "youtube.com",
+      "title": "Rain on the Tin Roof",
+      "url": "https://www.youtube.com/watch?v=854594aefca"
+    },
+    "linking": {
+      "searchable": true,
+      "types": [
+        "history.event",
+        "corner.item",
+        "corner.song",
+        "corner.movie",
+        "corner.activity",
+        "corner.place"
+      ]
+    },
+    "list": {
+      "can": {
+        "delete": false,
+        "update": false
+      },
+      "delete_needs_admin": false,
+      "done_icon": "heart",
+      "done_label": "Loved",
+      "done_per_person": true,
+      "icon": "music",
+      "id": 1,
+      "name": "Songs",
+      "notify_on_add": true,
+      "slug": "songs",
+      "todo_label": "Playlist"
+    },
+    "mentioned_in": [
+      {
+        "from_id": 1,
+        "from_type": "history.event",
+        "snapshot": {
+          "deep_link_url": "/apps/our-history?moment=1",
+          "icon": "book-heart",
+          "thumbnail_url": null,
+          "title": "Diwali on the terrace"
+        }
+      }
+    ],
+    "miniApps": [
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/History/",
+        "description": "The days you want to remember, with their photos.",
+        "name": "Our History",
+        "nav_label": "History",
+        "route": "/apps/our-history",
+        "slug": "our-history"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Corner/",
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "name": "Our Shelf",
+        "nav_label": "Shelf",
+        "route": "/apps/our-shelf",
+        "slug": "our-shelf"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Mailbox/",
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "name": "Our Exchange",
+        "nav_label": "Exchange",
+        "route": "/apps/our-exchange",
+        "slug": "our-exchange"
+      }
+    ],
+    "name": "Ghar",
+    "passwordSignIn": true,
+    "region": {
+      "currency": "GBP",
+      "locale": "en-GB",
+      "timezone": "UTC",
+      "week_start": 1
+    },
+    "today": "2035-06-15",
+    "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
+    "version": "<build>"
+  }
+}

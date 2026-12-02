@@ -117,6 +117,8 @@ jobs:
       - run: npm run smoke
       # Fault injection on the load-more request; reuses the bundle smoke just built.
       - run: npx playwright test -c scripts/smoke/loadmore.config.mjs
+      # Every page's Inertia props per seeded account, against tests/contract/.
+      - run: npm run contract:check
 
   # Builds the production image and starts it the way a self-hoster would, so a
   # broken Dockerfile or entrypoint fails here and not on a release tag.

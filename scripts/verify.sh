@@ -27,6 +27,7 @@ steps=(
     "node scripts/check-smoke-routes.mjs"
     "npm run smoke"
     "npx playwright test -c scripts/smoke/loadmore.config.mjs"
+    "npm run contract:check"
     "php artisan test"
 )
 

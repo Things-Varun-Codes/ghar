@@ -1,0 +1,1381 @@
+{
+  "component": "MiniApps/History/Pages/Calendar",
+  "props": {
+    "auth": {
+      "user": {
+        "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+        "email": "ravi@example.test",
+        "id": 2,
+        "name": "Ravi Rao",
+        "roles": [
+          "user"
+        ],
+        "theme": "system"
+      }
+    },
+    "availableYears": [
+      2035,
+      2034,
+      2033,
+      2032,
+      2031
+    ],
+    "birthdays": [
+      {
+        "day": 14,
+        "month": 3,
+        "person": {
+          "avatar_url": null,
+          "id": 1,
+          "name": "Asha Rao"
+        }
+      },
+      {
+        "day": 15,
+        "month": 6,
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+          "id": 3,
+          "name": "Meera Rao"
+        }
+      },
+      {
+        "day": 2,
+        "month": 7,
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi Rao"
+        }
+      }
+    ],
+    "errors": {},
+    "events": [
+      {
+        "birthday_of": null,
+        "body_html": null,
+        "can": {
+          "delete": false,
+          "update": false
+        },
+        "changes": [
+          {
+            "action": "create",
+            "created_at": "2035-02-05T18:30:00+00:00",
+            "id": 9,
+            "summary": "Moment created",
+            "user_name": "Kabir"
+          }
+        ],
+        "comments": [],
+        "created_at": "2035-02-05T18:30:00+00:00",
+        "creator": {
+          "avatar_url": null,
+          "id": 4,
+          "name": "Kabir"
+        },
+        "date": "2035-02-05",
+        "date_label": "5 Feb 2035",
+        "id": 9,
+        "links": {},
+        "location_address": null,
+        "location_freetext": null,
+        "location_lat": null,
+        "location_lng": null,
+        "location_name": null,
+        "location_place_id": null,
+        "media": [
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/16/conversions/moment-15-card.webp?<signed>",
+            "height": 640,
+            "id": 16,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/16/conversions/moment-15-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/16/conversions/moment-15-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/16/moment-15.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/16/conversions/moment-15-thumb.webp?<signed>",
+            "width": 960
+          }
+        ],
+        "reactions": [
+          {
+            "count": 0,
+            "emoji": "❤️",
+            "key": "heart",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😂",
+            "key": "laugh",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😮",
+            "key": "wow",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😢",
+            "key": "sad",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🙏",
+            "key": "pray",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🎉",
+            "key": "party",
+            "mine": false,
+            "people": []
+          }
+        ],
+        "title": "First day of college",
+        "updated_at": "2035-02-05T18:30:00+00:00",
+        "year": 2035
+      },
+      {
+        "birthday_of": null,
+        "body_html": null,
+        "can": {
+          "delete": false,
+          "update": false
+        },
+        "changes": [
+          {
+            "action": "create",
+            "created_at": "2035-03-12T18:30:00+00:00",
+            "id": 8,
+            "summary": "Moment created",
+            "user_name": "Meera"
+          }
+        ],
+        "comments": [],
+        "created_at": "2035-03-12T18:30:00+00:00",
+        "creator": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+          "id": 3,
+          "name": "Meera"
+        },
+        "date": "2035-03-12",
+        "date_label": "12 Mar 2035",
+        "id": 8,
+        "links": {},
+        "location_address": null,
+        "location_freetext": "Home",
+        "location_lat": null,
+        "location_lng": null,
+        "location_name": null,
+        "location_place_id": null,
+        "media": [
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/15/conversions/moment-14-card.webp?<signed>",
+            "height": 960,
+            "id": 15,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/15/conversions/moment-14-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/15/conversions/moment-14-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/15/moment-14.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/15/conversions/moment-14-thumb.webp?<signed>",
+            "width": 640
+          }
+        ],
+        "reactions": [
+          {
+            "count": 0,
+            "emoji": "❤️",
+            "key": "heart",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😂",
+            "key": "laugh",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😮",
+            "key": "wow",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😢",
+            "key": "sad",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🙏",
+            "key": "pray",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🎉",
+            "key": "party",
+            "mine": false,
+            "people": []
+          }
+        ],
+        "title": "New bookshelf, finally",
+        "updated_at": "2035-03-12T18:30:00+00:00",
+        "year": 2035
+      },
+      {
+        "birthday_of": null,
+        "body_html": "<h2>Eighty</h2><p>She out-danced <strong>all</strong> of us.</p>",
+        "can": {
+          "delete": false,
+          "update": false
+        },
+        "changes": [
+          {
+            "action": "create",
+            "created_at": "2035-04-01T18:30:00+00:00",
+            "id": 7,
+            "summary": "Moment created",
+            "user_name": "Asha"
+          }
+        ],
+        "comments": [],
+        "created_at": "2035-04-01T18:30:00+00:00",
+        "creator": {
+          "avatar_url": null,
+          "id": 1,
+          "name": "Asha"
+        },
+        "date": "2035-04-01",
+        "date_label": "1 Apr 2035",
+        "id": 7,
+        "links": {},
+        "location_address": null,
+        "location_freetext": "Community hall",
+        "location_lat": null,
+        "location_lng": null,
+        "location_name": null,
+        "location_place_id": null,
+        "media": [
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/13/conversions/moment-12-card.webp?<signed>",
+            "height": 640,
+            "id": 13,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/13/conversions/moment-12-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/13/conversions/moment-12-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/13/moment-12.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/13/conversions/moment-12-thumb.webp?<signed>",
+            "width": 960
+          },
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/14/conversions/moment-13-card.webp?<signed>",
+            "height": 640,
+            "id": 14,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/14/conversions/moment-13-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/14/conversions/moment-13-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/14/moment-13.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/14/conversions/moment-13-thumb.webp?<signed>",
+            "width": 960
+          }
+        ],
+        "reactions": [
+          {
+            "count": 0,
+            "emoji": "❤️",
+            "key": "heart",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😂",
+            "key": "laugh",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😮",
+            "key": "wow",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😢",
+            "key": "sad",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🙏",
+            "key": "pray",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🎉",
+            "key": "party",
+            "mine": false,
+            "people": []
+          }
+        ],
+        "title": "Grandma's 80th",
+        "updated_at": "2035-04-01T18:30:00+00:00",
+        "year": 2035
+      },
+      {
+        "birthday_of": null,
+        "body_html": null,
+        "can": {
+          "delete": false,
+          "update": false
+        },
+        "changes": [
+          {
+            "action": "create",
+            "created_at": "2035-04-24T18:30:00+00:00",
+            "id": 6,
+            "summary": "Moment created",
+            "user_name": "Kabir"
+          }
+        ],
+        "comments": [],
+        "created_at": "2035-04-24T18:30:00+00:00",
+        "creator": {
+          "avatar_url": null,
+          "id": 4,
+          "name": "Kabir"
+        },
+        "date": "2035-04-24",
+        "date_label": "24 Apr 2035",
+        "id": 6,
+        "links": {},
+        "location_address": null,
+        "location_freetext": null,
+        "location_lat": null,
+        "location_lng": null,
+        "location_name": null,
+        "location_place_id": null,
+        "media": [
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/12/conversions/moment-11-card.webp?<signed>",
+            "height": 960,
+            "id": 12,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/12/conversions/moment-11-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/12/conversions/moment-11-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/12/moment-11.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/12/conversions/moment-11-thumb.webp?<signed>",
+            "width": 640
+          }
+        ],
+        "reactions": [
+          {
+            "count": 0,
+            "emoji": "❤️",
+            "key": "heart",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😂",
+            "key": "laugh",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😮",
+            "key": "wow",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😢",
+            "key": "sad",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🙏",
+            "key": "pray",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🎉",
+            "key": "party",
+            "mine": false,
+            "people": []
+          }
+        ],
+        "title": null,
+        "updated_at": "2035-04-24T18:30:00+00:00",
+        "year": 2035
+      },
+      {
+        "birthday_of": null,
+        "body_html": null,
+        "can": {
+          "delete": true,
+          "update": true
+        },
+        "changes": [
+          {
+            "action": "edit",
+            "created_at": "2035-05-08T18:30:00+00:00",
+            "id": 25,
+            "summary": "Changed the location",
+            "user_name": "Asha"
+          },
+          {
+            "action": "create",
+            "created_at": "2035-05-06T18:30:00+00:00",
+            "id": 5,
+            "summary": "Moment created",
+            "user_name": "Ravi"
+          }
+        ],
+        "comments": [
+          {
+            "author": {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            },
+            "body": "The chai stop at the ghat was the best part.",
+            "can": {
+              "delete": false
+            },
+            "created_at": "2035-05-07T18:30:00+00:00",
+            "id": 1
+          },
+          {
+            "author": {
+              "avatar_url": null,
+              "id": 4,
+              "name": "Kabir"
+            },
+            "body": "Next time I'm choosing the music.",
+            "can": {
+              "delete": false
+            },
+            "created_at": "2035-05-07T18:30:00+00:00",
+            "id": 2
+          },
+          {
+            "author": {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+              "id": 2,
+              "name": "Ravi"
+            },
+            "body": "Deal, but no more of that one song on repeat.",
+            "can": {
+              "delete": true
+            },
+            "created_at": "2035-05-08T18:30:00+00:00",
+            "id": 3
+          },
+          {
+            "author": {
+              "avatar_url": null,
+              "former": true,
+              "id": 6,
+              "name": "Nisha (deleted)"
+            },
+            "body": "Wish I had come along.",
+            "can": {
+              "delete": false
+            },
+            "created_at": "2035-05-30T18:30:00+00:00",
+            "id": 4
+          }
+        ],
+        "created_at": "2035-05-06T18:30:00+00:00",
+        "creator": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi"
+        },
+        "date": "2035-05-06",
+        "date_label": "6 May 2035",
+        "id": 5,
+        "links": {},
+        "location_address": null,
+        "location_freetext": "Coastal highway",
+        "location_lat": null,
+        "location_lng": null,
+        "location_name": null,
+        "location_place_id": null,
+        "media": [
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/9/conversions/moment-8-card.webp?<signed>",
+            "height": 960,
+            "id": 9,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/9/conversions/moment-8-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/9/conversions/moment-8-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/9/moment-8.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/9/conversions/moment-8-thumb.webp?<signed>",
+            "width": 640
+          },
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/10/conversions/moment-9-card.webp?<signed>",
+            "height": 640,
+            "id": 10,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/10/conversions/moment-9-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/10/conversions/moment-9-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/10/moment-9.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/10/conversions/moment-9-thumb.webp?<signed>",
+            "width": 960
+          },
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/11/conversions/moment-10-card.webp?<signed>",
+            "height": 640,
+            "id": 11,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/11/conversions/moment-10-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/11/conversions/moment-10-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/11/moment-10.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/11/conversions/moment-10-thumb.webp?<signed>",
+            "width": 960
+          }
+        ],
+        "reactions": [
+          {
+            "count": 2,
+            "emoji": "❤️",
+            "key": "heart",
+            "mine": false,
+            "people": [
+              {
+                "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+                "id": 3,
+                "name": "Meera"
+              },
+              {
+                "avatar_url": null,
+                "id": 1,
+                "name": "Asha"
+              }
+            ]
+          },
+          {
+            "count": 1,
+            "emoji": "😂",
+            "key": "laugh",
+            "mine": false,
+            "people": [
+              {
+                "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+                "id": 3,
+                "name": "Meera"
+              }
+            ]
+          },
+          {
+            "count": 0,
+            "emoji": "😮",
+            "key": "wow",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😢",
+            "key": "sad",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🙏",
+            "key": "pray",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 1,
+            "emoji": "🎉",
+            "key": "party",
+            "mine": false,
+            "people": [
+              {
+                "avatar_url": null,
+                "id": 1,
+                "name": "Asha"
+              }
+            ]
+          }
+        ],
+        "title": "Monsoon drive to the coast",
+        "updated_at": "2035-05-06T18:30:00+00:00",
+        "year": 2035
+      },
+      {
+        "birthday_of": null,
+        "body_html": null,
+        "can": {
+          "delete": false,
+          "update": false
+        },
+        "changes": [
+          {
+            "action": "create",
+            "created_at": "2035-05-21T18:30:00+00:00",
+            "id": 4,
+            "summary": "Moment created",
+            "user_name": "Asha"
+          }
+        ],
+        "comments": [],
+        "created_at": "2035-05-21T18:30:00+00:00",
+        "creator": {
+          "avatar_url": null,
+          "id": 1,
+          "name": "Asha"
+        },
+        "date": "2035-05-21",
+        "date_label": "21 May 2035",
+        "id": 4,
+        "links": {},
+        "location_address": "Ulsoor, Bengaluru",
+        "location_freetext": null,
+        "location_lat": 12.983,
+        "location_lng": 77.619,
+        "location_name": "Ulsoor Lake",
+        "location_place_id": "dev-place-lake",
+        "media": [
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/8/conversions/moment-7-card.webp?<signed>",
+            "height": 640,
+            "id": 8,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/8/conversions/moment-7-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/8/conversions/moment-7-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/8/moment-7.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/8/conversions/moment-7-thumb.webp?<signed>",
+            "width": 960
+          }
+        ],
+        "reactions": [
+          {
+            "count": 0,
+            "emoji": "❤️",
+            "key": "heart",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😂",
+            "key": "laugh",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😮",
+            "key": "wow",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😢",
+            "key": "sad",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🙏",
+            "key": "pray",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🎉",
+            "key": "party",
+            "mine": false,
+            "people": []
+          }
+        ],
+        "title": "Sunday at the lake",
+        "updated_at": "2035-06-15T10:00:00+00:00",
+        "year": 2035
+      },
+      {
+        "birthday_of": null,
+        "body_html": "<p>The bowl leans. The bowl is <em>perfect</em>.</p>",
+        "can": {
+          "delete": false,
+          "update": false
+        },
+        "changes": [
+          {
+            "action": "create",
+            "created_at": "2035-06-03T18:30:00+00:00",
+            "id": 3,
+            "summary": "Moment created",
+            "user_name": "Meera"
+          }
+        ],
+        "comments": [],
+        "created_at": "2035-06-03T18:30:00+00:00",
+        "creator": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+          "id": 3,
+          "name": "Meera"
+        },
+        "date": "2035-06-03",
+        "date_label": "3 Jun 2035",
+        "id": 3,
+        "links": {},
+        "location_address": "Indiranagar, Bengaluru",
+        "location_freetext": null,
+        "location_lat": 12.9719,
+        "location_lng": 77.6412,
+        "location_name": "Clay Studio",
+        "location_place_id": "dev-place-clay-studio",
+        "media": [
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/6/conversions/moment-5-card.webp?<signed>",
+            "height": 960,
+            "id": 6,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/6/conversions/moment-5-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/6/conversions/moment-5-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/6/moment-5.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/6/conversions/moment-5-thumb.webp?<signed>",
+            "width": 640
+          },
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/7/conversions/moment-6-card.webp?<signed>",
+            "height": 640,
+            "id": 7,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/7/conversions/moment-6-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/7/conversions/moment-6-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/7/moment-6.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/7/conversions/moment-6-thumb.webp?<signed>",
+            "width": 960
+          }
+        ],
+        "reactions": [
+          {
+            "count": 0,
+            "emoji": "❤️",
+            "key": "heart",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😂",
+            "key": "laugh",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😮",
+            "key": "wow",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😢",
+            "key": "sad",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🙏",
+            "key": "pray",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🎉",
+            "key": "party",
+            "mine": false,
+            "people": []
+          }
+        ],
+        "title": "Meera's first pottery class",
+        "updated_at": "2035-06-15T10:00:00+00:00",
+        "year": 2035
+      },
+      {
+        "birthday_of": null,
+        "body_html": null,
+        "can": {
+          "delete": false,
+          "update": false
+        },
+        "changes": [
+          {
+            "action": "create",
+            "created_at": "2035-06-09T18:30:00+00:00",
+            "id": 2,
+            "summary": "Moment created",
+            "user_name": "Kabir"
+          }
+        ],
+        "comments": [],
+        "created_at": "2035-06-09T18:30:00+00:00",
+        "creator": {
+          "avatar_url": null,
+          "id": 4,
+          "name": "Kabir"
+        },
+        "date": "2035-06-09",
+        "date_label": "9 Jun 2035",
+        "id": 2,
+        "links": {},
+        "location_address": null,
+        "location_freetext": "School hall",
+        "location_lat": null,
+        "location_lng": null,
+        "location_name": null,
+        "location_place_id": null,
+        "media": [
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/4/conversions/moment-3-card.webp?<signed>",
+            "height": 640,
+            "id": 4,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/4/conversions/moment-3-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/4/conversions/moment-3-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/4/moment-3.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/4/conversions/moment-3-thumb.webp?<signed>",
+            "width": 960
+          },
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/5/conversions/moment-4-card.webp?<signed>",
+            "height": 640,
+            "id": 5,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/5/conversions/moment-4-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/5/conversions/moment-4-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/5/moment-4.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/5/conversions/moment-4-thumb.webp?<signed>",
+            "width": 960
+          }
+        ],
+        "reactions": [
+          {
+            "count": 0,
+            "emoji": "❤️",
+            "key": "heart",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😂",
+            "key": "laugh",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😮",
+            "key": "wow",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😢",
+            "key": "sad",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🙏",
+            "key": "pray",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🎉",
+            "key": "party",
+            "mine": false,
+            "people": []
+          }
+        ],
+        "title": "Kabir's science fair",
+        "updated_at": "2035-06-09T18:30:00+00:00",
+        "year": 2035
+      },
+      {
+        "birthday_of": null,
+        "body_html": "<p>Everyone on the terrace, nobody watching the rockets.</p><p>On the list that night: <span data-corner-type=\"corner.song\" data-corner-id=\"1\" data-corner-title=\"Rain on the Tin Roof\" data-corner-href=\"/apps/our-shelf/songs/1\">Rain on the Tin Roof</span>, <span data-corner-type=\"corner.movie\" data-corner-id=\"1\" data-corner-title=\"The Long Train South\" data-corner-href=\"/apps/our-shelf/movies/1\">The Long Train South</span>, <span data-corner-type=\"corner.place\" data-corner-id=\"1\" data-corner-title=\"Blue Door Cafe\" data-corner-href=\"/apps/our-shelf/places/1\">Blue Door Cafe</span>, <span data-corner-type=\"corner.item\" data-corner-id=\"182\" data-corner-title=\"The Salt Road\" data-corner-href=\"/apps/our-shelf/books/182\">The Salt Road</span>.</p>",
+        "can": {
+          "delete": true,
+          "update": true
+        },
+        "changes": [
+          {
+            "action": "create",
+            "created_at": "2035-06-14T18:30:00+00:00",
+            "id": 1,
+            "summary": "Moment created",
+            "user_name": "Ravi"
+          }
+        ],
+        "comments": [],
+        "created_at": "2035-06-14T18:30:00+00:00",
+        "creator": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi"
+        },
+        "date": "2035-06-14",
+        "date_label": "14 Jun 2035",
+        "id": 1,
+        "links": {
+          "corner.item:182": {
+            "deep_link_url": "http://127.0.0.1:8766/apps/our-shelf/books/182",
+            "icon": "book-open",
+            "thumbnail_url": null,
+            "title": "The Salt Road"
+          },
+          "corner.movie:1": {
+            "deep_link_url": "http://127.0.0.1:8766/apps/our-shelf/movies/162",
+            "icon": "film",
+            "thumbnail_url": "/apps/our-shelf/items/162/picture?v=226e65ef5f76",
+            "title": "The Long Train South"
+          },
+          "corner.place:1": {
+            "deep_link_url": "http://127.0.0.1:8766/apps/our-shelf/places/170",
+            "icon": "map-pin",
+            "thumbnail_url": null,
+            "title": "Blue Door Cafe"
+          },
+          "corner.song:1": {
+            "deep_link_url": "http://127.0.0.1:8766/apps/our-shelf/songs/100",
+            "icon": "music",
+            "thumbnail_url": "/apps/our-shelf/items/100/picture?v=89a90f3c4c5d",
+            "title": "Rain on the Tin Roof"
+          }
+        },
+        "location_address": null,
+        "location_freetext": "Home",
+        "location_lat": null,
+        "location_lng": null,
+        "location_name": null,
+        "location_place_id": null,
+        "media": [
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/1/conversions/moment-0-card.webp?<signed>",
+            "height": 640,
+            "id": 1,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/1/conversions/moment-0-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/1/conversions/moment-0-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/1/moment-0.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/1/conversions/moment-0-thumb.webp?<signed>",
+            "width": 960
+          },
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/2/conversions/moment-1-card.webp?<signed>",
+            "height": 640,
+            "id": 2,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/2/conversions/moment-1-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/2/conversions/moment-1-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/2/moment-1.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/2/conversions/moment-1-thumb.webp?<signed>",
+            "width": 960
+          },
+          {
+            "alt": "",
+            "card": "http://127.0.0.1:8766/storage/smoke-contract/3/conversions/moment-2-card.webp?<signed>",
+            "height": 960,
+            "id": 3,
+            "kind": "photo",
+            "large": "http://127.0.0.1:8766/storage/smoke-contract/3/conversions/moment-2-large.webp?<signed>",
+            "medium": "http://127.0.0.1:8766/storage/smoke-contract/3/conversions/moment-2-medium.webp?<signed>",
+            "mime_type": "image/jpeg",
+            "original": "http://127.0.0.1:8766/storage/smoke-contract/3/moment-2.jpg?<signed>",
+            "pending": false,
+            "poster": null,
+            "thumb": "http://127.0.0.1:8766/storage/smoke-contract/3/conversions/moment-2-thumb.webp?<signed>",
+            "width": 640
+          }
+        ],
+        "reactions": [
+          {
+            "count": 0,
+            "emoji": "❤️",
+            "key": "heart",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😂",
+            "key": "laugh",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😮",
+            "key": "wow",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😢",
+            "key": "sad",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🙏",
+            "key": "pray",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🎉",
+            "key": "party",
+            "mine": false,
+            "people": []
+          }
+        ],
+        "title": "Diwali on the terrace",
+        "updated_at": "2035-06-15T10:00:00+00:00",
+        "year": 2035
+      }
+    ],
+    "eventsCount": 9,
+    "flash": {
+      "error": null,
+      "status": null,
+      "success": null
+    },
+    "linking": {
+      "searchable": true,
+      "types": [
+        "history.event",
+        "corner.item",
+        "corner.song",
+        "corner.movie",
+        "corner.activity",
+        "corner.place"
+      ]
+    },
+    "miniApps": [
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/History/",
+        "description": "The days you want to remember, with their photos.",
+        "name": "Our History",
+        "nav_label": "History",
+        "route": "/apps/our-history",
+        "slug": "our-history"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Corner/",
+        "description": "Shared lists you make together: songs, films, places, books, anything.",
+        "name": "Our Shelf",
+        "nav_label": "Shelf",
+        "route": "/apps/our-shelf",
+        "slug": "our-shelf"
+      },
+      {
+        "admin_only": false,
+        "component_prefix": "MiniApps/Mailbox/",
+        "description": "Notes, postcards, citations and coupons for each other, and shared expenses.",
+        "name": "Our Exchange",
+        "nav_label": "Exchange",
+        "route": "/apps/our-exchange",
+        "slug": "our-exchange"
+      }
+    ],
+    "moment": null,
+    "name": "Ghar",
+    "onThisDay": [
+      {
+        "birthday_of": null,
+        "body_html": "<p>The first warm evening up there.</p>",
+        "can": {
+          "delete": false,
+          "update": false
+        },
+        "changes": [
+          {
+            "action": "create",
+            "created_at": "2034-06-15T18:30:00+00:00",
+            "id": 27,
+            "summary": "Moment created",
+            "user_name": "Meera"
+          }
+        ],
+        "comments": [],
+        "created_at": "2034-06-15T18:30:00+00:00",
+        "creator": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+          "id": 3,
+          "name": "Meera"
+        },
+        "date": "2034-06-15",
+        "date_label": "15 Jun 2034",
+        "id": 26,
+        "links": {},
+        "location_address": null,
+        "location_freetext": "Home",
+        "location_lat": null,
+        "location_lng": null,
+        "location_name": null,
+        "location_place_id": null,
+        "media": [],
+        "reactions": [
+          {
+            "count": 0,
+            "emoji": "❤️",
+            "key": "heart",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😂",
+            "key": "laugh",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😮",
+            "key": "wow",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😢",
+            "key": "sad",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🙏",
+            "key": "pray",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🎉",
+            "key": "party",
+            "mine": false,
+            "people": []
+          }
+        ],
+        "title": "Chai on the new balcony",
+        "updated_at": "2034-06-15T18:30:00+00:00",
+        "year": 2034
+      },
+      {
+        "birthday_of": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+          "id": 3,
+          "name": "Meera"
+        },
+        "body_html": null,
+        "can": {
+          "delete": true,
+          "update": true
+        },
+        "changes": [
+          {
+            "action": "create",
+            "created_at": "2031-06-15T12:30:00+00:00",
+            "id": 28,
+            "summary": "Moment created",
+            "user_name": "Ravi"
+          }
+        ],
+        "comments": [],
+        "created_at": "2031-06-15T12:30:00+00:00",
+        "creator": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi"
+        },
+        "date": "2031-06-15",
+        "date_label": "15 Jun 2031",
+        "id": 27,
+        "links": {},
+        "location_address": null,
+        "location_freetext": "Cubbon Park",
+        "location_lat": null,
+        "location_lng": null,
+        "location_name": null,
+        "location_place_id": null,
+        "media": [],
+        "reactions": [
+          {
+            "count": 0,
+            "emoji": "❤️",
+            "key": "heart",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😂",
+            "key": "laugh",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😮",
+            "key": "wow",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "😢",
+            "key": "sad",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🙏",
+            "key": "pray",
+            "mine": false,
+            "people": []
+          },
+          {
+            "count": 0,
+            "emoji": "🎉",
+            "key": "party",
+            "mine": false,
+            "people": []
+          }
+        ],
+        "title": "Birthday picnic in Cubbon Park",
+        "updated_at": "2035-06-15T10:00:00+00:00",
+        "year": 2031
+      }
+    ],
+    "passwordSignIn": true,
+    "region": {
+      "currency": "GBP",
+      "locale": "en-GB",
+      "timezone": "UTC",
+      "week_start": 1
+    },
+    "today": "2035-06-15",
+    "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
+    "version": "<build>",
+    "year": 2035
+  }
+}
