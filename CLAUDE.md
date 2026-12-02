@@ -23,6 +23,8 @@ Design: **`DESIGN.md`**. Everything else below guards against a real bug; the co
   screens show them). A saved postcard prompt is its owner's alone.
   An expense group is seen only by its members, not admins, and a push or Home row never carries
   an amount, an expense's title or a group's name.
+  A page only some members may open gets an entry in `privacyRoutes` (`scripts/smoke/routes.mjs`),
+  so the contract records who is refused.
 - **Money** is whole minor units (`bigInteger`, PHP `int`) in the one `Region::currency()`: no
   floats or decimals. Balances are never stored; the split and debt maths is `ExpenseMath`.
 - **Permissions are server-side** (policies, `Gate::authorize`, `can:admin` on the `/admin`
@@ -60,7 +62,8 @@ Design: **`DESIGN.md`**. Everything else below guards against a real bug; the co
 provider holding `SLUG` that registers everything in `boot()` (policies, limiters, commands,
 `registerFeed`, `LinkableEntities`, `UserOwnedContent`), `routes/miniapps/{slug}.php`,
 `database/migrations/{slug}/`, `MiniApps/{App}/nav-icon.tsx`, `themes/{slug}.css` imported in
-`app.css`, smoke routes in `scripts/smoke/smoke.spec.mjs`, and a `DevData/{App}Data.php` seeder. The shell
+`app.css`, smoke routes in `scripts/smoke/routes.mjs` (and `privacyRoutes` for its private pages), the
+regenerated `tests/contract/`, and a `DevData/{App}Data.php` seeder. The shell
 never names a room (`scripts/check-boundaries.sh`).
 
 ## How to test locally
