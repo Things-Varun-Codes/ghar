@@ -5,6 +5,10 @@ and moments, lists of whatever the household wants to keep (songs, films, places
 flowers and coupons for each other. You run it yourself with Docker, nobody joins without an invite, and your photos stay on
 your own disk. It is open source under the MIT licence. "Ghar" is the Hindi and Urdu word for home.
 
+**Try it at [ghar-demo.varunbiju.com](https://ghar-demo.varunbiju.com).** It is a sample household
+that anyone can sign in to, as Asha the admin or Ravi a member, and it starts over after a quiet
+spell, so change whatever you like.
+
 [![CI](https://github.com/Things-Varun-Codes/ghar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Things-Varun-Codes/ghar/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/Things-Varun-Codes/ghar)](https://github.com/Things-Varun-Codes/ghar/releases)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Things-Varun-Codes/ghar/badge)](https://scorecard.dev/viewer/?uri=github.com/Things-Varun-Codes/ghar)
