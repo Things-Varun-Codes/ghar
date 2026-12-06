@@ -102,6 +102,6 @@
         "whatcategory": "^0.1.3"
     },
     "overrides": {
-        "minimatch": "^11.0.8"
+        "minimatch": "^11.0.10"
     }
 }
