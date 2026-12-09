@@ -4,6 +4,12 @@ import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 
 import {
+    ShiftItem,
+    ShiftList,
+    Tally,
+    useLessMotion,
+} from '@/components/motion';
+import {
     ChartContainer,
     ChartTooltip,
     ChartTooltipContent,
@@ -11,7 +17,7 @@ import {
 import type { ChartConfig } from '@/components/ui/chart';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { formatPlainDate } from '@/lib/dates';
-import { cn } from '@/lib/utils';
+import { DURATION, EASE } from '@/lib/motion';
 import ExpensePeriodPicker, {
     periodName,
     periodQuery,
@@ -31,12 +37,23 @@ export type ExpenseSpendingData = ExpensePeriod & {
     bucket: 'day' | 'month' | 'year';
     total: number;
     yours: number;
-    over_time: { period: string; amount: number }[];
+    /* amount is what's counted (the viewer's share with "me"); total is the whole group's. */
+    over_time: { period: string; amount: number; total: number }[];
     categories: { key: string | null; amount: number }[];
 };
 
+/* --ease-ui, so the bars land with the figures. */
+const CHART_EASE =
+    `cubic-bezier(${EASE.join(',')})` as `cubic-bezier(${number},${number},${number},${number})`;
+
 const overTimeConfig = {
     amount: { label: 'Spent', color: 'var(--mailbox-chart-1)' },
+    total: { label: 'Spent together', color: 'var(--mailbox-chart-1)' },
+} satisfies ChartConfig;
+
+const yourShareConfig = {
+    ...overTimeConfig,
+    amount: { ...overTimeConfig.amount, label: 'Your share' },
 } satisfies ChartConfig;
 
 /* A bucket's name on the axis, and in full for the tooltip. */
@@ -67,10 +84,10 @@ function periodLabel(
 }
 
 /* A row's bar, as a share of the largest; a sliver still shows for anything above nothing. */
-function barWidth(amount: number, largest: number): string {
+function barScale(amount: number, largest: number): number {
     return largest <= 0
-        ? '0%'
-        : `${Math.max((Math.max(amount, 0) / largest) * 100, amount > 0 ? 2 : 0)}%`;
+        ? 0
+        : Math.max(Math.max(amount, 0) / largest, amount > 0 ? 0.02 : 0);
 }
 
 export default function ExpenseSpending({
@@ -83,6 +100,7 @@ export default function ExpenseSpending({
     categories: ExpenseCategory[];
 }) {
     const [loading, setLoading] = useState(false);
+    const reduce = useLessMotion();
     const mine = spending.whose === 'me';
 
     const visit = (query: Record<string, string | undefined>) => {
@@ -108,8 +126,7 @@ export default function ExpenseSpending({
     };
 
     const shown = mine ? spending.yours : spending.total;
-    const percent = (amount: number) =>
-        `${Math.round((amount / shown) * 100)}%`;
+    const percentOf = (amount: number) => Math.round((amount / shown) * 100);
     const acrossYears = spending.from.slice(0, 4) !== spending.to.slice(0, 4);
     const name = periodName(spending);
     const largestCategory = Math.max(
@@ -148,10 +165,7 @@ export default function ExpenseSpending({
             </div>
 
             <div
-                className={cn(
-                    'mailbox-spending-stack transition-opacity',
-                    loading && 'opacity-60',
-                )}
+                className="mailbox-spending-stack mailbox-spending-body"
                 aria-busy={loading}
             >
                 {shown === 0 ? (
@@ -176,14 +190,19 @@ export default function ExpenseSpending({
                                 {name}
                             </h3>
                             <p className="mailbox-spending-total">
-                                {formatMoney(shown)}
+                                <Tally value={shown} format={formatMoney} />
                             </p>
                             <p className="mailbox-spending-sub">
                                 {mine ? (
                                     <>
                                         of{' '}
                                         <strong>
-                                            {formatMoney(spending.total)}
+                                            {/* Keyed apart, so the group's total never counts from your share. */}
+                                            <Tally
+                                                key="total"
+                                                value={spending.total}
+                                                format={formatMoney}
+                                            />
                                         </strong>{' '}
                                         spent together
                                     </>
@@ -191,13 +210,17 @@ export default function ExpenseSpending({
                                     <>
                                         Your share{' '}
                                         <strong>
-                                            {formatMoney(spending.yours)}
+                                            <Tally
+                                                key="yours"
+                                                value={spending.yours}
+                                                format={formatMoney}
+                                            />
                                         </strong>
                                     </>
                                 )}
                             </p>
                             <ChartContainer
-                                config={overTimeConfig}
+                                config={mine ? yourShareConfig : overTimeConfig}
                                 className="mailbox-spending-chart aspect-auto h-52 w-full"
                             >
                                 <BarChart
@@ -206,6 +229,12 @@ export default function ExpenseSpending({
                                     margin={{ left: 4, right: 4, top: 8 }}
                                 >
                                     <CartesianGrid vertical={false} />
+                                    {/* The group's bars sit behind on their own hidden axis, so yours lie exactly over them. */}
+                                    <XAxis
+                                        xAxisId="group"
+                                        dataKey="period"
+                                        hide
+                                    />
                                     <XAxis
                                         dataKey="period"
                                         tickLine={false}
@@ -250,10 +279,26 @@ export default function ExpenseSpending({
                                         }
                                     />
                                     <Bar
+                                        xAxisId="group"
+                                        dataKey="total"
+                                        fill="var(--color-total)"
+                                        fillOpacity={0.25}
+                                        radius={[4, 4, 0, 0]}
+                                        maxBarSize={40}
+                                        tooltipType={mine ? undefined : 'none'}
+                                        isAnimationActive={false}
+                                    />
+                                    <Bar
                                         dataKey="amount"
                                         fill="var(--color-amount)"
                                         radius={[4, 4, 0, 0]}
                                         maxBarSize={40}
+                                        // From the bars that were showing to the new ones, at the house pace.
+                                        isAnimationActive={!reduce}
+                                        animationDuration={
+                                            DURATION.media * 1000
+                                        }
+                                        animationEasing={CHART_EASE}
                                     />
                                 </BarChart>
                             </ChartContainer>
@@ -264,64 +309,74 @@ export default function ExpenseSpending({
                                 By category
                             </h3>
                             <ul className="mailbox-spending-list">
-                                {spending.categories.map((row) => {
-                                    const category = categories.find(
-                                        (one) => one.key === row.key,
-                                    );
+                                <ShiftList>
+                                    {spending.categories.map((row) => {
+                                        const category = categories.find(
+                                            (one) => one.key === row.key,
+                                        );
 
-                                    return (
-                                        <li key={row.key ?? 'none'}>
-                                            <Link
-                                                href={show.url(groupId, {
-                                                    query: {
-                                                        category:
-                                                            row.key ?? 'none',
-                                                        ...periodQuery(
-                                                            spending,
-                                                        ),
-                                                        involving: mine
-                                                            ? 'me'
-                                                            : undefined,
-                                                    },
-                                                })}
-                                                className="mailbox-spending-row"
-                                            >
-                                                <LinkableIcon
-                                                    name={
-                                                        category?.icon ??
-                                                        NO_CATEGORY_ICON
-                                                    }
-                                                    size={16}
-                                                    strokeWidth={1.5}
-                                                    aria-hidden="true"
-                                                />
-                                                <span className="mailbox-spending-label">
-                                                    {category?.label ??
-                                                        'No category'}
-                                                </span>
-                                                <span className="mailbox-spending-percent">
-                                                    {percent(row.amount)}
-                                                </span>
-                                                <span className="mailbox-expense-amount">
-                                                    {formatMoney(row.amount)}
-                                                </span>
-                                                <span
-                                                    className="mailbox-spending-meter"
-                                                    aria-hidden="true"
-                                                >
-                                                    <span
-                                                        style={{
-                                                            width: barWidth(
-                                                                row.amount,
-                                                                largestCategory,
+                                        return (
+                                            <ShiftItem key={row.key ?? 'none'}>
+                                                <Link
+                                                    href={show.url(groupId, {
+                                                        query: {
+                                                            category:
+                                                                row.key ??
+                                                                'none',
+                                                            ...periodQuery(
+                                                                spending,
                                                             ),
-                                                        }}
+                                                            involving: mine
+                                                                ? 'me'
+                                                                : undefined,
+                                                        },
+                                                    })}
+                                                    className="mailbox-spending-row"
+                                                >
+                                                    <LinkableIcon
+                                                        name={
+                                                            category?.icon ??
+                                                            NO_CATEGORY_ICON
+                                                        }
+                                                        size={16}
+                                                        strokeWidth={1.5}
+                                                        aria-hidden="true"
                                                     />
-                                                </span>
-                                            </Link>
-                                        </li>
-                                    );
-                                })}
+                                                    <span className="mailbox-spending-label">
+                                                        {category?.label ??
+                                                            'No category'}
+                                                    </span>
+                                                    <span className="mailbox-spending-percent">
+                                                        <Tally
+                                                            value={percentOf(
+                                                                row.amount,
+                                                            )}
+                                                            format={(value) =>
+                                                                `${value}%`
+                                                            }
+                                                        />
+                                                    </span>
+                                                    <span className="mailbox-expense-amount">
+                                                        <Tally
+                                                            value={row.amount}
+                                                            format={formatMoney}
+                                                        />
+                                                    </span>
+                                                    <span
+                                                        className="mailbox-spending-meter"
+                                                        aria-hidden="true"
+                                                    >
+                                                        <span
+                                                            style={{
+                                                                clipPath: `inset(0 ${(1 - barScale(row.amount, largestCategory)) * 100}% 0 0 round 999px)`,
+                                                            }}
+                                                        />
+                                                    </span>
+                                                </Link>
+                                            </ShiftItem>
+                                        );
+                                    })}
+                                </ShiftList>
                             </ul>
                         </section>
                     </>

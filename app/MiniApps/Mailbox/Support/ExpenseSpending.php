@@ -38,7 +38,7 @@ final class ExpenseSpending
      *     bucket: 'day'|'month'|'year',
      *     total: int,
      *     yours: int,
-     *     over_time: list<array{period: string, amount: int}>,
+     *     over_time: list<array{period: string, amount: int, total: int}>,
      *     categories: list<array{key: string|null, amount: int}>,
      * }
      */
@@ -58,9 +58,12 @@ final class ExpenseSpending
         $sum = $mine ? 'sum(viewer_share.amount)::bigint' : 'sum(mailbox_expenses.amount)::bigint';
         $format = ['day' => 'YYYY-MM-DD', 'month' => 'YYYY-MM', 'year' => 'YYYY'][$bucket];
 
-        $sums = $counted()->toBase()
+        $byPeriod = fn (Builder $query, string $sum) => $query->toBase()
             ->selectRaw('to_char('.self::DAY.", '{$format}') as period, {$sum} as amount")
             ->groupBy('period')->pluck('amount', 'period');
+        $sums = $byPeriod($counted(), $sum);
+        // What the whole group spent beside it, so "Just you" reads against the same scale.
+        $totals = $mine ? $byPeriod($inRange(), 'sum(mailbox_expenses.amount)::bigint') : $sums;
 
         $overTime = [];
         for ($at = match ($bucket) {
@@ -77,7 +80,7 @@ final class ExpenseSpending
                 'month' => $at->format('Y-m'),
                 'year' => $at->format('Y'),
             };
-            $overTime[] = ['period' => $key, 'amount' => (int) ($sums[$key] ?? 0)];
+            $overTime[] = ['period' => $key, 'amount' => (int) ($sums[$key] ?? 0), 'total' => (int) ($totals[$key] ?? 0)];
         }
 
         $yours = ExpenseShare::query()->whereIn('expense_id', $inRange()->select('id'))->where('user_id', $viewer->id)->sum('amount');

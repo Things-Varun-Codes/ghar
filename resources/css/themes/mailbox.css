@@ -2585,6 +2585,25 @@
     height: 100%;
     border-radius: 999px;
     background: var(--mailbox-chart-1);
+    /* Clipped, not sized, so a new figure grows or shrinks the bar from its old length and its end stays round. */
+    transition: clip-path var(--dur-media) var(--ease-ui);
+}
+
+/* Dims only when the figures are slow to come, so a quick switch is just the figures moving. */
+.mailbox-spending-body {
+    transition: opacity var(--dur-out) var(--ease-ui);
+}
+
+.mailbox-spending-body[aria-busy='true'] {
+    opacity: 0.55;
+    transition-delay: 150ms;
+}
+
+/* With less motion the bars jump; the slow-figures dim is a fade, so it stays. */
+@media (prefers-reduced-motion: reduce) {
+    .mailbox-spending-meter > span {
+        transition: none;
+    }
 }
 
 /* A link inside a sentence or a slip line: underlined, so it reads as one without colour. */

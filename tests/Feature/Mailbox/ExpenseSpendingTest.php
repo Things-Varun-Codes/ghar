@@ -53,8 +53,8 @@ class ExpenseSpendingTest extends TestCase
         $this->assertSame('month', $spending['bucket']);
         $this->assertSame(['2025-04-01', '2026-03-15'], [$spending['from'], $spending['to']]);
         $this->assertCount(12, $spending['over_time']);
-        $this->assertSame(['period' => '2026-01', 'amount' => 3000], $spending['over_time'][9]);
-        $this->assertSame(['period' => '2026-03', 'amount' => 9000], $spending['over_time'][11]);
+        $this->assertSame(['period' => '2026-01', 'amount' => 3000, 'total' => 3000], $spending['over_time'][9]);
+        $this->assertSame(['period' => '2026-03', 'amount' => 9000, 'total' => 9000], $spending['over_time'][11]);
         $this->assertSame(12000, $spending['total']);
         $this->assertSame(3000, $spending['yours']);
         $this->assertSame([['key' => 'groceries', 'amount' => 9000], ['key' => null, 'amount' => 3000]], $spending['categories']);
@@ -65,7 +65,7 @@ class ExpenseSpendingTest extends TestCase
         $month = $this->spending('month');
         $this->assertSame('day', $month['bucket']);
         $this->assertCount(15, $month['over_time']);
-        $this->assertSame(['period' => '2026-03-02', 'amount' => 9000], $month['over_time'][1]);
+        $this->assertSame(['period' => '2026-03-02', 'amount' => 9000, 'total' => 9000], $month['over_time'][1]);
 
         $all = $this->spending('all');
         $this->assertSame('year', $all['bucket']);
@@ -124,8 +124,8 @@ class ExpenseSpendingTest extends TestCase
 
         $this->assertSame('me', $spending['whose']);
         $this->assertSame([12000, 3000], [$spending['total'], $spending['yours']]);
-        $this->assertSame(['period' => '2026-03', 'amount' => 3000], $spending['over_time'][11]);
-        $this->assertSame(['period' => '2026-01', 'amount' => 0], $spending['over_time'][9]);
+        $this->assertSame(['period' => '2026-03', 'amount' => 3000, 'total' => 9000], $spending['over_time'][11]);
+        $this->assertSame(['period' => '2026-01', 'amount' => 0, 'total' => 3000], $spending['over_time'][9]);
         // Ravi had no part in the uncategorised dinner, so it drops out.
         $this->assertSame([['key' => 'groceries', 'amount' => 3000]], $spending['categories']);
     }
