@@ -16,6 +16,7 @@ use App\MiniApps\Mailbox\Models\ExpenseGroup;
 use App\MiniApps\Mailbox\Models\MailboxMessage;
 use App\MiniApps\Mailbox\Models\Postcard;
 use App\MiniApps\Mailbox\Support\ExpenseBalances;
+use App\MiniApps\Mailbox\Support\ExpenseRepeat;
 use App\Shell\Models\Invitation;
 use App\Shell\Models\ShortLink;
 use App\Shell\Models\User;
@@ -237,7 +238,11 @@ class DevDataSeederTest extends TestCase
         $this->assertSame([$ravi->id, $meera->id], $coast->memberIds());
         $this->assertSame(0, ExpenseGroup::visibleTo($kabir)->whereKey($coast->id)->count());
         $this->assertSame(0, ExpenseGroup::visibleTo($admin)->whereKey($coast->id)->count());
-        $this->assertEquals([$ravi->id => 340000, $meera->id => -340000], ExpenseBalances::netsIn($coast));
+        $this->assertEquals([$ravi->id => 565000, $meera->id => -565000], ExpenseBalances::netsIn($coast));
+        // Fuel is split by shares, Homestay has a receipt, and the parking pass repeats monthly.
+        $this->assertSame([$ravi->id => 1, $meera->id => 2], Expense::where('title', 'Fuel')->sole()->weightMap());
+        $this->assertNotNull(Expense::where('title', 'Homestay')->sole()->receipt_key);
+        $this->assertSame(ExpenseRepeat::Monthly, Expense::where('title', 'Parking pass')->sole()->repeats);
 
         $general = ExpenseGroup::general();
         $this->assertSame(0, array_sum(ExpenseBalances::netsIn($general)));
@@ -260,7 +265,7 @@ class DevDataSeederTest extends TestCase
         $this->assertContains($repayments[1]->amount, [23333, 23334]);
         $this->assertSame(1, $repayments->skip(1)->pluck('spent_on')->map->toDateString()->unique()->count(), 'one settle-up, one day');
         $this->assertEqualsCanonicalizing(
-            ['groceries', 'travel', 'stays', 'eating-out', 'gifts', 'home', 'bills'],
+            ['groceries', 'travel', 'stays', 'eating-out', 'gifts', 'home', 'bills', 'fuel'],
             Expense::withTrashed()->whereNotNull('category')->distinct()->pluck('category')->map->value->all(),
         );
 
