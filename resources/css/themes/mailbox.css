@@ -2200,7 +2200,7 @@
     height: 100%;
     min-width: 2px;
     border-radius: 0 4px 4px 0;
-    background: var(--mailbox-accent);
+    background: var(--mailbox-action);
 }
 
 /* An expense's receipt: a picture opens full size, a PDF is a link. */
