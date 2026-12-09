@@ -5,8 +5,6 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 
 import {
     ChartContainer,
-    ChartLegend,
-    ChartLegendContent,
     ChartTooltip,
     ChartTooltipContent,
 } from '@/components/ui/chart';
@@ -24,6 +22,7 @@ import type { ExpenseCategory } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import { formatMoney, formatMoneyShort } from '@/MiniApps/Mailbox/lib/money';
 import { show } from '@/routes/apps/our-exchange/expenses/groups';
 import EmptyState from '@/Shell/Components/EmptyState';
+import PersonAvatar from '@/Shell/Components/PersonAvatar';
 import LinkableIcon from '@/Shell/linkables/LinkableIcon';
 import type { Person } from '@/types/person';
 
@@ -46,11 +45,6 @@ const SHOWN_CATEGORIES = 5;
 
 const overTimeConfig = {
     amount: { label: 'Spent', color: 'var(--mailbox-chart-1)' },
-} satisfies ChartConfig;
-
-const peopleConfig = {
-    paid: { label: 'Paid', color: 'var(--mailbox-chart-1)' },
-    share: { label: 'Their share', color: 'var(--mailbox-chart-2)' },
 } satisfies ChartConfig;
 
 /* A bucket's name on the axis, and in full for the tooltip. */
@@ -118,6 +112,12 @@ export default function ExpenseSpending({
         );
     };
 
+    const person = (id: number) => household.find((one) => one.id === id);
+    // Most put in first; the bars scale to whoever is furthest from even.
+    const balances = spending.people
+        .map((row) => ({ ...row, net: row.paid - row.share }))
+        .sort((a, b) => b.net - a.net);
+    const widest = Math.max(1, ...balances.map((row) => Math.abs(row.net)));
     const shown = spending.categories.slice(0, SHOWN_CATEGORIES);
     const rest = spending.categories.slice(SHOWN_CATEGORIES);
     const blocks = [
@@ -149,7 +149,7 @@ export default function ExpenseSpending({
                 <Select value={spending.period} onValueChange={choose}>
                     <SelectTrigger
                         aria-label="Period"
-                        className="mailbox-field w-48"
+                        className="mailbox-field"
                     >
                         {periodName}
                     </SelectTrigger>
@@ -332,79 +332,63 @@ export default function ExpenseSpending({
 
                         <section className="mailbox-card mailbox-spending">
                             <h3 className="mailbox-spending-title">
-                                Who paid, and whose share it was
+                                Who put in more than their share
                             </h3>
-                            <ChartContainer
-                                config={peopleConfig}
-                                className="aspect-auto w-full"
-                                style={{
-                                    height: spending.people.length * 56 + 56,
-                                }}
-                            >
-                                <BarChart
-                                    accessibilityLayer
-                                    layout="vertical"
-                                    data={spending.people.map((row) => ({
-                                        ...row,
-                                        name: name(row.user_id),
-                                    }))}
-                                    margin={{ left: 4, right: 8 }}
-                                    barGap={2}
-                                >
-                                    <CartesianGrid horizontal={false} />
-                                    <YAxis
-                                        type="category"
-                                        dataKey="name"
-                                        tickLine={false}
-                                        axisLine={false}
-                                        width={96}
-                                    />
-                                    <XAxis
-                                        type="number"
-                                        tickLine={false}
-                                        axisLine={false}
-                                        tickFormatter={(value: number) =>
-                                            formatMoneyShort(value)
-                                        }
-                                    />
-                                    <ChartTooltip
-                                        cursor={false}
-                                        content={
-                                            <ChartTooltipContent
-                                                formatter={(value, key) => (
-                                                    <span className="flex w-full justify-between gap-4">
-                                                        <span>
-                                                            {peopleConfig[
-                                                                key as keyof typeof peopleConfig
-                                                            ]?.label ?? key}
-                                                        </span>
-                                                        <span className="tabular-nums">
-                                                            {formatMoney(
-                                                                Number(value),
-                                                            )}
-                                                        </span>
-                                                    </span>
-                                                )}
+                            <ul className="mailbox-spending-list">
+                                {balances.map((row) => (
+                                    <li
+                                        key={row.user_id}
+                                        className="mailbox-spending-person"
+                                    >
+                                        {person(row.user_id) && (
+                                            <PersonAvatar
+                                                person={person(row.user_id)!}
+                                                size={24}
                                             />
-                                        }
-                                    />
-                                    <ChartLegend
-                                        content={<ChartLegendContent />}
-                                    />
-                                    <Bar
-                                        dataKey="paid"
-                                        fill="var(--color-paid)"
-                                        radius={[0, 4, 4, 0]}
-                                        maxBarSize={14}
-                                    />
-                                    <Bar
-                                        dataKey="share"
-                                        fill="var(--color-share)"
-                                        radius={[0, 4, 4, 0]}
-                                        maxBarSize={14}
-                                    />
-                                </BarChart>
-                            </ChartContainer>
+                                        )}
+                                        <span className="mailbox-spending-label">
+                                            {name(row.user_id)}
+                                        </span>
+                                        <strong
+                                            className="mailbox-expense-amount"
+                                            data-direction={
+                                                row.net > 0
+                                                    ? 'in'
+                                                    : row.net < 0
+                                                      ? 'out'
+                                                      : undefined
+                                            }
+                                        >
+                                            {row.net === 0
+                                                ? 'Even'
+                                                : `${row.net > 0 ? '+' : '−'}${formatMoney(Math.abs(row.net))}`}
+                                        </strong>
+                                        <span
+                                            className="mailbox-spending-diverge"
+                                            aria-hidden="true"
+                                        >
+                                            <span
+                                                data-direction={
+                                                    row.net >= 0 ? 'in' : 'out'
+                                                }
+                                                style={{
+                                                    width: `${(Math.abs(row.net) / widest) * 50}%`,
+                                                }}
+                                            />
+                                        </span>
+                                        <span className="mailbox-spending-paid">
+                                            Paid {formatMoney(row.paid)}, share{' '}
+                                            {formatMoney(row.share)}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                            <p className="mailbox-field-helper">
+                                Right of the line put in more than their share
+                                in this period, left put in less. Repayments
+                                aren&apos;t counted, so this isn&apos;t who owes
+                                whom.
+                            </p>
                         </section>
                     </>
                 )}

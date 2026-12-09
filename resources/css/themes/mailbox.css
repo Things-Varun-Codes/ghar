@@ -2174,6 +2174,11 @@
     gap: 0.5rem;
 }
 
+/* .mailbox-field fills its row; the period only needs room for "Last 12 months". */
+.mailbox-spending-filters .mailbox-field {
+    width: 12rem;
+}
+
 .mailbox-spending {
     display: grid;
     gap: 0.75rem;
@@ -2245,6 +2250,62 @@
     text-align: right;
     color: var(--mailbox-ink-soft);
     font-variant-numeric: tabular-nums;
+}
+
+/* Paid minus share, drawn out from a centre line: right put in more, left less. */
+.mailbox-spending-person {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+}
+
+.mailbox-spending-person + .mailbox-spending-person {
+    margin-top: 0.5rem;
+}
+
+.mailbox-spending-diverge,
+.mailbox-spending-paid {
+    grid-column: 1 / -1;
+}
+
+.mailbox-spending-diverge {
+    position: relative;
+    height: 0.625rem;
+    border-radius: 4px;
+    background: var(--mailbox-hover-wash);
+}
+
+.mailbox-spending-diverge::before {
+    content: '';
+    position: absolute;
+    inset-block: -2px;
+    left: 50%;
+    width: 1px;
+    background: var(--mailbox-ink-soft);
+}
+
+.mailbox-spending-diverge > span {
+    position: absolute;
+    inset-block: 0;
+    min-width: 2px;
+}
+
+.mailbox-spending-diverge > span[data-direction='in'] {
+    left: 50%;
+    border-radius: 0 4px 4px 0;
+    background: var(--mailbox-money-in);
+}
+
+.mailbox-spending-diverge > span[data-direction='out'] {
+    right: 50%;
+    border-radius: 4px 0 0 4px;
+    background: var(--mailbox-money-out);
+}
+
+.mailbox-spending-paid {
+    color: var(--mailbox-ink-soft);
+    font-size: var(--text-small);
 }
 
 /* An expense's receipt: a picture opens full size, a PDF is a link. */
