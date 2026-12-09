@@ -124,7 +124,7 @@ class ExpensesController
 
         return Inertia::render('MiniApps/Mailbox/Pages/Expenses/Group', [
             ...ListPage::make($request, $expenses, ListPage::chronological('spent_on'))
-                ->searchable(['title'])
+                ->searchable(['title', 'notes'])
                 ->props('expenses', 50, fn (Expense $expense): array => app(ExpenseResource::class)($expense)),
             'categories' => ExpenseCategory::forPage(),
             'used_categories' => $used,
@@ -324,7 +324,7 @@ class ExpensesController
         ];
     }
 
-    /** @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, participant_ids: list<int>, shares: array<int, int>} */
+    /** @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>} */
     private static function input(Request $request): array
     {
         $data = $request->validate([
@@ -334,6 +334,7 @@ class ExpensesController
             'paid_by_id' => ['required', 'integer'],
             'split_mode' => ['required', Rule::in([Expense::SPLIT_EQUAL, Expense::SPLIT_EXACT])],
             'category' => ['nullable', Rule::enum(ExpenseCategory::class)],
+            'notes' => ['nullable', 'string', 'max:'.Expense::NOTES_MAX],
             'participant_ids' => ['required_if:split_mode,'.Expense::SPLIT_EQUAL, 'nullable', 'array', 'min:1'],
             'participant_ids.*' => ['integer', 'distinct'],
             'shares' => ['required_if:split_mode,'.Expense::SPLIT_EXACT, 'nullable', 'array', 'min:1'],
@@ -359,6 +360,7 @@ class ExpensesController
             'paid_by_id' => (int) $data['paid_by_id'],
             'split_mode' => $data['split_mode'],
             'category' => $data['category'] ?? null,
+            'notes' => $data['notes'] ?? null,
             'participant_ids' => $exact ? [] : array_values(array_map(intval(...), $data['participant_ids'])),
             'shares' => $shares,
         ];

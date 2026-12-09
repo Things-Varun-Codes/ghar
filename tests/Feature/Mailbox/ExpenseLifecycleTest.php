@@ -341,6 +341,28 @@ class ExpenseLifecycleTest extends TestCase
         $this->assertSame(['category' => 'experiences'], $logged->data['after']);
     }
 
+    public function test_notes_are_kept_and_searched_but_the_activity_only_says_whether_there_are_any(): void
+    {
+        $expense = $this->addDinner(['notes' => 'Kabir paid the tip in cash']);
+        $this->assertSame('Kabir paid the tip in cash', $expense->notes);
+        $created = ExpenseActivity::query()->where('action', 'expense.created')->latest('id')->firstOrFail();
+        $this->assertTrue($created->data['notes']);
+
+        $this->get(self::BASE."/groups/{$this->trip->id}?q=tip")
+            ->assertInertia(fn ($page) => $page->where('expenses.data.0.id', $expense->id)->where('expenses.data.0.notes', 'Kabir paid the tip in cash'));
+
+        $this->patch(self::BASE."/{$expense->id}", $this->dinner(['notes' => 'Kabir paid the tip']))->assertSessionHasNoErrors();
+        $this->patch(self::BASE."/{$expense->id}", $this->dinner(['notes' => '']))->assertSessionHasNoErrors();
+        $this->assertNull($expense->fresh()?->notes);
+
+        $logged = ExpenseActivity::query()->where('action', 'expense.updated')->orderBy('id')->get();
+        $this->assertSame([[['notes' => true], ['notes' => true]], [['notes' => true], ['notes' => false]]], $logged->map(fn ($row) => [$row->data['before'], $row->data['after']])->all());
+        $this->assertStringNotContainsString('tip', $logged->toJson());
+
+        $this->post(self::BASE."/groups/{$this->trip->id}/expenses", $this->dinner(['notes' => str_repeat('a', Expense::NOTES_MAX + 1)]))
+            ->assertSessionHasErrors('notes');
+    }
+
     public function test_the_list_filters_by_category_and_offers_only_the_ones_in_use(): void
     {
         $this->addDinner(['title' => 'Thali', 'category' => 'eating-out']);

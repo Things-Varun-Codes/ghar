@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\DB;
  * @property CarbonImmutable $spent_on
  * @property string $split_mode
  * @property ExpenseCategory|null $category
+ * @property string|null $notes
  * @property bool $is_settlement
  * @property CarbonImmutable|null $deleted_at
  * @property int|null $deleted_by_id
@@ -37,7 +38,7 @@ use Illuminate\Support\Facades\DB;
  * @property-read ExpenseGroup $group
  * @property-read Collection<int, ExpenseShare> $shares
  */
-#[Fillable(['title', 'amount', 'spent_on', 'split_mode', 'paid_by_id', 'category'])]
+#[Fillable(['title', 'amount', 'spent_on', 'split_mode', 'paid_by_id', 'category', 'notes'])]
 class Expense extends Model
 {
     use HasFactory;
@@ -49,6 +50,8 @@ class Expense extends Model
 
     /** 999,999,999.99 in a two-decimal currency: far below what a JavaScript number holds exactly. */
     public const MAX_AMOUNT = 99_999_999_999;
+
+    public const NOTES_MAX = 1000;
 
     protected $table = 'mailbox_expenses';
 

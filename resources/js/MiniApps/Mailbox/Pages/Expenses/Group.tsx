@@ -1,5 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ChevronRight, HandCoins, Plus, ReceiptText } from 'lucide-react';
+import {
+    ChevronRight,
+    HandCoins,
+    Plus,
+    ReceiptText,
+    StickyNote,
+} from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -238,6 +244,15 @@ export default function ExpensesGroup({
                         {expense.is_settlement
                             ? 'Repayment'
                             : `${Who(expense.paid_by_id)} paid`}
+                        {expense.notes && (
+                            <StickyNote
+                                role="img"
+                                aria-label="Has notes"
+                                size={14}
+                                strokeWidth={1.5}
+                                className="ml-1.5 inline-block align-[-2px]"
+                            />
+                        )}
                     </span>
                 </div>
                 <span className="mailbox-expense-figure">

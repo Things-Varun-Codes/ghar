@@ -176,6 +176,15 @@ export default function ExpensesShow({
                                 </p>
                             </div>
 
+                            {expense.notes && (
+                                <p
+                                    aria-label="Notes"
+                                    className="break-words whitespace-pre-line"
+                                >
+                                    {expense.notes}
+                                </p>
+                            )}
+
                             {deleted && (
                                 <p className="mailbox-expense-quiet">
                                     This {noun} was deleted, so it counts

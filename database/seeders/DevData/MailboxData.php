@@ -164,7 +164,7 @@ final class MailboxData
     /**
      * Amounts are paise. General: equal and exact splits, one that leaves a remainder, a
      * repayment and a deleted duplicate. Coast trip: Meera owes Ravi. Diwali gifts: settled, then
-     * archived. "School trip fee" has no category, so it reads as the receipt. Housewarming is
+     * archived. "School trip fee" has no category, so it reads as the receipt; "Homestay" has notes. Housewarming is
      * seeded last, by settleUp().
      */
     private function expenses(Household $h): void
@@ -203,12 +203,15 @@ final class MailboxData
             'Sweets and lamps' => ExpenseCategory::Gifts,
         ];
 
+        $notes = ['Homestay' => "Two nights, breakfast included.\nRavi has the booking email."];
+
         foreach ($rows as [$group, $title, $amount, $payer, $days, $split, $deleted]) {
             $factory = Expense::factory()->state([
                 'group_id' => $group->id,
                 'paid_by_id' => $payer->id,
                 'title' => $title,
                 'category' => $categories[$title] ?? null,
+                'notes' => $notes[$title] ?? null,
                 'amount' => $amount,
                 'spent_on' => $h->today->subDays($days)->toDateString(),
                 'created_at' => $h->daysAgo($days),
@@ -227,6 +230,7 @@ final class MailboxData
                 'paid_by_id' => $payer->id,
                 'split_mode' => $expense->split_mode,
                 'category' => $expense->category?->value,
+                'notes' => $expense->notes !== null,
                 'shares' => $expense->shareMap(),
             ];
 
@@ -277,6 +281,7 @@ final class MailboxData
                 'paid_by_id' => $h->admin->id,
                 'split_mode' => $expense->split_mode,
                 'category' => $category->value,
+                'notes' => false,
                 'shares' => $expense->shareMap(),
             ]);
         }

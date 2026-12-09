@@ -12,6 +12,7 @@ import {
     SelectItem,
     SelectTrigger,
 } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { formSubmitOptions } from '@/lib/mutation';
 import CharCount from '@/MiniApps/Mailbox/Components/CharCount';
 import ExpenseDeleteDialog from '@/MiniApps/Mailbox/Components/ExpenseDeleteDialog';
@@ -48,6 +49,7 @@ export type ExpensePayload = {
     split_mode: SplitMode;
     /* An ExpenseCategory key; null has none and reads as the receipt. */
     category: string | null;
+    notes: string | null;
     is_settlement: boolean;
     paid_by_id: number;
     shares: { user_id: number; amount: number }[];
@@ -76,12 +78,14 @@ type FormShape = {
     paid_by_id: number;
     split_mode: SplitMode;
     category: string | null;
+    notes: string;
     participant_ids: number[];
     /* What each person owes in an exact split, as typed, by user id. */
     shares: Record<string, string>;
 };
 
 const TITLE_MAX = 120;
+const NOTES_MAX = 1000;
 const NO_HISTORY: HistoryEntry[] = [];
 /* The Select's value for no category, which it can't hold as null. */
 const NONE = 'none';
@@ -153,6 +157,7 @@ export default function ExpenseSheet({
                 : members[0].id),
         split_mode: expense?.split_mode ?? 'equal',
         category: expense?.category ?? null,
+        notes: expense?.notes ?? '',
         participant_ids:
             expense?.shares.map((share) => share.user_id) ??
             members.map((member) => member.id),
@@ -230,6 +235,7 @@ export default function ExpenseSheet({
             paid_by_id: values.paid_by_id,
             split_mode: values.split_mode,
             category: categoryKey,
+            notes: values.notes.trim() || null,
             ...(exact
                 ? {
                       shares: members.flatMap((member, index) =>
@@ -482,6 +488,26 @@ export default function ExpenseSheet({
                     )}
                 </div>
             )}
+
+            <div>
+                <FormField
+                    label="Notes"
+                    name="expense-notes"
+                    error={errors.notes}
+                    className="mailbox-form-field"
+                >
+                    <Textarea
+                        id="expense-notes"
+                        className="mailbox-field"
+                        value={data.notes}
+                        onChange={(e) => setData('notes', e.target.value)}
+                        rows={3}
+                        maxLength={NOTES_MAX}
+                        placeholder="Anything worth remembering about it"
+                    />
+                </FormField>
+                <CharCount length={data.notes.length} max={NOTES_MAX} />
+            </div>
 
             {expense && (
                 <ExpenseDeleteDialog

@@ -18,6 +18,7 @@ class ExpenseResource
             'spent_on' => $expense->spent_on->toDateString(),
             'split_mode' => $expense->split_mode,
             'category' => $expense->category?->value,
+            'notes' => $expense->notes,
             'is_settlement' => $expense->is_settlement,
             'paid_by_id' => $expense->paid_by_id,
             'shares' => $expense->shares
