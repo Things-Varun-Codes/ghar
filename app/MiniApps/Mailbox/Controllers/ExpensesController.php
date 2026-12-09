@@ -139,7 +139,12 @@ class ExpensesController
         // Every row that moves the viewer's balance: paid, shared, repaid, refunded.
         $involving = $request->query('involving') === 'me';
         $viewerId = $request->user()->id;
+        // The list shows everything until a period is chosen, from the same choices as Spending.
+        $dates = $tab === 'expenses' ? ExpenseSpending::period($group, $request->query('period', 'all'), $request->query('from'), $request->query('to')) : null;
+        $dated = $dates !== null && $dates['period'] !== 'all';
         $expenses = Expense::query()->where('group_id', $group->id)->with('shares')
+            // A refund goes with its expense's day, as Spending counts it, so a tapped category lists the same rows.
+            ->when($dated, fn ($query) => $query->whereRaw(ExpenseSpending::DAY.' between ? and ?', [$dates['from'], $dates['to']]))
             ->when($category === 'none', fn ($query) => $query->whereNull('category')->where('is_settlement', false))
             ->when($category !== null && $category !== 'none', fn ($query) => $query->where('category', $category))
             ->when($paidBy !== null, fn ($query) => $query->where('paid_by_id', $paidBy)->whereNull('refund_of_id'))
@@ -178,7 +183,8 @@ class ExpensesController
             ),
             'tab' => $tab,
             'activity' => $tab === 'activity' ? self::activity($group) : null,
-            'spending' => $tab === 'spending' ? ExpenseSpending::for($group, $request->user(), $request->query('period'), $request->query('from'), $request->query('to')) : null,
+            'dates' => $dates,
+            'spending' => $tab === 'spending' ? ExpenseSpending::for($group, $request->user(), $request->query('period'), $request->query('from'), $request->query('to'), $request->query('whose')) : null,
             'focus' => is_string($focus) && ctype_digit($focus) ? (int) $focus : null,
         ]);
     }

@@ -11,9 +11,9 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Where a group's money went over one period: in total, over time, by category and by person.
+ * Where a group's money went over one period: in total, over time and by category.
  * Repayments move money, they don't spend it, so they are left out. Over time is counted by day
- * for a month or less, by month up to two years, and by year beyond, so even years of General
+ * for six weeks or less, by month up to two years, and by year beyond, so even years of General
  * stay a readable handful of bars.
  */
 final class ExpenseSpending
@@ -22,58 +22,48 @@ final class ExpenseSpending
 
     private const MONTHS_BY_MONTH = 24;
 
+    /** Up to about six weeks by day, so a long trip still reads day by day. */
+    private const DAYS_BY_DAY = 45;
+
+    /** A refund counts on the day its expense was spent, so a day never goes below nothing. */
+    public const DAY = 'coalesce((select p.spent_on from mailbox_expenses p where p.id = mailbox_expenses.refund_of_id), mailbox_expenses.spent_on)';
+
     /**
      * @return array{
      *     period: string,
      *     periods: list<array{key: string, label: string}>,
-     *     from: string|null,
+     *     from: string,
      *     to: string,
+     *     whose: 'everyone'|'me',
      *     bucket: 'day'|'month'|'year',
      *     total: int,
      *     yours: int,
-     *     over_time: list<array{period: string, amount: int}>,
+     *     over_time: list<array{period: string, amount: int, total: int}>,
      *     categories: list<array{key: string|null, amount: int}>,
      * }
      */
-    public static function for(ExpenseGroup $group, User $viewer, mixed $period, mixed $from = null, mixed $to = null): array
+    public static function for(ExpenseGroup $group, User $viewer, mixed $period, mixed $from = null, mixed $to = null, mixed $whose = null): array
     {
-        $today = Region::today();
-        $spent = fn (): Builder => Expense::query()->where('group_id', $group->id)->where('is_settlement', false);
-        // A refund counts on the day its expense was spent, so a month never goes below nothing.
-        $day = 'coalesce((select p.spent_on from mailbox_expenses p where p.id = mailbox_expenses.refund_of_id), mailbox_expenses.spent_on)';
-        $first = $spent()->toBase()->selectRaw("min({$day}) as first")->value('first');
-        $earliest = $first === null ? $today : CarbonImmutable::parse($first);
-
-        // Each earlier year with spending gets its own choice; this year is "This year".
-        $years = range((int) $today->year - 1, (int) $earliest->year);
-        $periods = [
-            ['key' => 'month', 'label' => 'This month'],
-            ['key' => '3m', 'label' => 'Last 3 months'],
-            ['key' => '12m', 'label' => 'Last 12 months'],
-            ['key' => 'year', 'label' => 'This year'],
-            ...array_map(fn (int $year): array => ['key' => (string) $year, 'label' => (string) $year], $years),
-            ['key' => 'all', 'label' => 'All time'],
-        ];
-        $range = $period === 'custom' ? self::range($from, $to) : null;
-        $period = $range !== null ? 'custom' : (in_array($period, array_column($periods, 'key'), true) ? $period : self::DEFAULT_PERIOD);
-
-        [$from, $to] = $range ?? match ($period) {
-            'month' => [$today->startOfMonth(), $today],
-            '3m' => [$today->subMonthsNoOverflow(2)->startOfMonth(), $today],
-            '12m' => [$today->subMonthsNoOverflow(11)->startOfMonth(), $today],
-            'year' => [$today->startOfYear(), $today],
-            'all' => [$earliest->startOfMonth(), $today],
-            default => [CarbonImmutable::create((int) $period)->startOfYear(), CarbonImmutable::create((int) $period)->endOfYear()->startOfDay()],
-        };
+        $dates = self::period($group, $period, $from, $to);
+        [$from, $to] = [CarbonImmutable::parse($dates['from']), CarbonImmutable::parse($dates['to'])];
+        $mine = $whose === 'me';
 
         $months = ($to->year - $from->year) * 12 + $to->month - $from->month + 1;
-        $bucket = $from->diffInDays($to) < 31 ? 'day' : ($months <= self::MONTHS_BY_MONTH ? 'month' : 'year');
-        $inRange = fn (): Builder => $spent()->whereRaw("{$day} between ? and ?", [$from->toDateString(), $to->toDateString()]);
+        $bucket = $from->diffInDays($to) < self::DAYS_BY_DAY ? 'day' : ($months <= self::MONTHS_BY_MONTH ? 'month' : 'year');
+        $inRange = fn (): Builder => self::spent($group)->whereRaw(self::DAY.' between ? and ?', [$from->toDateString(), $to->toDateString()]);
+        // "Just you" counts the viewer's share of each expense in place of what it cost.
+        $counted = fn (): Builder => $mine
+            ? $inRange()->join('mailbox_expense_shares as viewer_share', fn ($join) => $join->on('viewer_share.expense_id', '=', 'mailbox_expenses.id')->where('viewer_share.user_id', $viewer->id))
+            : $inRange();
+        $sum = $mine ? 'sum(viewer_share.amount)::bigint' : 'sum(mailbox_expenses.amount)::bigint';
         $format = ['day' => 'YYYY-MM-DD', 'month' => 'YYYY-MM', 'year' => 'YYYY'][$bucket];
 
-        $sums = $inRange()->toBase()
-            ->selectRaw("to_char({$day}, '{$format}') as period, sum(amount)::bigint as amount")
+        $byPeriod = fn (Builder $query, string $sum) => $query->toBase()
+            ->selectRaw('to_char('.self::DAY.", '{$format}') as period, {$sum} as amount")
             ->groupBy('period')->pluck('amount', 'period');
+        $sums = $byPeriod($counted(), $sum);
+        // What the whole group spent beside it, so "Just you" reads against the same scale.
+        $totals = $mine ? $byPeriod($inRange(), 'sum(mailbox_expenses.amount)::bigint') : $sums;
 
         $overTime = [];
         for ($at = match ($bucket) {
@@ -90,23 +80,69 @@ final class ExpenseSpending
                 'month' => $at->format('Y-m'),
                 'year' => $at->format('Y'),
             };
-            $overTime[] = ['period' => $key, 'amount' => (int) ($sums[$key] ?? 0)];
+            $overTime[] = ['period' => $key, 'amount' => (int) ($sums[$key] ?? 0), 'total' => (int) ($totals[$key] ?? 0)];
         }
 
+        $yours = ExpenseShare::query()->whereIn('expense_id', $inRange()->select('id'))->where('user_id', $viewer->id)->sum('amount');
+
         return [
-            'period' => $period,
-            'periods' => $periods,
-            'from' => $from->toDateString(),
-            'to' => $to->toDateString(),
+            ...$dates,
+            'whose' => $mine ? 'me' : 'everyone',
             'bucket' => $bucket,
             'total' => (int) $inRange()->sum('amount'),
-            'yours' => (int) ExpenseShare::query()->whereIn('expense_id', $inRange()->select('id'))->where('user_id', $viewer->id)->sum('amount'),
+            'yours' => (int) $yours,
             'over_time' => $overTime,
             // A category whose spending all came back drops out rather than showing 0%.
-            'categories' => $inRange()->toBase()->groupBy('category')->selectRaw('category, sum(amount)::bigint as amount')->havingRaw('sum(amount) <> 0')
+            'categories' => $counted()->toBase()->groupBy('category')->selectRaw("category, {$sum} as amount")->havingRaw("{$sum} <> 0")
                 ->orderByDesc('amount')->orderBy('category')->get()
                 ->map(fn (object $row): array => ['key' => $row->category, 'amount' => (int) $row->amount])->all(),
         ];
+    }
+
+    /**
+     * The chosen period, or the group's default: General looks back a year, any other group
+     * covers its first spend to its last, so a trip fills the chart with its own days.
+     *
+     * @return array{period: string, periods: list<array{key: string, label: string}>, from: string, to: string}
+     */
+    public static function period(ExpenseGroup $group, mixed $period, mixed $from = null, mixed $to = null): array
+    {
+        $today = Region::today();
+        $bounds = self::spent($group)->toBase()->selectRaw('min('.self::DAY.') as first, max('.self::DAY.') as last')->first();
+        $earliest = $bounds?->first === null ? $today : CarbonImmutable::parse($bounds->first);
+        $latest = $bounds?->last === null ? $today : CarbonImmutable::parse($bounds->last)->min($today);
+
+        // Each earlier year with spending gets its own choice; this year is "This year".
+        // range() counts up when the first spend is this year, so that case gets no years at all.
+        $years = $earliest->year < $today->year ? range((int) $today->year - 1, (int) $earliest->year) : [];
+        $periods = [
+            ['key' => 'month', 'label' => 'This month'],
+            ['key' => '3m', 'label' => 'Last 3 months'],
+            ['key' => '12m', 'label' => 'Last 12 months'],
+            ['key' => 'year', 'label' => 'This year'],
+            ...array_map(fn (int $year): array => ['key' => (string) $year, 'label' => (string) $year], $years),
+            ['key' => 'all', 'label' => 'All time'],
+        ];
+        $range = $period === 'custom' ? self::range($from, $to) : null;
+        $fallback = $group->is_general ? self::DEFAULT_PERIOD : 'all';
+        $period = $range !== null ? 'custom' : (in_array($period, array_column($periods, 'key'), true) ? $period : $fallback);
+
+        [$from, $to] = $range ?? match ($period) {
+            'month' => [$today->startOfMonth(), $today],
+            '3m' => [$today->subMonthsNoOverflow(2)->startOfMonth(), $today],
+            '12m' => [$today->subMonthsNoOverflow(11)->startOfMonth(), $today],
+            'year' => [$today->startOfYear(), $today],
+            'all' => [$earliest, $latest],
+            default => [CarbonImmutable::create((int) $period)->startOfYear(), CarbonImmutable::create((int) $period)->endOfYear()->startOfDay()],
+        };
+
+        return ['period' => $period, 'periods' => $periods, 'from' => $from->toDateString(), 'to' => $to->toDateString()];
+    }
+
+    /** Repayments move money, they don't spend it. */
+    private static function spent(ExpenseGroup $group): Builder
+    {
+        return Expense::query()->where('group_id', $group->id)->where('is_settlement', false);
     }
 
     /**

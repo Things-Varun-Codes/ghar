@@ -56,7 +56,9 @@ export default function Toolbar({
             className={rootClassName}
             style={{
                 backgroundColor: background,
-                ...(sticky ? {} : { position: 'static' }),
+                // Unstuck, it scrolls with the page: in a grid or flex parent a z-index still applies
+                // to a static box and would lift it over the sticky tabs as it passes under them.
+                ...(sticky ? {} : { position: 'static', zIndex: 'auto' }),
             }}
         >
             {count != null && <div>{count}</div>}

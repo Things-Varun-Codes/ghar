@@ -2358,6 +2358,24 @@
     color: var(--mailbox-ink);
 }
 
+/* The list's chosen dates, under its toolbar, with the way back to everything. */
+[data-app='our-exchange'] .mailbox-expense-dates {
+    margin-top: 12px;
+    font-size: var(--text-small);
+}
+
+/* A day's lines start under its date, so a busy trip reads day by day. */
+[data-app='our-exchange'] .mailbox-expense-day {
+    margin: 0;
+    padding: 14px 0 2px;
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--mailbox-ink-soft);
+}
+[data-app='our-exchange'] .mailbox-expense-month + .mailbox-expense-day {
+    padding-top: 4px;
+}
+
 /* The amount on a form: the bill's total, set large. */
 [data-app='our-exchange'] .mailbox-money-box {
     display: flex;
@@ -2508,35 +2526,34 @@
     font-weight: 600;
 }
 
-/* Part to whole: blocks laid end to end, a 2px gap of surface between them. */
-.mailbox-spending-split {
-    display: flex;
-    gap: 2px;
-    height: 0.75rem;
-    overflow: hidden;
-    border-radius: 4px;
-}
-
-.mailbox-spending-split > span {
-    min-width: 2px;
+.mailbox-spending-whose {
+    max-width: none;
 }
 
 .mailbox-spending-list {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.25rem;
 }
 
+/* A category: its name and figures, a bar under them, and a tap opens its expenses. */
 .mailbox-spending-row {
     display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.375rem 0.5rem;
+    margin-inline: -0.5rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: 8px;
+    color: inherit;
 }
 
-.mailbox-spending-swatch {
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: 2px;
+.mailbox-spending-row:hover {
+    background: var(--mailbox-expense-rule);
+}
+
+.mailbox-spending-row:focus-visible {
+    outline: 2px solid var(--mailbox-accent);
+    outline-offset: 1px;
 }
 
 .mailbox-spending-label {
@@ -2551,6 +2568,42 @@
     text-align: right;
     color: var(--mailbox-ink-soft);
     font-variant-numeric: tabular-nums;
+}
+
+/* A bar against the largest in the list: length is the comparison, so no colour key is needed. */
+.mailbox-spending-meter {
+    grid-column: 1 / -1;
+    display: grid;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: var(--mailbox-expense-rule);
+    overflow: hidden;
+}
+
+.mailbox-spending-meter > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--mailbox-chart-1);
+    /* Clipped, not sized, so a new figure grows or shrinks the bar from its old length and its end stays round. */
+    transition: clip-path var(--dur-media) var(--ease-ui);
+}
+
+/* Dims only when the figures are slow to come, so a quick switch is just the figures moving. */
+.mailbox-spending-body {
+    transition: opacity var(--dur-out) var(--ease-ui);
+}
+
+.mailbox-spending-body[aria-busy='true'] {
+    opacity: 0.55;
+    transition-delay: 150ms;
+}
+
+/* With less motion the bars jump; the slow-figures dim is a fade, so it stays. */
+@media (prefers-reduced-motion: reduce) {
+    .mailbox-spending-meter > span {
+        transition: none;
+    }
 }
 
 /* A link inside a sentence or a slip line: underlined, so it reads as one without colour. */

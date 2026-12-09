@@ -282,6 +282,33 @@
       }
     ],
     "category": null,
+    "dates": {
+      "from": "2035-05-26",
+      "period": "all",
+      "periods": [
+        {
+          "key": "month",
+          "label": "This month"
+        },
+        {
+          "key": "3m",
+          "label": "Last 3 months"
+        },
+        {
+          "key": "12m",
+          "label": "Last 12 months"
+        },
+        {
+          "key": "year",
+          "label": "This year"
+        },
+        {
+          "key": "all",
+          "label": "All time"
+        }
+      ],
+      "to": "2035-05-28"
+    },
     "errors": {},
     "expenses": {
       "counts": {

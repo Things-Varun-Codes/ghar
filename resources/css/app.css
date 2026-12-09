@@ -1354,11 +1354,17 @@ a:hover .os-feed-action {
 }
 
 /* Away from its default choice: a dot on its edge, so the button never changes size. */
-[data-slot='dropdown-menu-trigger'][data-changed] {
+:is(
+    [data-slot='dropdown-menu-trigger'],
+    [data-slot='popover-trigger']
+)[data-changed] {
     position: relative;
 }
 
-[data-slot='dropdown-menu-trigger'][data-changed]::after {
+:is(
+        [data-slot='dropdown-menu-trigger'],
+        [data-slot='popover-trigger']
+    )[data-changed]::after {
     content: '';
     position: absolute;
     top: 4px;
