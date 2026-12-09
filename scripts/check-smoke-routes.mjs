@@ -40,6 +40,8 @@ const SKIP = {
         'Fortify JSON endpoint; the Security page gets the recovery codes as a prop instead.',
     'settings/email/verify':
         'Requires a valid URL::temporarySignedRoute signature plus user and email query params, then 302s to settings.profile on success — a signed action endpoint, not a page-mount surface.',
+    'apps/our-exchange/expenses/groups/{group}/export':
+        "A group's expenses as a CSV download, not a page — no h1/h2 to assert. PHPUnit covers who may download it.",
     'go/{code}':
         '302 redirect to a stored external destination — nothing renders, so the page-mount assertion does not apply.',
 };

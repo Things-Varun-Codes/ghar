@@ -10,6 +10,7 @@ use App\MiniApps\Mailbox\Models\ExpenseGroup;
 use App\MiniApps\Mailbox\Models\ExpenseShare;
 use App\MiniApps\Mailbox\Support\ExpenseBalances;
 use App\MiniApps\Mailbox\Support\ExpenseCategory;
+use App\MiniApps\Mailbox\Support\ExpenseExport;
 use App\MiniApps\Mailbox\Support\ExpenseMath;
 use App\Shell\Models\User;
 use App\Shell\Services\Household;
@@ -22,9 +23,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExpensesController
 {
@@ -159,6 +162,28 @@ class ExpensesController
             'activity' => $tab === 'activity' ? self::activity($group) : null,
             'focus' => is_string($focus) && ctype_digit($focus) ? (int) $focus : null,
         ]);
+    }
+
+    public function export(ExpenseGroup $group, Household $household): StreamedResponse
+    {
+        Gate::authorize('view', $group);
+
+        $named = Expense::query()->where('group_id', $group->id)->distinct()->pluck('paid_by_id')
+            ->merge(ExpenseShare::query()->whereIn('expense_id', Expense::query()->where('group_id', $group->id)->select('id'))->distinct()->pluck('user_id'))
+            ->all();
+        $people = self::onTheBooks($group, $household, $named)->whereIn('id', [...$group->memberIds(), ...$named])->values();
+        $export = new ExpenseExport($group, $people, $household);
+        $name = (Str::slug($group->name) ?: 'group').'-expenses-'.Region::today()->toDateString().'.csv';
+
+        return response()->streamDownload(function () use ($export): void {
+            $out = fopen('php://output', 'w');
+
+            foreach ($export->rows() as $row) {
+                fputcsv($out, $row, escape: '');
+            }
+
+            fclose($out);
+        }, $name, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function store(Request $request, ExpenseGroup $group, ExpenseLedger $ledger): RedirectResponse
