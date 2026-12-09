@@ -146,9 +146,9 @@ class ExpenseLedger
     }
 
     /** A repayment recorded inside one group. */
-    public function settle(ExpenseGroup $group, User $actor, int $fromId, int $toId, int $amount): Expense
+    public function settle(ExpenseGroup $group, User $actor, int $fromId, int $toId, int $amount, ?string $notes = null): Expense
     {
-        $payment = $this->locked($group->id, function (ExpenseGroup $group) use ($actor, $fromId, $toId, $amount): Expense {
+        $payment = $this->locked($group->id, function (ExpenseGroup $group) use ($actor, $fromId, $toId, $amount, $notes): Expense {
             // Again under the lock: the gate ran before it, and they may have been removed since.
             abort_unless($group->hasMember($actor), 403);
             $members = $group->memberIds();
@@ -159,7 +159,7 @@ class ExpenseLedger
                 }
             }
 
-            return self::writePayment($group->id, $actor, $fromId, $toId, $amount);
+            return self::writePayment($group->id, $actor, $fromId, $toId, $amount, $notes);
         });
 
         $this->tell([$fromId, $toId], $actor, $payment, "{$actor->firstName()} recorded a payment");
@@ -210,7 +210,7 @@ class ExpenseLedger
         throw ValidationException::withMessages([$field => $message]);
     }
 
-    private static function writePayment(int $groupId, User $actor, int $fromId, int $toId, int $amount): Expense
+    private static function writePayment(int $groupId, User $actor, int $fromId, int $toId, int $amount, ?string $notes = null): Expense
     {
         $payment = new Expense([
             'title' => 'Payment',
@@ -218,6 +218,7 @@ class ExpenseLedger
             'spent_on' => Region::today()->toDateString(),
             'split_mode' => Expense::SPLIT_EXACT,
             'paid_by_id' => $fromId,
+            'notes' => $notes,
         ]);
         $payment->group_id = $groupId;
         $payment->created_by_id = $actor->id;

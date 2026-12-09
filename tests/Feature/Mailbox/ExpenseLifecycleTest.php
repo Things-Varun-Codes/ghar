@@ -111,7 +111,7 @@ class ExpenseLifecycleTest extends TestCase
         $this->addDinner();
 
         $response = $this->actingAs($this->meera)->post(self::BASE."/groups/{$this->trip->id}/settlements", [
-            'from_id' => $this->meera->id, 'to_id' => $this->ravi->id, 'amount' => 3000,
+            'from_id' => $this->meera->id, 'to_id' => $this->ravi->id, 'amount' => 3000, 'notes' => 'By UPI',
         ]);
 
         $this->assertSuccessToast($response, 'Payment recorded.');
@@ -120,6 +120,7 @@ class ExpenseLifecycleTest extends TestCase
         $payment = Expense::query()->where('is_settlement', true)->sole();
         $this->assertSame($this->meera->id, $payment->paid_by_id);
         $this->assertSame([$this->ravi->id => 3000], $payment->shareMap());
+        $this->assertSame('By UPI', $payment->notes);
 
         $this->patchJson(self::BASE."/{$payment->id}", $this->dinner())->assertStatus(422)->assertJsonValidationErrors('expense');
     }
@@ -132,6 +133,7 @@ class ExpenseLifecycleTest extends TestCase
         $settle(['from_id' => $this->ravi->id, 'to_id' => $this->asha->id, 'amount' => 100])->assertJsonValidationErrors('to_id');
         $settle(['from_id' => $this->ravi->id, 'to_id' => $this->ravi->id, 'amount' => 100])->assertJsonValidationErrors('to_id');
         $settle(['from_id' => $this->meera->id, 'to_id' => $this->ravi->id, 'amount' => 0])->assertJsonValidationErrors('amount');
+        $settle(['from_id' => $this->meera->id, 'to_id' => $this->ravi->id, 'amount' => 100, 'notes' => str_repeat('a', Expense::NOTES_MAX + 1)])->assertJsonValidationErrors('notes');
 
         $this->assertDatabaseCount('mailbox_expenses', 0);
     }

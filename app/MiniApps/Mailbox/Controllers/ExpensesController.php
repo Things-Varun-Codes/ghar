@@ -214,9 +214,10 @@ class ExpensesController
             'from_id' => ['required', 'integer'],
             'to_id' => ['required', 'integer', 'different:from_id'],
             'amount' => ['required', 'integer', 'min:1', 'max:'.Expense::MAX_AMOUNT],
+            'notes' => ['nullable', 'string', 'max:'.Expense::NOTES_MAX],
         ]);
 
-        $ledger->settle($group, $request->user(), (int) $data['from_id'], (int) $data['to_id'], (int) $data['amount']);
+        $ledger->settle($group, $request->user(), (int) $data['from_id'], (int) $data['to_id'], (int) $data['amount'], $data['notes'] ?? null);
 
         FlashToast::success('Payment recorded.');
 
