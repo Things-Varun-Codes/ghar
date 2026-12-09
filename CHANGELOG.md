@@ -9,6 +9,44 @@ Minor and patch versions don't.
 Before any upgrade, back up the database and the media volume (DEPLOY.md, "Backups and restore").
 Migrations only run forward.
 
+## [2.4.0] - 2026-12-09
+
+### Added
+
+- Our History's Gallery has an Add photos button. Pick photos and the new moment comes with its
+  date, place and title already filled in, so all that's left is Save.
+    - The date and place come from the photos. For photos taken today that carry no place, the browser
+      asks once whether Ghar may use your location.
+    - The title is the town or city. Change it, or the place, before saving or later from the moment.
+- A group's expense list can be filtered by who paid, alongside the category filter, and sorted by
+  amount, largest or smallest first.
+    - Repayments count under the person who made them. The group's totals and balances stay the same
+      whatever the filters.
+- An expense can have notes. Add them when adding or editing the expense; they show on the expense's
+  page, a note icon marks it in the group's list, and searching the list finds words in them.
+    - The group's activity says when notes were added, edited or removed, but not what they said.
+- On Our Shelf, a list's icon can be chosen from 105 more icons.
+
+### Changed
+
+- Expenses have fewer, broader categories, and a new one for Experiences. Expenses already filed
+  under a merged category move to its new home.
+    - Travel takes in taxis, buses, trains and flights. Bills takes in electricity, gas, internet and
+      phone. Home takes in repairs and furniture. Entertainment takes in cinema.
+    - Experiences is new: outings, tours, classes and other things you do.
+    - Medicine is now Health, and School is now Education. Fuel stays its own category.
+
+### Fixed
+
+- On a wide screen, a message like "Expense added." covered the + button in the corner. It now
+  appears beside the button.
+
+### Security
+
+- Ghar now runs on the latest security releases of Laravel and of the libraries that sign push
+  notifications.
+    - The sign-in limit now counts every attempt on an account, however its email is typed.
+
 ## [2.3.0] - 2026-11-30
 
 ### Added
