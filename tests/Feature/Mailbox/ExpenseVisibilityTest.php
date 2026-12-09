@@ -81,7 +81,7 @@ class ExpenseVisibilityTest extends TestCase
     public function test_nobody_outside_a_group_gets_into_it_and_an_admin_is_no_exception(): void
     {
         $routes = $this->everyRoute();
-        $this->assertCount(16, $routes);
+        $this->assertCount(18, $routes);
         $before = [Expense::withTrashed()->count(), ExpenseActivity::query()->count(), ExpenseGroup::query()->count()];
 
         $this->actingAs($this->asha);
@@ -97,7 +97,7 @@ class ExpenseVisibilityTest extends TestCase
             $onAGroup++;
         }
 
-        $this->assertSame(11, $onAGroup);
+        $this->assertSame(13, $onAGroup);
         $this->hit('POST', "/apps/our-exchange/expenses/settle/{$this->ravi->id}", ['expected_net' => 3000])->assertStatus(422);
         // Naming a group you aren't in is refused like any other wrong set.
         $this->hit('PUT', '/apps/our-exchange/expenses/groups/order', ['ids' => [$this->trip->id, ExpenseGroup::general()->id]])->assertStatus(422);
@@ -152,7 +152,7 @@ class ExpenseVisibilityTest extends TestCase
             ->where('expense.title', 'Dinner')
             ->where('deleted', false)
             ->where('group', ['id' => $this->trip->id, 'name' => 'Trip'])
-            ->where('can', ['edit' => true, 'delete' => true])
+            ->where('can', ['edit' => true, 'delete' => true, 'refund' => true])
             ->has('activity', ExpenseActivity::query()->where('expense_id', $this->dinner->id)->count())
             ->where('activity.0.expense_id', $this->dinner->id)
             ->missing('household.0.avatar_key'));
@@ -165,13 +165,13 @@ class ExpenseVisibilityTest extends TestCase
         // A deleted one still opens, to be read or restored, and can't be changed.
         $this->get("/apps/our-exchange/expenses/{$this->deleted->id}")->assertOk()->assertInertia(fn ($page) => $page
             ->where('deleted', true)
-            ->where('can', ['edit' => false, 'delete' => false])
+            ->where('can', ['edit' => false, 'delete' => false, 'refund' => false])
             ->where('activity.0.action', 'expense.deleted')
             ->where('activity.0.can_restore', true));
 
         $this->trip->forceFill(['archived_at' => now()])->save();
         $this->get("/apps/our-exchange/expenses/{$this->dinner->id}")->assertOk()->assertInertia(fn ($page) => $page
-            ->where('can', ['edit' => false, 'delete' => false]));
+            ->where('can', ['edit' => false, 'delete' => false, 'refund' => false]));
 
         $this->actingAs($this->asha)->get("/apps/our-exchange/expenses/{$this->deleted->id}")->assertForbidden();
     }
@@ -185,7 +185,7 @@ class ExpenseVisibilityTest extends TestCase
 
         $this->get("/apps/our-exchange/expenses/{$payment->id}")->assertOk()->assertInertia(fn ($page) => $page
             ->where('expense.is_settlement', true)
-            ->where('can', ['edit' => false, 'delete' => true])
+            ->where('can', ['edit' => false, 'delete' => true, 'refund' => false])
             ->has('activity', 1));
 
         $this->delete("/apps/our-exchange/expenses/{$payment->id}")

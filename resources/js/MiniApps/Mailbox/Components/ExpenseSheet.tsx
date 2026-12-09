@@ -1,8 +1,10 @@
 import { useForm, usePage } from '@inertiajs/react';
+import { Minus, Plus } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { HistoryEntry } from 'whatcategory';
 
+import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -25,6 +27,14 @@ import {
 } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import type { ExpenseCategory } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import {
+    MAX_SHARES,
+    parseWeight,
+    weightedPreview,
+    weightInput,
+    WHOLE_PERCENT,
+} from '@/MiniApps/Mailbox/lib/expenseWeights';
+import type { WeightedMode } from '@/MiniApps/Mailbox/lib/expenseWeights';
+import {
     formatMoney,
     leftToAssign,
     moneyInput,
@@ -38,7 +48,7 @@ import SubmitButton from '@/Shell/Components/SubmitButton';
 import LinkableIcon from '@/Shell/linkables/LinkableIcon';
 import type { Person } from '@/types/person';
 
-type SplitMode = 'equal' | 'exact';
+type SplitMode = 'equal' | 'exact' | WeightedMode;
 
 export type ExpensePayload = {
     id: number;
@@ -50,9 +60,14 @@ export type ExpensePayload = {
     /* An ExpenseCategory key; null has none and reads as the receipt. */
     category: string | null;
     notes: string | null;
+    /* Signed for an hour; is_pdf picks a link over a picture. */
+    receipt: { url: string; is_pdf: boolean } | null;
     is_settlement: boolean;
+    /* Set on money that came back: its amount and shares are negative. */
+    refund_of_id: number | null;
     paid_by_id: number;
-    shares: { user_id: number; amount: number }[];
+    /* weight: what was typed in a shares or percent split (percent in hundredths). */
+    shares: { user_id: number; amount: number; weight: number | null }[];
     created_by_id: number;
     updated_by_id: number | null;
     created_at: string;
@@ -82,10 +97,18 @@ type FormShape = {
     participant_ids: number[];
     /* What each person owes in an exact split, as typed, by user id. */
     shares: Record<string, string>;
+    /* Each person's shares or percent in a weighted split, as typed, by user id. */
+    weights: Record<string, string>;
+    /* A new receipt to upload, replacing any there was. */
+    receipt: File | null;
+    remove_receipt: boolean;
 };
 
 const TITLE_MAX = 120;
 const NOTES_MAX = 1000;
+/* Matches Expense::RECEIPT_TYPES and RECEIPT_MAX_KB. A phone turns a HEIC photo into JPEG for these. */
+const RECEIPT_ACCEPT = 'image/jpeg,image/png,image/webp,application/pdf';
+const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
 const NO_HISTORY: HistoryEntry[] = [];
 /* The Select's value for no category, which it can't hold as null. */
 const NONE = 'none';
@@ -111,7 +134,15 @@ const SHOWN_FIELDS = [
     'paid_by_id',
     'participant_ids',
     'shares',
+    'weights',
+    'receipt',
 ];
+
+function isWeighted(mode: SplitMode): mode is WeightedMode {
+    return mode === 'shares' || mode === 'percent';
+}
+
+const percentText = (hundredths: number) => `${hundredths / 100}%`;
 
 function errorFor(
     errors: Partial<Record<string, string>>,
@@ -142,6 +173,7 @@ export default function ExpenseSheet({
             expense?.shares.some((share) => share.user_id === member.id),
     );
     const hintId = useId();
+    const receiptInput = useRef<HTMLInputElement>(null);
     const splitLabelId = useId();
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
@@ -167,6 +199,22 @@ export default function ExpenseSheet({
                 moneyInput(share.amount),
             ]),
         ),
+        weights: Object.fromEntries(
+            (expense?.shares ?? []).flatMap((share) =>
+                share.weight !== null &&
+                expense &&
+                isWeighted(expense.split_mode)
+                    ? [
+                          [
+                              String(share.user_id),
+                              weightInput(share.weight, expense.split_mode),
+                          ],
+                      ]
+                    : [],
+            ),
+        ),
+        receipt: null,
+        remove_receipt: false,
     });
     const { data, setData, processing, errors } = form;
 
@@ -185,6 +233,36 @@ export default function ExpenseSheet({
     const typed = members.map((member) => data.shares[member.id] ?? '');
     const shares = typed.map(parseMoney);
     const left = leftToAssign(total, shares);
+    const weighted = isWeighted(data.split_mode);
+    const weights = weighted
+        ? members.map((member) =>
+              parseWeight(
+                  data.weights[member.id] ?? '',
+                  data.split_mode as WeightedMode,
+              ),
+          )
+        : [];
+    const badWeight = weights.some((weight) => weight === null);
+    const weightSum = weights.reduce<number>(
+        (sum, weight) => sum + (weight ?? 0),
+        0,
+    );
+    const preview = total
+        ? weightedPreview(
+              total,
+              weights.map((weight) => weight ?? 0),
+          )
+        : null;
+    // An unreadable share steps from 0.
+    const step = (userId: number, current: number | null, by: 1 | -1) =>
+        setData('weights', {
+            ...data.weights,
+            [userId]: String(
+                Math.min(MAX_SHARES, Math.max(0, (current ?? 0) + by)),
+            ),
+        });
+    const percentLeft =
+        data.split_mode === 'percent' ? WHOLE_PERCENT - weightSum : null;
     const unreadable = typed.some(
         (text, index) => text.trim() !== '' && shares[index] === null,
     );
@@ -205,19 +283,36 @@ export default function ExpenseSheet({
                 ? `${formatMoney(left)} left to assign.`
                 : `${formatMoney(-left)} over the total.`;
 
-    const hint = !total
-        ? 'Enter the amount.'
-        : data.title.trim() === ''
-          ? 'Say what it was for.'
-          : !exact
-            ? data.participant_ids.length === 0
-                ? 'Choose who shares it.'
-                : null
-            : unreadable
-              ? 'Check what each person owes.'
-              : left !== 0
-                ? 'Make the amounts add up to the total.'
-                : null;
+    const receiptTooBig = (data.receipt?.size ?? 0) > RECEIPT_MAX_BYTES;
+    const hasReceipt =
+        data.receipt !== null ||
+        (Boolean(expense?.receipt) && !data.remove_receipt);
+
+    const hint = receiptTooBig
+        ? 'That receipt is too big. Keep it under 10 MB.'
+        : !total
+          ? 'Enter the amount.'
+          : data.title.trim() === ''
+            ? 'Say what it was for.'
+            : weighted
+              ? badWeight
+                  ? data.split_mode === 'percent'
+                      ? 'Check each percentage.'
+                      : 'Use whole shares, up to 1000.'
+                  : weightSum === 0
+                    ? 'Give at least one person a share.'
+                    : percentLeft !== null && percentLeft !== 0
+                      ? 'Make the percentages add up to 100%.'
+                      : null
+              : !exact
+                ? data.participant_ids.length === 0
+                    ? 'Choose who shares it.'
+                    : null
+                : unreadable
+                  ? 'Check what each person owes.'
+                  : left !== 0
+                    ? 'Make the amounts add up to the total.'
+                    : null;
     const busy = processing || deleting;
     const disabled = busy || hint !== null;
 
@@ -236,15 +331,34 @@ export default function ExpenseSheet({
             split_mode: values.split_mode,
             category: categoryKey,
             notes: values.notes.trim() || null,
-            ...(exact
+            ...(values.receipt ? { receipt: values.receipt } : {}),
+            ...(expense && values.remove_receipt && !values.receipt
+                ? { remove_receipt: true }
+                : {}),
+            // A file can't travel in a PATCH, so an edit with one is a POST that says it's a PATCH.
+            ...(expense && values.receipt ? { _method: 'patch' } : {}),
+            ...(weighted
                 ? {
-                      shares: members.flatMap((member, index) =>
-                          shares[index]
-                              ? [{ user_id: member.id, amount: shares[index] }]
+                      weights: members.flatMap((member, index) =>
+                          weights[index]
+                              ? [{ user_id: member.id, weight: weights[index] }]
                               : [],
                       ),
                   }
-                : { participant_ids: values.participant_ids }),
+                : exact
+                  ? {
+                        shares: members.flatMap((member, index) =>
+                            shares[index]
+                                ? [
+                                      {
+                                          user_id: member.id,
+                                          amount: shares[index],
+                                      },
+                                  ]
+                                : [],
+                        ),
+                    }
+                  : { participant_ids: values.participant_ids }),
         }));
 
         const options = {
@@ -260,7 +374,9 @@ export default function ExpenseSheet({
             }),
         };
 
-        if (expense) {
+        if (expense && data.receipt) {
+            form.post(update.url(expense.id), options);
+        } else if (expense) {
             form.patch(update.url(expense.id), options);
         } else {
             form.post(store.url(groupId), options);
@@ -408,9 +524,24 @@ export default function ExpenseSheet({
                 <RadioGroup
                     aria-labelledby={splitLabelId}
                     value={data.split_mode}
-                    onValueChange={(mode) =>
-                        setData('split_mode', mode as SplitMode)
-                    }
+                    onValueChange={(value) => {
+                        const mode = value as SplitMode;
+
+                        // A share typed as "2" means something else as a percent: start over.
+                        setData({
+                            ...data,
+                            split_mode: mode,
+                            weights:
+                                mode === 'shares'
+                                    ? Object.fromEntries(
+                                          members.map((member) => [
+                                              String(member.id),
+                                              '1',
+                                          ]),
+                                      )
+                                    : {},
+                        });
+                    }}
                     className="flex flex-wrap gap-x-6 gap-y-0"
                 >
                     <label className="mailbox-check-label">
@@ -421,10 +552,147 @@ export default function ExpenseSheet({
                         <RadioGroupItem value="exact" />
                         By exact amounts
                     </label>
+                    <label className="mailbox-check-label">
+                        <RadioGroupItem value="shares" />
+                        By shares
+                    </label>
+                    <label className="mailbox-check-label">
+                        <RadioGroupItem value="percent" />
+                        By percentage
+                    </label>
                 </RadioGroup>
             </div>
 
-            {exact ? (
+            {weighted ? (
+                <fieldset className="mailbox-recipients">
+                    <legend className="mailbox-recipients-legend">
+                        {data.split_mode === 'percent'
+                            ? 'What percentage each person pays'
+                            : 'How many shares each person pays'}
+                    </legend>
+                    <div className="mailbox-expense-shares">
+                        {members.map((member, index) => (
+                            // A div, not a label: a label would lend its name to the − button.
+                            <div
+                                key={member.id}
+                                className="mailbox-expense-share"
+                            >
+                                <span className="mailbox-expense-share-who">
+                                    <PersonAvatar person={member} size={24} />
+                                    {member.id === viewerId
+                                        ? 'You'
+                                        : member.name}
+                                    {preview && weights[index] ? (
+                                        <span className="mailbox-field-helper tabular-nums">
+                                            {formatMoney(preview[index])}
+                                        </span>
+                                    ) : null}
+                                </span>
+                                {data.split_mode === 'shares' ? (
+                                    <div className="mailbox-expense-stepper">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="icon"
+                                            className="mailbox-btn-neutral"
+                                            aria-label={`One share fewer for ${member.id === viewerId ? 'you' : member.name}`}
+                                            disabled={
+                                                (weights[index] ?? 0) <= 0
+                                            }
+                                            onClick={() =>
+                                                step(
+                                                    member.id,
+                                                    weights[index],
+                                                    -1,
+                                                )
+                                            }
+                                        >
+                                            <Minus
+                                                size={16}
+                                                aria-hidden="true"
+                                            />
+                                        </Button>
+                                        <Input
+                                            type="text"
+                                            inputMode="numeric"
+                                            autoComplete="off"
+                                            aria-label={`${member.id === viewerId ? 'Your' : `${member.name}'s`} shares`}
+                                            value={
+                                                data.weights[member.id] ?? ''
+                                            }
+                                            onChange={(e) =>
+                                                setData('weights', {
+                                                    ...data.weights,
+                                                    [member.id]: e.target.value,
+                                                })
+                                            }
+                                            placeholder="0"
+                                            className="mailbox-field tabular-nums"
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="icon"
+                                            className="mailbox-btn-neutral"
+                                            aria-label={`One share more for ${member.id === viewerId ? 'you' : member.name}`}
+                                            disabled={
+                                                (weights[index] ?? 0) >=
+                                                MAX_SHARES
+                                            }
+                                            onClick={() =>
+                                                step(
+                                                    member.id,
+                                                    weights[index],
+                                                    1,
+                                                )
+                                            }
+                                        >
+                                            <Plus
+                                                size={16}
+                                                aria-hidden="true"
+                                            />
+                                        </Button>
+                                    </div>
+                                ) : (
+                                    <Input
+                                        type="text"
+                                        inputMode={
+                                            data.split_mode === 'percent'
+                                                ? 'decimal'
+                                                : 'numeric'
+                                        }
+                                        autoComplete="off"
+                                        aria-label={`${member.id === viewerId ? 'Your' : `${member.name}'s`} ${data.split_mode === 'percent' ? 'percentage' : 'shares'}`}
+                                        value={data.weights[member.id] ?? ''}
+                                        onChange={(e) =>
+                                            setData('weights', {
+                                                ...data.weights,
+                                                [member.id]: e.target.value,
+                                            })
+                                        }
+                                        placeholder="0"
+                                        className="mailbox-field tabular-nums"
+                                    />
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                    {percentLeft !== null && !badWeight && (
+                        <p className="mailbox-field-helper" aria-live="polite">
+                            {percentLeft === 0
+                                ? 'Adds up to 100%.'
+                                : percentLeft > 0
+                                  ? `${percentText(percentLeft)} left to assign.`
+                                  : `${percentText(-percentLeft)} over 100%.`}
+                        </p>
+                    )}
+                    {errorFor(errors, 'weights') && (
+                        <FieldError className="mailbox-field-error">
+                            {errorFor(errors, 'weights')}
+                        </FieldError>
+                    )}
+                </fieldset>
+            ) : exact ? (
                 <fieldset className="mailbox-recipients">
                     <legend className="mailbox-recipients-legend">
                         What each person owes
@@ -507,6 +775,70 @@ export default function ExpenseSheet({
                     />
                 </FormField>
                 <CharCount length={data.notes.length} max={NOTES_MAX} />
+            </div>
+
+            <div className="mailbox-form-field">
+                <p className="mailbox-field-label">Receipt</p>
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="mailbox-btn-neutral"
+                        onClick={() => receiptInput.current?.click()}
+                    >
+                        {hasReceipt ? 'Replace receipt' : 'Add a receipt'}
+                    </Button>
+                    {hasReceipt && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                                setData({
+                                    ...data,
+                                    receipt: null,
+                                    remove_receipt: Boolean(expense?.receipt),
+                                })
+                            }
+                        >
+                            Remove
+                        </Button>
+                    )}
+                </div>
+                <p className="mailbox-field-helper" aria-live="polite">
+                    {data.receipt
+                        ? data.receipt.name
+                        : hasReceipt
+                          ? 'This expense has a receipt.'
+                          : 'A photo or a PDF, up to 10 MB.'}
+                </p>
+                {errors.receipt && (
+                    <FieldError className="mailbox-field-error">
+                        {errors.receipt}
+                    </FieldError>
+                )}
+                <input
+                    ref={receiptInput}
+                    type="file"
+                    accept={RECEIPT_ACCEPT}
+                    className="sr-only"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+
+                        if (file) {
+                            setData({
+                                ...data,
+                                receipt: file,
+                                remove_receipt: false,
+                            });
+                        }
+                    }}
+                    data-test="expense-receipt-input"
+                />
             </div>
 
             {expense && (

@@ -16,6 +16,7 @@ import type { ExpenseGroup } from '@/MiniApps/Mailbox/Components/ExpenseGroupShe
 import {
     archive,
     destroy,
+    exportMethod,
     unarchive,
 } from '@/routes/apps/our-exchange/expenses/groups';
 import ConfirmDialog from '@/Shell/Components/ConfirmDialog';
@@ -115,6 +116,14 @@ export default function ExpenseGroupMenu({
                             Unarchive group
                         </DropdownMenuItem>
                     )}
+                    {/* A file, not a page: a plain link, so the browser downloads it. */}
+                    <DropdownMenuItem
+                        render={
+                            <a href={exportMethod.url(group.id)} download />
+                        }
+                    >
+                        Download as CSV
+                    </DropdownMenuItem>
                     {group.can.delete && (
                         <DropdownMenuItem
                             variant="destructive"

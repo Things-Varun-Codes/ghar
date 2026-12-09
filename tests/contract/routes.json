@@ -220,6 +220,11 @@
     "uri": "apps/our-exchange/expenses/{expense}"
   },
   {
+    "name": "apps.our-exchange.expenses.refunds.store",
+    "method": "POST",
+    "uri": "apps/our-exchange/expenses/{expense}/refunds"
+  },
+  {
     "name": "apps.our-exchange.expenses.restore",
     "method": "PATCH",
     "uri": "apps/our-exchange/expenses/{expense}/restore"
@@ -258,6 +263,11 @@
     "name": "apps.our-exchange.expenses.store",
     "method": "POST",
     "uri": "apps/our-exchange/expenses/groups/{group}/expenses"
+  },
+  {
+    "name": "apps.our-exchange.expenses.groups.export",
+    "method": "GET|HEAD",
+    "uri": "apps/our-exchange/expenses/groups/{group}/export"
   },
   {
     "name": "apps.our-exchange.expenses.settlements.store",

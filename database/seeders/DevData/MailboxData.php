@@ -22,10 +22,11 @@ use Illuminate\Contracts\Filesystem\Filesystem;
  */
 final class MailboxData
 {
-    /** Postcards generated against the previous seed land here, outside the media library. */
+    /** Postcards and receipts added against the previous seed land here, outside the media library. */
     public static function clearFiles(Filesystem $disk): void
     {
         $disk->deleteDirectory('postcards');
+        $disk->deleteDirectory(Expense::RECEIPT_DIRECTORY);
     }
 
     public function seed(Household $h): void
@@ -165,8 +166,9 @@ final class MailboxData
     /**
      * Amounts are paise. General: equal and exact splits, one that leaves a remainder, a
      * repayment and a deleted duplicate. Coast trip: Meera owes Ravi. Diwali gifts: settled, then
-     * archived. "School trip fee" has no category, so it reads as the receipt; "Homestay" has notes. Housewarming is
-     * seeded last, by settleUp().
+     * archived. "School trip fee" has no category, so it reads as the receipt; "Homestay" has notes;
+     * "Fuel" is split by shares, Ravi one and Meera two; "Homestay" has a receipt, and part of it
+     * came back. Housewarming is seeded last, by settleUp().
      */
     private function expenses(Household $h): void
     {
@@ -181,15 +183,19 @@ final class MailboxData
             ]);
         }
 
-        // [group, title, amount, payer, days ago, equal participants | exact shares | receiver, deleted]
+        // [group, title, amount, payer, days ago, equal participants | exact shares | ['shares' => weights] | receiver, deleted]
         $rows = [
             [$general, 'Groceries', 240000, $h->admin, 12, $h->members(), false],
             [$general, 'Auto to the station', 10000, $h->meera, 9, [$h->admin, $h->ravi, $h->meera], false],
             [$general, 'School trip fee', 150000, $h->admin, 7, [$h->ravi->id => 90000, $h->meera->id => 60000], false],
             [$general, 'Payment', 60000, $h->kabir, 5, $h->admin, false],
             [$general, 'Groceries (entered twice)', 240000, $h->admin, 12, $h->members(), true],
+            // Over a year back, so Spending offers earlier years; one cancels the other, so no balance moves.
+            [$general, 'Birthday present for Kabir', 250000, $h->ravi, 500, [$h->kabir->id => 250000], false],
+            [$general, 'Concert tickets', 250000, $h->kabir, 420, [$h->ravi->id => 250000], false],
             [$coast, 'Homestay', 800000, $h->ravi, 20, [$h->ravi, $h->meera], false],
             [$coast, 'Fish lunch', 120000, $h->meera, 19, [$h->ravi, $h->meera], false],
+            [$coast, 'Fuel', 300000, $h->ravi, 18, ['shares' => [$h->ravi->id => 1, $h->meera->id => 2]], false],
             [$diwali, 'Sweets and lamps', 90000, $h->admin, 30, [$h->admin, $h->ravi, $h->kabir], false],
             [$diwali, 'Payment', 30000, $h->ravi, 28, $h->admin, false],
             [$diwali, 'Payment', 30000, $h->kabir, 27, $h->admin, false],
@@ -201,7 +207,9 @@ final class MailboxData
             'Groceries (entered twice)' => ExpenseCategory::Groceries,
             'Homestay' => ExpenseCategory::Stays,
             'Fish lunch' => ExpenseCategory::EatingOut,
+            'Fuel' => ExpenseCategory::Fuel,
             'Sweets and lamps' => ExpenseCategory::Gifts,
+            'Birthday present for Kabir' => ExpenseCategory::Gifts,
         ];
 
         $notes = ['Homestay' => "Two nights, breakfast included.\nRavi has the booking email."];
@@ -220,9 +228,15 @@ final class MailboxData
 
             $expense = match (true) {
                 $split instanceof User => $factory->paidTo($split)->create(),
+                isset($split['shares']) => $factory->weighted($split['shares'])->create(),
                 array_is_list($split) => $factory->sharedBy(...$split)->create(),
                 default => $factory->owedBy($split)->create(),
             };
+
+            if ($title === 'Homestay') {
+                $expense->receipt_key = $h->storeImage('receipt-homestay.jpg', PlaceholderImage::jpeg('A receipt', 7, 640, 960));
+                $expense->save();
+            }
 
             $summary = [
                 'title' => $title,
@@ -232,7 +246,9 @@ final class MailboxData
                 'split_mode' => $expense->split_mode,
                 'category' => $expense->category?->value,
                 'notes' => $expense->notes !== null,
+                'receipt' => $expense->receipt_key !== null,
                 'shares' => $expense->shareMap(),
+                'weights' => $expense->weightMap(),
             ];
 
             ExpenseActivity::log($group->id, $payer, $split instanceof User ? 'settlement.recorded' : 'expense.created', $expense->id, $split instanceof User
@@ -247,6 +263,33 @@ final class MailboxData
                 ExpenseActivity::log($group->id, $payer, 'expense.deleted', $expense->id, $summary);
             }
         }
+
+        // Part of the Homestay deposit came back to Ravi, half each, so Meera owes him less.
+        $homestay = Expense::query()->where('group_id', $coast->id)->where('title', 'Homestay')->firstOrFail();
+        $refund = Expense::factory()->state([
+            'group_id' => $coast->id,
+            'paid_by_id' => $h->ravi->id,
+            'title' => 'Refund for Homestay',
+            'category' => ExpenseCategory::Stays,
+            'notes' => 'The deposit, less the cleaning fee.',
+            'amount' => -200000,
+            'split_mode' => Expense::SPLIT_EXACT,
+            'refund_of_id' => $homestay->id,
+            'spent_on' => $h->today->subDays(15)->toDateString(),
+            'created_at' => $h->daysAgo(15),
+        ])->owedBy([$h->ravi->id => -100000, $h->meera->id => -100000])->create();
+        ExpenseActivity::log($coast->id, $h->ravi, 'refund.recorded', $refund->id, [
+            'title' => $refund->title,
+            'amount' => $refund->amount,
+            'spent_on' => $refund->spent_on->toDateString(),
+            'paid_by_id' => $h->ravi->id,
+            'split_mode' => Expense::SPLIT_EXACT,
+            'category' => ExpenseCategory::Stays->value,
+            'notes' => true,
+            'receipt' => false,
+            'shares' => $refund->shareMap(),
+            'weights' => [],
+        ]);
 
         $diwali->archived_at = $h->daysAgo(26);
         $diwali->save();

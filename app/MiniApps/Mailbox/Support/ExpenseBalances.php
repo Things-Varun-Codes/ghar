@@ -40,6 +40,12 @@ final class ExpenseBalances
             $nets[$row->group_id][$row->user_id] = ($nets[$row->group_id][$row->user_id] ?? 0) + (int) $row->total;
         }
 
+        // In user id order whatever plan Postgres picks for the grouping.
+        foreach ($nets as &$group) {
+            ksort($group);
+        }
+        unset($group);
+
         return $nets;
     }
 

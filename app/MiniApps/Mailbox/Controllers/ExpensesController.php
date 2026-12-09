@@ -10,7 +10,9 @@ use App\MiniApps\Mailbox\Models\ExpenseGroup;
 use App\MiniApps\Mailbox\Models\ExpenseShare;
 use App\MiniApps\Mailbox\Support\ExpenseBalances;
 use App\MiniApps\Mailbox\Support\ExpenseCategory;
+use App\MiniApps\Mailbox\Support\ExpenseExport;
 use App\MiniApps\Mailbox\Support\ExpenseMath;
+use App\MiniApps\Mailbox\Support\ExpenseSpending;
 use App\Shell\Models\User;
 use App\Shell\Services\Household;
 use App\Shell\Support\FlashToast;
@@ -20,11 +22,16 @@ use App\Shell\Support\PersonalOrder;
 use App\Shell\Support\Region;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class ExpensesController
 {
@@ -81,9 +88,11 @@ class ExpensesController
         Gate::authorize('view', $expense);
 
         $group = $expense->group;
-        $expense->load('shares');
-        $everyone = self::onTheBooks($group, $household, [$expense->paid_by_id, ...$expense->shares->pluck('user_id')->all()]);
+        $expense->load('shares', 'refunds.shares', 'refundOf');
+        $named = [$expense->paid_by_id, ...$expense->shares->pluck('user_id')->all(), ...$expense->refunds->pluck('paid_by_id')->all()];
+        $everyone = self::onTheBooks($group, $household, $named);
         $open = $group->archived_at === null;
+        $refundable = $expense->is_settlement || $expense->isRefund() || $expense->trashed() ? [] : $expense->refundable();
 
         return Inertia::render('MiniApps/Mailbox/Pages/Expenses/Show', [
             'expense' => app(ExpenseResource::class)($expense),
@@ -93,10 +102,15 @@ class ExpensesController
             'household' => $everyone->map(fn (User $member): array => Person::short($member))->all(),
             'categories' => ExpenseCategory::forPage(),
             'activity' => self::activity($group, $expense),
+            'refund_of' => $expense->refundOf === null ? null : ['id' => $expense->refundOf->id, 'title' => $expense->refundOf->title],
+            'refunds' => $expense->refunds->sortBy([['spent_on', 'asc'], ['id', 'asc']])->map(app(ExpenseResource::class))->values()->all(),
+            // Minor units each person who shared it can still get back.
+            'refundable' => array_map(fn (int $userId, int $amount): array => ['user_id' => $userId, 'amount' => $amount], array_keys($refundable), $refundable),
             'can' => [
-                // A repayment is deleted and recorded again, never edited.
-                'edit' => $open && ! $expense->trashed() && ! $expense->is_settlement,
+                // A repayment or a refund is deleted and recorded again, never edited.
+                'edit' => $open && ! $expense->trashed() && ! $expense->is_settlement && ! $expense->isRefund(),
                 'delete' => $open && ! $expense->trashed(),
+                'refund' => $open && array_sum($refundable) > 0,
             ],
         ]);
     }
@@ -105,7 +119,7 @@ class ExpensesController
     {
         Gate::authorize('view', $group);
 
-        $tab = $request->query('tab') === 'activity' ? 'activity' : 'expenses';
+        $tab = in_array($request->query('tab'), ['activity', 'spending'], true) ? $request->query('tab') : 'expenses';
         $focus = $request->query('focus');
         $memberIds = $group->memberIds();
         $nets = ExpenseBalances::netsIn($group);
@@ -157,15 +171,47 @@ class ExpensesController
             ),
             'tab' => $tab,
             'activity' => $tab === 'activity' ? self::activity($group) : null,
+            'spending' => $tab === 'spending' ? ExpenseSpending::for($group, $request->user(), $request->query('period'), $request->query('from'), $request->query('to')) : null,
             'focus' => is_string($focus) && ctype_digit($focus) ? (int) $focus : null,
         ]);
+    }
+
+    public function export(ExpenseGroup $group, Household $household): StreamedResponse
+    {
+        Gate::authorize('view', $group);
+
+        $named = Expense::query()->where('group_id', $group->id)->distinct()->pluck('paid_by_id')
+            ->merge(ExpenseShare::query()->whereIn('expense_id', Expense::query()->where('group_id', $group->id)->select('id'))->distinct()->pluck('user_id'))
+            ->all();
+        $people = self::onTheBooks($group, $household, $named)->whereIn('id', [...$group->memberIds(), ...$named])->values();
+        $export = new ExpenseExport($group, $people, $household);
+        $name = (Str::slug($group->name) ?: 'group').'-expenses-'.Region::today()->toDateString().'.csv';
+
+        return response()->streamDownload(function () use ($export): void {
+            $out = fopen('php://output', 'w');
+
+            foreach ($export->rows() as $row) {
+                fputcsv($out, $row, escape: '');
+            }
+
+            fclose($out);
+        }, $name, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function store(Request $request, ExpenseGroup $group, ExpenseLedger $ledger): RedirectResponse
     {
         Gate::authorize('view', $group);
 
-        $ledger->create($group, $request->user(), self::input($request));
+        $input = self::input($request);
+        $input['receipt_key'] = self::storeReceipt($request);
+
+        try {
+            $ledger->create($group, $request->user(), $input);
+        } catch (Throwable $e) {
+            self::deleteReceipt($input['receipt_key']);
+
+            throw $e;
+        }
 
         FlashToast::success('Expense added.');
 
@@ -176,7 +222,22 @@ class ExpensesController
     {
         Gate::authorize('update', $expense);
 
-        $ledger->update($expense, $request->user(), self::input($request));
+        $input = self::input($request);
+        $input['receipt_key'] = self::storeReceipt($request);
+        $before = $expense->receipt_key;
+
+        try {
+            $ledger->update($expense, $request->user(), $input);
+        } catch (Throwable $e) {
+            self::deleteReceipt($input['receipt_key']);
+
+            throw $e;
+        }
+
+        // After the commit: a replaced or removed receipt's file is no longer anyone's.
+        if ($before !== null && $before !== $expense->fresh()?->receipt_key) {
+            self::deleteReceipt($before);
+        }
 
         FlashToast::success('Expense updated.');
 
@@ -206,6 +267,32 @@ class ExpensesController
         return redirect()->back();
     }
 
+    public function refund(Request $request, Expense $expense, ExpenseLedger $ledger): RedirectResponse
+    {
+        Gate::authorize('view', $expense);
+
+        $data = $request->validate([
+            'amount' => ['required', 'integer', 'min:1', 'max:'.Expense::MAX_AMOUNT],
+            'received_by_id' => ['required', 'integer'],
+            'spent_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.Region::today()->toDateString()],
+            'notes' => ['nullable', 'string', 'max:'.Expense::NOTES_MAX],
+            'user_ids' => ['nullable', 'array', 'min:1'],
+            'user_ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $ledger->refund($expense, $request->user(), [
+            'amount' => (int) $data['amount'],
+            'received_by_id' => (int) $data['received_by_id'],
+            'spent_on' => $data['spent_on'],
+            'notes' => $data['notes'] ?? null,
+            'user_ids' => isset($data['user_ids']) ? array_map(intval(...), $data['user_ids']) : null,
+        ]);
+
+        FlashToast::success('Refund added.');
+
+        return redirect()->back();
+    }
+
     public function settle(Request $request, ExpenseGroup $group, ExpenseLedger $ledger): RedirectResponse
     {
         Gate::authorize('view', $group);
@@ -214,9 +301,10 @@ class ExpensesController
             'from_id' => ['required', 'integer'],
             'to_id' => ['required', 'integer', 'different:from_id'],
             'amount' => ['required', 'integer', 'min:1', 'max:'.Expense::MAX_AMOUNT],
+            'notes' => ['nullable', 'string', 'max:'.Expense::NOTES_MAX],
         ]);
 
-        $ledger->settle($group, $request->user(), (int) $data['from_id'], (int) $data['to_id'], (int) $data['amount']);
+        $ledger->settle($group, $request->user(), (int) $data['from_id'], (int) $data['to_id'], (int) $data['amount'], $data['notes'] ?? null);
 
         FlashToast::success('Payment recorded.');
 
@@ -335,7 +423,7 @@ class ExpensesController
         ];
     }
 
-    /** @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>} */
+    /** @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool} */
     private static function input(Request $request): array
     {
         $data = $request->validate([
@@ -343,18 +431,26 @@ class ExpensesController
             'amount' => ['required', 'integer', 'min:1', 'max:'.Expense::MAX_AMOUNT],
             'spent_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.Region::today()->toDateString()],
             'paid_by_id' => ['required', 'integer'],
-            'split_mode' => ['required', Rule::in([Expense::SPLIT_EQUAL, Expense::SPLIT_EXACT])],
+            'split_mode' => ['required', Rule::in([Expense::SPLIT_EQUAL, Expense::SPLIT_EXACT, ...Expense::WEIGHTED])],
             'category' => ['nullable', Rule::enum(ExpenseCategory::class)],
             'notes' => ['nullable', 'string', 'max:'.Expense::NOTES_MAX],
+            'receipt' => ['nullable', 'file', 'mimes:'.implode(',', Expense::RECEIPT_TYPES), 'max:'.Expense::RECEIPT_MAX_KB],
+            'remove_receipt' => ['sometimes', 'boolean'],
             'participant_ids' => ['required_if:split_mode,'.Expense::SPLIT_EQUAL, 'nullable', 'array', 'min:1'],
             'participant_ids.*' => ['integer', 'distinct'],
             'shares' => ['required_if:split_mode,'.Expense::SPLIT_EXACT, 'nullable', 'array', 'min:1'],
             'shares.*.user_id' => ['required', 'integer', 'distinct'],
             'shares.*.amount' => ['required', 'integer', 'min:1', 'max:'.Expense::MAX_AMOUNT],
+            'weights' => ['required_if:split_mode,'.implode(',', Expense::WEIGHTED), 'nullable', 'array', 'min:1'],
+            'weights.*.user_id' => ['required', 'integer', 'distinct'],
+            'weights.*.weight' => ['required', 'integer', 'min:1', 'max:'.($request->input('split_mode') === Expense::SPLIT_PERCENT ? Expense::WHOLE_PERCENT : Expense::MAX_SHARES)],
         ], [
             'spent_on.before_or_equal' => 'The date can\'t be in the future.',
             'participant_ids.required_if' => 'Choose who shares it.',
             'shares.required_if' => 'Enter what each person owes.',
+            'weights.required_if' => 'Give at least one person a share.',
+            'receipt.mimes' => 'Choose a photo (JPEG, PNG or WebP) or a PDF.',
+            'receipt.max' => 'That file is too big. Keep receipts under 10 MB.',
         ]);
 
         $exact = $data['split_mode'] === Expense::SPLIT_EXACT;
@@ -362,6 +458,14 @@ class ExpensesController
 
         if ($exact && array_sum($shares) !== (int) $data['amount']) {
             ExpenseLedger::refuse('shares', 'The amounts must add up to the total.');
+        }
+
+        $weighted = in_array($data['split_mode'], Expense::WEIGHTED, true);
+        $weights = $weighted ? array_map(intval(...), array_column($data['weights'], 'weight', 'user_id')) : [];
+        ksort($weights);
+
+        if ($data['split_mode'] === Expense::SPLIT_PERCENT && array_sum($weights) !== Expense::WHOLE_PERCENT) {
+            ExpenseLedger::refuse('weights', 'The percentages must add up to 100%.');
         }
 
         return [
@@ -372,8 +476,32 @@ class ExpensesController
             'split_mode' => $data['split_mode'],
             'category' => $data['category'] ?? null,
             'notes' => $data['notes'] ?? null,
-            'participant_ids' => $exact ? [] : array_values(array_map(intval(...), $data['participant_ids'])),
+            'participant_ids' => $data['split_mode'] === Expense::SPLIT_EQUAL ? array_values(array_map(intval(...), $data['participant_ids'])) : [],
             'shares' => $shares,
+            'weights' => $weights,
+            'receipt_key' => null,
+            'remove_receipt' => (bool) ($data['remove_receipt'] ?? false),
         ];
+    }
+
+    /** The uploaded receipt, stored under a name of the server's choosing; null when none came. */
+    private static function storeReceipt(Request $request): ?string
+    {
+        $file = $request->file('receipt');
+
+        if (! $file instanceof UploadedFile) {
+            return null;
+        }
+
+        $key = $file->storeAs(Expense::RECEIPT_DIRECTORY, Str::uuid7().'.'.strtolower($file->extension()), config('shell.media_disk'));
+
+        return $key === false ? throw new \RuntimeException('The receipt could not be stored.') : $key;
+    }
+
+    private static function deleteReceipt(?string $key): void
+    {
+        if ($key !== null) {
+            Storage::disk(config('shell.media_disk'))->delete($key);
+        }
     }
 }

@@ -132,6 +132,15 @@
        "you lent", "you owe" say it in words too. Both hold 4.5:1 on the surface. */
     --shell-money-in: light-dark(oklch(0.5 0.09 155), oklch(0.78 0.1 155));
     --shell-money-out: light-dark(oklch(0.53 0.12 65), oklch(0.8 0.12 72));
+    /* Chart series, in this order and never cycled: each pair is stepped for its surface and
+       checked for colour-blind separation between neighbours. A seventh series folds into "Other". */
+    --shell-chart-1: light-dark(#c4572e, #d8724a);
+    --shell-chart-2: light-dark(#008f80, #1fa596);
+    --shell-chart-3: light-dark(#b8800c, #c28c18);
+    --shell-chart-4: light-dark(#9b4f8f, #b86aac);
+    --shell-chart-5: light-dark(#4a72c4, #5f86e0);
+    --shell-chart-6: light-dark(#5f8a2e, #79a83c);
+    --shell-chart-other: var(--shell-text-muted);
     /* A map's water and green: the palette's only cool and green hues, dusty so a coral pin
        still leads. A theme sets its own pair. */
     --shell-map-water: light-dark(oklch(0.86 0.032 225), oklch(0.33 0.035 235));
@@ -2659,4 +2668,207 @@ nav.shell-segmented .shell-segmented-item {
         flex: 0 0 auto;
         padding: 0 14px;
     }
+}
+
+/*
+ * The date picker (components/ui/calendar). A range reads as one band: the ends are filled
+ * circles, the days between sit on a soft strip that the ends' half-cells join up to.
+ */
+.shell-calendar {
+    --cell: 2.75rem;
+    position: relative;
+    width: fit-content;
+    color: var(--shell-text);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+}
+
+.shell-calendar .rdp-nav {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.shell-calendar .rdp-button_previous,
+.shell-calendar .rdp-button_next {
+    display: grid;
+    place-items: center;
+    width: var(--cell);
+    height: var(--cell);
+    border-radius: 999px;
+    pointer-events: auto;
+}
+
+.shell-calendar .rdp-button_previous:disabled,
+.shell-calendar .rdp-button_next:disabled {
+    opacity: 0.35;
+}
+
+.shell-calendar .rdp-month_caption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--cell);
+    font-size: var(--text-body);
+    font-weight: 600;
+}
+
+.shell-calendar .rdp-dropdowns {
+    display: flex;
+    gap: 0.25rem;
+}
+
+/* The native select sits invisibly over its label, so a phone gets its own wheel. */
+.shell-calendar .rdp-dropdown_root {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 0.5rem;
+}
+
+.shell-calendar .rdp-dropdown {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    font-size: var(--text-body);
+}
+
+.shell-calendar .rdp-dropdown_root .rdp-caption_label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
+}
+
+.shell-calendar .rdp-dropdown_root .rdp-caption_label svg {
+    color: var(--shell-text-muted);
+}
+
+.shell-calendar .rdp-dropdown_root:has(.rdp-dropdown:focus-visible) {
+    outline: 2px solid var(--shell-action);
+    outline-offset: 2px;
+}
+
+.shell-calendar .rdp-month_grid {
+    border-collapse: collapse;
+    margin-top: 0.5rem;
+}
+
+.shell-calendar .rdp-weekday {
+    height: 2rem;
+    color: var(--shell-text-muted);
+    font-size: var(--text-meta);
+    font-weight: 400;
+}
+
+.shell-calendar .rdp-day {
+    position: relative;
+    width: var(--cell);
+    height: var(--cell);
+    padding: 0;
+    text-align: center;
+}
+
+.shell-calendar .rdp-day_button {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--cell);
+    height: var(--cell);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+@media (hover: hover) {
+    .shell-calendar
+        .rdp-day:not(.rdp-disabled, .rdp-selected)
+        .rdp-day_button:hover,
+    .shell-calendar .rdp-button_previous:not(:disabled):hover,
+    .shell-calendar .rdp-button_next:not(:disabled):hover,
+    .shell-calendar .rdp-dropdown_root:hover .rdp-caption_label {
+        background: var(--shell-hover);
+    }
+}
+
+.shell-calendar .rdp-day_button:focus-visible,
+.shell-calendar .rdp-button_previous:focus-visible,
+.shell-calendar .rdp-button_next:focus-visible {
+    outline: 2px solid var(--shell-action);
+    outline-offset: 2px;
+}
+
+/* Today: bolder, with a dot under the number. */
+.shell-calendar .rdp-today .rdp-day_button {
+    font-weight: 600;
+}
+
+.shell-calendar .rdp-today .rdp-day_button::after {
+    content: '';
+    position: absolute;
+    bottom: 0.375rem;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 999px;
+    background: var(--shell-action);
+}
+
+.shell-calendar .rdp-range_middle {
+    background: var(--shell-accent);
+    color: var(--shell-accent-fg);
+}
+
+.shell-calendar .rdp-range_middle:first-child {
+    border-radius: 999px 0 0 999px;
+}
+
+.shell-calendar .rdp-range_middle:last-child {
+    border-radius: 0 999px 999px 0;
+}
+
+.shell-calendar .rdp-selected:not(.rdp-range_middle) .rdp-day_button {
+    background: var(--shell-action);
+    color: var(--shell-action-fg);
+    font-weight: 600;
+}
+
+.shell-calendar .rdp-selected:not(.rdp-range_middle) .rdp-day_button::after {
+    background: var(--shell-action-fg);
+}
+
+/* Half a cell of band behind each end, so the strip runs into the circle. */
+.shell-calendar .rdp-range_start:not(.rdp-range_end, :last-child)::before,
+.shell-calendar .rdp-range_end:not(.rdp-range_start, :first-child)::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    width: 50%;
+    background: var(--shell-accent);
+}
+
+.shell-calendar .rdp-range_start::before {
+    right: 0;
+}
+
+.shell-calendar .rdp-range_end::before {
+    left: 0;
+}
+
+.shell-calendar .rdp-disabled .rdp-day_button {
+    color: var(--shell-text-muted);
+    opacity: 0.4;
+    cursor: default;
+}
+
+.shell-calendar .rdp-hidden {
+    visibility: hidden;
 }

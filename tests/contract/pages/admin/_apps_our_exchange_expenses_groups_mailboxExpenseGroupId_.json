@@ -285,8 +285,8 @@
     "errors": {},
     "expenses": {
       "counts": {
-        "active": 6,
-        "all": 6,
+        "active": 8,
+        "all": 8,
         "done": 0
       },
       "data": [
@@ -295,14 +295,17 @@
           "category": null,
           "created_at": "2035-06-12T18:30:00+00:00",
           "created_by_id": 3,
-          "id": 16,
+          "id": 20,
           "is_settlement": true,
           "notes": null,
           "paid_by_id": 3,
+          "receipt": null,
+          "refund_of_id": null,
           "shares": [
             {
               "amount": 23334,
-              "user_id": 1
+              "user_id": 1,
+              "weight": null
             }
           ],
           "spent_on": "2035-06-12",
@@ -319,10 +322,13 @@
           "is_settlement": true,
           "notes": null,
           "paid_by_id": 4,
+          "receipt": null,
+          "refund_of_id": null,
           "shares": [
             {
               "amount": 60000,
-              "user_id": 1
+              "user_id": 1,
+              "weight": null
             }
           ],
           "spent_on": "2035-06-10",
@@ -339,14 +345,18 @@
           "is_settlement": false,
           "notes": null,
           "paid_by_id": 1,
+          "receipt": null,
+          "refund_of_id": null,
           "shares": [
             {
               "amount": 90000,
-              "user_id": 2
+              "user_id": 2,
+              "weight": null
             },
             {
               "amount": 60000,
-              "user_id": 3
+              "user_id": 3,
+              "weight": null
             }
           ],
           "spent_on": "2035-06-08",
@@ -363,18 +373,23 @@
           "is_settlement": false,
           "notes": null,
           "paid_by_id": 3,
+          "receipt": null,
+          "refund_of_id": null,
           "shares": [
             {
               "amount": 3333,
-              "user_id": 1
+              "user_id": 1,
+              "weight": null
             },
             {
               "amount": 3333,
-              "user_id": 2
+              "user_id": 2,
+              "weight": null
             },
             {
               "amount": 3334,
-              "user_id": 3
+              "user_id": 3,
+              "weight": null
             }
           ],
           "spent_on": "2035-06-06",
@@ -391,22 +406,28 @@
           "is_settlement": false,
           "notes": null,
           "paid_by_id": 1,
+          "receipt": null,
+          "refund_of_id": null,
           "shares": [
             {
               "amount": 60000,
-              "user_id": 1
+              "user_id": 1,
+              "weight": null
             },
             {
               "amount": 60000,
-              "user_id": 2
+              "user_id": 2,
+              "weight": null
             },
             {
               "amount": 60000,
-              "user_id": 3
+              "user_id": 3,
+              "weight": null
             },
             {
               "amount": 60000,
-              "user_id": 4
+              "user_id": 4,
+              "weight": null
             }
           ],
           "spent_on": "2035-06-03",
@@ -419,23 +440,73 @@
           "category": null,
           "created_at": "2035-05-30T18:30:00+00:00",
           "created_by_id": 6,
-          "id": 11,
+          "id": 15,
           "is_settlement": false,
           "notes": null,
           "paid_by_id": 6,
+          "receipt": null,
+          "refund_of_id": null,
           "shares": [
             {
               "amount": 90000,
-              "user_id": 2
+              "user_id": 2,
+              "weight": null
             },
             {
               "amount": 90000,
-              "user_id": 6
+              "user_id": 6,
+              "weight": null
             }
           ],
           "spent_on": "2035-05-30",
           "split_mode": "equal",
           "title": "Farewell dinner",
+          "updated_by_id": null
+        },
+        {
+          "amount": 250000,
+          "category": null,
+          "created_at": "2034-04-21T18:30:00+00:00",
+          "created_by_id": 4,
+          "id": 7,
+          "is_settlement": false,
+          "notes": null,
+          "paid_by_id": 4,
+          "receipt": null,
+          "refund_of_id": null,
+          "shares": [
+            {
+              "amount": 250000,
+              "user_id": 2,
+              "weight": null
+            }
+          ],
+          "spent_on": "2034-04-21",
+          "split_mode": "exact",
+          "title": "Concert tickets",
+          "updated_by_id": null
+        },
+        {
+          "amount": 250000,
+          "category": "gifts",
+          "created_at": "2034-01-31T18:30:00+00:00",
+          "created_by_id": 2,
+          "id": 6,
+          "is_settlement": false,
+          "notes": null,
+          "paid_by_id": 2,
+          "receipt": null,
+          "refund_of_id": null,
+          "shares": [
+            {
+              "amount": 250000,
+              "user_id": 4,
+              "weight": null
+            }
+          ],
+          "spent_on": "2034-01-31",
+          "split_mode": "exact",
+          "title": "Birthday present for Kabir",
           "updated_by_id": null
         }
       ],
@@ -607,6 +678,7 @@
     "passwordSignIn": true,
     "payers": [
       1,
+      2,
       3,
       4,
       6
@@ -619,6 +691,7 @@
       "week_start": 1
     },
     "sort": "recent",
+    "spending": null,
     "suggestions": [
       {
         "amount": 243333,
@@ -634,10 +707,11 @@
     "tab": "expenses",
     "today": "2035-06-15",
     "totals": {
-      "spent": 580000,
+      "spent": 1080000,
       "yours": 63333
     },
     "used_categories": [
+      "gifts",
       "groceries",
       "travel"
     ],

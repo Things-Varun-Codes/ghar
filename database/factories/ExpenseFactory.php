@@ -48,6 +48,17 @@ class ExpenseFactory extends Factory
             ->afterCreating(fn (Expense $expense) => $expense->writeShares($shares));
     }
 
+    /** @param  array<int, int>  $weights  user id => shares, or hundredths of a percent in SPLIT_PERCENT */
+    public function weighted(array $weights, string $mode = Expense::SPLIT_SHARES): static
+    {
+        return $this
+            ->state(fn (): array => ['split_mode' => $mode])
+            ->afterCreating(fn (Expense $expense) => $expense->writeShares(
+                ExpenseMath::weightedShares($expense->amount, $weights, $expense->id),
+                $weights,
+            ));
+    }
+
     public function paidTo(User $receiver): static
     {
         return $this

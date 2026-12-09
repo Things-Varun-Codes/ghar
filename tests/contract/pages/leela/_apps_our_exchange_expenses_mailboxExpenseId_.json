@@ -16,6 +16,7 @@
           "category": "groceries",
           "notes": false,
           "paid_by_id": 1,
+          "receipt": false,
           "shares": {
             "1": 60000,
             "2": 60000,
@@ -24,7 +25,8 @@
           },
           "spent_on": "2035-06-03",
           "split_mode": "equal",
-          "title": "Groceries"
+          "title": "Groceries",
+          "weights": []
         },
         "expense_id": 1,
         "id": 3
@@ -44,7 +46,8 @@
     },
     "can": {
       "delete": true,
-      "edit": true
+      "edit": true,
+      "refund": true
     },
     "categories": [
       {
@@ -324,22 +327,28 @@
       "is_settlement": false,
       "notes": null,
       "paid_by_id": 1,
+      "receipt": null,
+      "refund_of_id": null,
       "shares": [
         {
           "amount": 60000,
-          "user_id": 1
+          "user_id": 1,
+          "weight": null
         },
         {
           "amount": 60000,
-          "user_id": 2
+          "user_id": 2,
+          "weight": null
         },
         {
           "amount": 60000,
-          "user_id": 3
+          "user_id": 3,
+          "weight": null
         },
         {
           "amount": 60000,
-          "user_id": 4
+          "user_id": 4,
+          "weight": null
         }
       ],
       "spent_on": "2035-06-03",
@@ -464,6 +473,26 @@
     ],
     "name": "Ghar",
     "passwordSignIn": true,
+    "refund_of": null,
+    "refundable": [
+      {
+        "amount": 60000,
+        "user_id": 1
+      },
+      {
+        "amount": 60000,
+        "user_id": 2
+      },
+      {
+        "amount": 60000,
+        "user_id": 3
+      },
+      {
+        "amount": 60000,
+        "user_id": 4
+      }
+    ],
+    "refunds": [],
     "region": {
       "currency": "GBP",
       "locale": "en-GB",

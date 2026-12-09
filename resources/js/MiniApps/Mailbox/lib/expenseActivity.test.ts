@@ -40,6 +40,17 @@ describe('describeActivity', () => {
         }),
     );
 
+    it('names money that came back without a minus sign', () => {
+        const refund = { title: 'Refund for Homestay', amount: -300000 };
+
+        expect(line('refund.recorded', refund)).toBe(
+            'Ravi added “Refund for Homestay” (₹3,000.00)',
+        );
+        expect(line('expense.deleted', refund)).toBe(
+            'Ravi deleted “Refund for Homestay” (₹3,000.00)',
+        );
+    });
+
     it('says what changed on an expense, and only that', () => {
         expect(
             line('expense.updated', {
@@ -66,6 +77,31 @@ describe('describeActivity', () => {
                 title: 'Lunch',
                 before: { shares: { 2: 100 } },
                 after: { shares: { 3: 100 } },
+            }),
+        ).toBe('Ravi changed how “Lunch” is split');
+
+        expect(
+            line('expense.updated', {
+                title: 'Lunch',
+                before: { receipt: false },
+                after: { receipt: true },
+            }),
+        ).toBe('Ravi added a receipt to “Lunch”');
+
+        expect(
+            line('expense.updated', {
+                title: 'Lunch',
+                before: { receipt: true },
+                after: { receipt: true },
+            }),
+        ).toBe('Ravi replaced the receipt for “Lunch”');
+
+        // 2:1 to 4:2: the same amounts, but the shares were retyped.
+        expect(
+            line('expense.updated', {
+                title: 'Lunch',
+                before: { weights: { 2: 2, 3: 1 } },
+                after: { weights: { 2: 4, 3: 2 } },
             }),
         ).toBe('Ravi changed how “Lunch” is split');
 

@@ -5,6 +5,7 @@ import {
     Plus,
     ReceiptText,
     StickyNote,
+    Undo2,
     UserRound,
 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
@@ -23,6 +24,8 @@ import ExpenseSettleSheet from '@/MiniApps/Mailbox/Components/ExpenseSettleSheet
 import type { ExpensePayment } from '@/MiniApps/Mailbox/Components/ExpenseSettleSheet';
 import ExpenseSheet from '@/MiniApps/Mailbox/Components/ExpenseSheet';
 import type { ExpensePayload } from '@/MiniApps/Mailbox/Components/ExpenseSheet';
+import ExpenseSpending from '@/MiniApps/Mailbox/Components/ExpenseSpending';
+import type { ExpenseSpendingData } from '@/MiniApps/Mailbox/Components/ExpenseSpending';
 import MailboxLayout, {
     MAILBOX_ROOM,
 } from '@/MiniApps/Mailbox/Layouts/MailboxLayout';
@@ -48,7 +51,7 @@ import LinkableIcon from '@/Shell/linkables/LinkableIcon';
 import type { Paginated } from '@/types/paginated';
 import type { Person } from '@/types/person';
 
-type Tab = 'expenses' | 'activity';
+type Tab = 'expenses' | 'activity' | 'spending';
 
 type Props = {
     group: ExpenseGroup & { can: ExpenseGroupAbilities };
@@ -74,6 +77,7 @@ type Props = {
     suggestions: ExpensePayment[];
     tab: Tab;
     activity: ExpenseActivity[] | null;
+    spending: ExpenseSpendingData | null;
     focus: number | null;
 };
 
@@ -96,6 +100,16 @@ function ViewerShare({
 }) {
     const own =
         expense.shares.find((share) => share.user_id === viewerId)?.amount ?? 0;
+
+    if (expense.refund_of_id !== null) {
+        return (
+            <span className="mailbox-expense-words">
+                {own === 0
+                    ? 'not involved'
+                    : `you get back ${formatMoney(-own)}`}
+            </span>
+        );
+    }
 
     return (
         <span className="mailbox-expense-words">
@@ -135,6 +149,7 @@ export default function ExpensesGroup({
     suggestions,
     tab,
     activity,
+    spending,
     focus,
 }: Props) {
     const { auth, today } = usePage().props;
@@ -225,6 +240,8 @@ export default function ExpensesGroup({
                 <span className="mailbox-expense-icon">
                     {expense.is_settlement ? (
                         <HandCoins aria-hidden="true" strokeWidth={1.5} />
+                    ) : expense.refund_of_id !== null ? (
+                        <Undo2 aria-hidden="true" strokeWidth={1.5} />
                     ) : (
                         <LinkableIcon
                             name={category?.icon ?? NO_CATEGORY_ICON}
@@ -251,7 +268,9 @@ export default function ExpensesGroup({
                         {date} ·{' '}
                         {expense.is_settlement
                             ? 'Repayment'
-                            : `${Who(expense.paid_by_id)} paid`}
+                            : expense.refund_of_id !== null
+                              ? `Came back to ${who(expense.paid_by_id)}`
+                              : `${Who(expense.paid_by_id)} paid`}
                         {expense.notes && (
                             <StickyNote
                                 role="img"
@@ -264,8 +283,13 @@ export default function ExpensesGroup({
                     </span>
                 </div>
                 <span className="mailbox-expense-figure">
-                    <strong className="mailbox-expense-amount">
-                        {formatMoney(expense.amount)}
+                    <strong
+                        className="mailbox-expense-amount"
+                        data-direction={expense.amount < 0 ? 'in' : undefined}
+                    >
+                        {expense.amount < 0
+                            ? `+${formatMoney(-expense.amount)}`
+                            : formatMoney(expense.amount)}
                     </strong>
                     {!expense.is_settlement && (
                         <ViewerShare expense={expense} viewerId={viewerId} />
@@ -306,12 +330,13 @@ export default function ExpensesGroup({
             active={tab}
             items={[
                 { key: 'expenses', label: 'Expenses' },
+                { key: 'spending', label: 'Spending' },
                 { key: 'activity', label: 'Activity' },
             ]}
             hrefFor={(key) =>
                 show.url(
                     group.id,
-                    key === 'activity' ? { query: { tab: key } } : undefined,
+                    key === 'expenses' ? undefined : { query: { tab: key } },
                 )
             }
         />
@@ -611,6 +636,12 @@ export default function ExpensesGroup({
                                 }
                                 renderItem={renderExpense}
                                 listClassName="mailbox-card mailbox-expense-rows mailbox-expense-feed"
+                            />
+                        ) : tab === 'spending' && spending ? (
+                            <ExpenseSpending
+                                groupId={group.id}
+                                spending={spending}
+                                categories={categories}
                             />
                         ) : (
                             <ExpenseActivityList

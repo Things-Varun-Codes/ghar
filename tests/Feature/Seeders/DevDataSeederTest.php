@@ -236,7 +236,12 @@ class DevDataSeederTest extends TestCase
         $this->assertSame([$ravi->id, $meera->id], $coast->memberIds());
         $this->assertSame(0, ExpenseGroup::visibleTo($kabir)->whereKey($coast->id)->count());
         $this->assertSame(0, ExpenseGroup::visibleTo($admin)->whereKey($coast->id)->count());
-        $this->assertEquals([$ravi->id => 340000, $meera->id => -340000], ExpenseBalances::netsIn($coast));
+        $this->assertEquals([$ravi->id => 440000, $meera->id => -440000], ExpenseBalances::netsIn($coast));
+        // Fuel is split by shares; Homestay has a receipt, and 2000 of it came back, half each.
+        $this->assertSame([$ravi->id => 1, $meera->id => 2], Expense::where('title', 'Fuel')->sole()->weightMap());
+        $homestay = Expense::where('title', 'Homestay')->sole();
+        $this->assertNotNull($homestay->receipt_key);
+        $this->assertSame([$ravi->id => 300000, $meera->id => 300000], $homestay->refundable());
 
         $general = ExpenseGroup::general();
         $this->assertSame(0, array_sum(ExpenseBalances::netsIn($general)));
@@ -259,7 +264,7 @@ class DevDataSeederTest extends TestCase
         $this->assertContains($repayments[1]->amount, [23333, 23334]);
         $this->assertSame(1, $repayments->skip(1)->pluck('spent_on')->map->toDateString()->unique()->count(), 'one settle-up, one day');
         $this->assertEqualsCanonicalizing(
-            ['groceries', 'travel', 'stays', 'eating-out', 'gifts', 'home', 'bills'],
+            ['groceries', 'travel', 'stays', 'eating-out', 'gifts', 'home', 'bills', 'fuel'],
             Expense::withTrashed()->whereNotNull('category')->distinct()->pluck('category')->map->value->all(),
         );
 

@@ -5,7 +5,11 @@ import { destroy } from '@/routes/apps/our-exchange/expenses';
 import ConfirmDialog from '@/Shell/Components/ConfirmDialog';
 
 type Props = {
-    expense: { id: number; is_settlement: boolean };
+    expense: {
+        id: number;
+        is_settlement: boolean;
+        refund_of_id?: number | null;
+    };
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onPendingChange?: (pending: boolean) => void;
@@ -20,7 +24,11 @@ export default function ExpenseDeleteDialog({
     onPendingChange,
     onDeleted,
 }: Props) {
-    const noun = expense.is_settlement ? 'payment' : 'expense';
+    const noun = expense.is_settlement
+        ? 'payment'
+        : expense.refund_of_id
+          ? 'refund'
+          : 'expense';
 
     return (
         <ConfirmDialog

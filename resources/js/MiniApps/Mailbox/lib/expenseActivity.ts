@@ -22,6 +22,8 @@ type Snapshot = {
     category: string | null;
     /* Whether it had a note: the activity never keeps what one says. */
     notes: boolean;
+    /* Whether it had a receipt: never where it is. */
+    receipt: boolean;
 };
 
 const list = new Intl.ListFormat('en', { type: 'conjunction' });
@@ -29,7 +31,7 @@ const list = new Intl.ListFormat('en', { type: 'conjunction' });
 function changes(
     title: string,
     before: Partial<Snapshot>,
-    after: Partial<Snapshot> & { shares?: unknown },
+    after: Partial<Snapshot> & { shares?: unknown; weights?: unknown },
     who: (id: number) => string,
     categoryLabel: (key: string | null) => string,
 ): string {
@@ -74,10 +76,21 @@ function changes(
         );
     }
 
+    if (after.receipt !== undefined) {
+        parts.push(
+            !before.receipt
+                ? `added a receipt to ${named}`
+                : after.receipt
+                  ? `replaced the receipt for ${named}`
+                  : `removed the receipt from ${named}`,
+        );
+    }
+
     // A new total moves every share with it: only a split changed on its own is news.
     if (
         after.split_mode !== undefined ||
-        (after.shares !== undefined && after.amount === undefined)
+        ((after.shares !== undefined || after.weights !== undefined) &&
+            after.amount === undefined)
     ) {
         parts.push(`changed how ${named} is split`);
     }
@@ -95,7 +108,8 @@ export function describeActivity(
     categoryLabel: (key: string | null) => string,
 ): string {
     const data = (activity.data ?? {}) as Record<string, never>;
-    const expense = `“${data.title}” (${formatMoney(data.amount ?? 0)})`;
+    // A refund's amount is stored negative; its title already says what it is.
+    const expense = `“${data.title}” (${formatMoney(Math.abs(data.amount ?? 0))})`;
     const people = (ids: number[] = []) => list.format(ids.map(who));
 
     const did = ((): string => {
@@ -122,6 +136,7 @@ export function describeActivity(
             case 'group.unarchived':
                 return 'unarchived the group';
             case 'expense.created':
+            case 'refund.recorded':
                 return `added ${expense}`;
             case 'expense.deleted':
                 return `deleted ${expense}`;

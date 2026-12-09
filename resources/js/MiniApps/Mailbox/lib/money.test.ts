@@ -5,6 +5,7 @@ import { setRegion } from '@/lib/dates';
 import {
     currencySymbol,
     formatMoney,
+    formatMoneyShort,
     leftToAssign,
     MAX_AMOUNT,
     moneyInput,
@@ -24,6 +25,16 @@ describe('currencySymbol', () => {
 
         use('en-GB', 'GBP');
         expect(currencySymbol()).toBe('£');
+    });
+});
+
+describe('formatMoneyShort', () => {
+    it('shortens for an axis, in the currency', () => {
+        use('en-GB', 'GBP');
+        expect(formatMoneyShort(1_250_000)).toBe('£12.5k');
+        expect(formatMoneyShort(0)).toBe('£0');
+        use('ja-JP', 'JPY');
+        expect(formatMoneyShort(1500)).toBe('￥1500');
     });
 });
 

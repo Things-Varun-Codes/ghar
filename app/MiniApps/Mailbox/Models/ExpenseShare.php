@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $expense_id
  * @property int $user_id
  * @property int $amount
+ * @property int|null $weight
  */
 class ExpenseShare extends Model
 {
@@ -22,6 +23,6 @@ class ExpenseShare extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['amount' => 'integer'];
+        return ['amount' => 'integer', 'weight' => 'integer'];
     }
 }

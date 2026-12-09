@@ -2,11 +2,14 @@ import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { useId } from 'react';
 
+import { Textarea } from '@/components/ui/textarea';
 import { formSubmitOptions } from '@/lib/mutation';
+import CharCount from '@/MiniApps/Mailbox/Components/CharCount';
 import MoneyField from '@/MiniApps/Mailbox/Components/MoneyField';
 import PersonChoice from '@/MiniApps/Mailbox/Components/PersonChoice';
 import { moneyInput, parseMoney } from '@/MiniApps/Mailbox/lib/money';
 import { store } from '@/routes/apps/our-exchange/expenses/settlements';
+import FormField from '@/Shell/Components/FormField';
 import FormSheet from '@/Shell/Components/FormSheet';
 import SubmitButton from '@/Shell/Components/SubmitButton';
 import type { Person } from '@/types/person';
@@ -23,7 +26,8 @@ type Props = {
     payment: ExpensePayment;
 };
 
-const SHOWN_FIELDS = ['from_id', 'to_id', 'amount'];
+const SHOWN_FIELDS = ['from_id', 'to_id', 'amount', 'notes'];
+const NOTES_MAX = 1000;
 
 /* Records that one person in the group paid another back. */
 export default function ExpenseSettleSheet({
@@ -39,6 +43,7 @@ export default function ExpenseSettleSheet({
         from_id: payment.from_id,
         to_id: payment.to_id,
         amount: moneyInput(payment.amount),
+        notes: '',
     });
     const { data, setData, processing, errors } = form;
     const amount = parseMoney(data.amount);
@@ -58,7 +63,11 @@ export default function ExpenseSettleSheet({
             return;
         }
 
-        form.transform((values) => ({ ...values, amount }));
+        form.transform((values) => ({
+            ...values,
+            amount,
+            notes: values.notes.trim() || null,
+        }));
         form.post(store.url(groupId), {
             preserveScroll: true,
             ...formSubmitOptions({
@@ -117,6 +126,25 @@ export default function ExpenseSettleSheet({
                 amount={amount}
                 error={errors.amount}
             />
+            <div>
+                <FormField
+                    label="Notes"
+                    name="expense-settle-notes"
+                    error={errors.notes}
+                    className="mailbox-form-field"
+                >
+                    <Textarea
+                        id="expense-settle-notes"
+                        className="mailbox-field"
+                        value={data.notes}
+                        onChange={(e) => setData('notes', e.target.value)}
+                        rows={3}
+                        maxLength={NOTES_MAX}
+                        placeholder="How it was paid, or what it was for"
+                    />
+                </FormField>
+                <CharCount length={data.notes.length} max={NOTES_MAX} />
+            </div>
         </FormSheet>
     );
 }
