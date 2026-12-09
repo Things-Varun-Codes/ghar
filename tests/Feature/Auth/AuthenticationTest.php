@@ -4,8 +4,6 @@ namespace Tests\Feature\Auth;
 
 use App\Shell\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -52,9 +50,11 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $key = Str::transliterate(Str::lower($user->email).'|127.0.0.1');
         for ($i = 0; $i < 5; $i++) {
-            RateLimiter::hit($key);
+            $this->post(route('login.store'), [
+                'email' => $user->email,
+                'password' => 'wrong-password',
+            ]);
         }
 
         $response = $this->from('/login')->post(route('login.store'), [
