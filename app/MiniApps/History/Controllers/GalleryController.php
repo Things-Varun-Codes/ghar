@@ -3,6 +3,7 @@
 namespace App\MiniApps\History\Controllers;
 
 use App\MiniApps\History\Models\Event;
+use App\MiniApps\History\Support\MemberBirthdays;
 use App\MiniApps\History\Support\PollIds;
 use App\Shell\Support\ListPage;
 use App\Shell\Support\SignedUrls;
@@ -96,6 +97,8 @@ class GalleryController
                 'events' => $eventsTotal,
             ],
             'order' => $orderLabel,
+            // A closure, so the load-more and polling partial reloads skip it.
+            'birthdays' => fn () => MemberBirthdays::forForm(),
             // Only when the photo poll asks: the tiles it names, fresh.
             'converting' => Inertia::optional(fn () => $this->present(
                 Media::query()

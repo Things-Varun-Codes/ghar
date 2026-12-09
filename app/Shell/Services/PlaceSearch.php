@@ -53,6 +53,57 @@ class PlaceSearch
         return $found;
     }
 
+    /**
+     * The place at a point, for a photo's GPS or the device's position, and the town or city it is in.
+     * The nearest mapped thing can be a statue or a ward, so the area is what a title can trust.
+     *
+     * @return array{place: array{place_id: string, name: string, address: string, lat: float, lng: float}|null, area: string|null}
+     */
+    public function reverse(float $lat, float $lng): array
+    {
+        $nothing = ['place' => null, 'area' => null];
+
+        // About 10 m: the same spot from two photos costs one request.
+        $key = sprintf('places:photon:reverse:%.4f,%.4f', $lat, $lng);
+        $found = Cache::get($key);
+        if (is_array($found)) {
+            return $found;
+        }
+
+        try {
+            $response = Http::timeout(5)
+                ->acceptJson()
+                ->get(rtrim((string) config('services.photon.url'), '/').'/reverse?'.http_build_query(['lat' => $lat, 'lon' => $lng, 'limit' => 1])
+                    // Photon wants osm_tag repeated, which http_build_query can't write. These are what's
+                    // nearest a photo but never where it was taken: a stream, a road, a bench.
+                    .'&osm_tag=!waterway&osm_tag=!highway&osm_tag=!railway&osm_tag=!power&osm_tag=!boundary'
+                    .'&osm_tag=!amenity:toilets&osm_tag=!amenity:bench&osm_tag=!amenity:parking&osm_tag=!amenity:waste_basket');
+        } catch (Throwable) {
+            return $nothing;
+        }
+
+        if (! $response->successful()) {
+            return $nothing;
+        }
+
+        $feature = $response->json('features.0');
+        $place = self::place($feature);
+        if ($place === null) {
+            Cache::put($key, $nothing, now()->addDay());
+
+            return $nothing;
+        }
+
+        // The photo's own point, not the nearest mapped thing's, so the map pin sits where it was taken.
+        $place['lat'] = $lat;
+        $place['lng'] = $lng;
+        $area = $feature['properties']['city'] ?? $feature['properties']['county'] ?? null;
+        $found = ['place' => $place, 'area' => is_string($area) && trim($area) !== '' ? mb_substr(trim($area), 0, 200) : null];
+        Cache::put($key, $found, now()->addDay());
+
+        return $found;
+    }
+
     /** @return array{place_id: string, name: string, address: string, lat: float, lng: float}|null */
     private static function place(mixed $feature): ?array
     {

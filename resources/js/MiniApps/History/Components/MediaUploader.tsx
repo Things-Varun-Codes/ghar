@@ -38,10 +38,24 @@ class UploadError extends Error {
 type Props = {
     eventId: number | null;
     onStagedCountChange?: (count: number) => void;
+    /* Files already picked (Gallery's "Add photos"), staged as if dropped here. */
+    initialFiles?: File[];
 };
 
 function uid() {
     return Math.random().toString(36).slice(2);
+}
+
+function entryFor(file: File, state: FileState): FileEntry {
+    return {
+        id: uid(),
+        file,
+        state,
+        progress: 0,
+        objectUrl: file.type.startsWith('image/')
+            ? URL.createObjectURL(file)
+            : null,
+    };
 }
 
 /*
@@ -179,8 +193,14 @@ function readUploadErrorMessage(err: unknown): string {
     return 'Upload failed. Tap Retry.';
 }
 
-export default function MediaUploader({ eventId, onStagedCountChange }: Props) {
-    const [files, setFiles] = useState<FileEntry[]>([]);
+export default function MediaUploader({
+    eventId,
+    onStagedCountChange,
+    initialFiles,
+}: Props) {
+    const [files, setFiles] = useState<FileEntry[]>(() =>
+        (initialFiles ?? []).map((file) => entryFor(file, 'staged')),
+    );
     const [dragOver, setDragOver] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
     const isAwaitingEvent = eventId === null;
@@ -257,30 +277,16 @@ export default function MediaUploader({ eventId, onStagedCountChange }: Props) {
     const processFiles = useCallback(
         async (incoming: File[]) => {
             if (eventId === null) {
-                const stagedEntries: FileEntry[] = incoming.map((file) => ({
-                    id: uid(),
-                    file,
-                    state: 'staged' as FileState,
-                    progress: 0,
-                    objectUrl: file.type.startsWith('image/')
-                        ? URL.createObjectURL(file)
-                        : null,
-                }));
+                const stagedEntries = incoming.map((file) =>
+                    entryFor(file, 'staged'),
+                );
 
                 setFiles((prev) => [...prev, ...stagedEntries]);
 
                 return;
             }
 
-            const newEntries: FileEntry[] = incoming.map((file) => ({
-                id: uid(),
-                file,
-                state: 'queued' as FileState,
-                progress: 0,
-                objectUrl: file.type.startsWith('image/')
-                    ? URL.createObjectURL(file)
-                    : null,
-            }));
+            const newEntries = incoming.map((file) => entryFor(file, 'queued'));
 
             setFiles((prev) => [...prev, ...newEntries]);
 

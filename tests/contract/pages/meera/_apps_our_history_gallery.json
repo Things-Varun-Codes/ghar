@@ -19,6 +19,35 @@
       2033,
       2032
     ],
+    "birthdays": [
+      {
+        "day": 14,
+        "month": 3,
+        "person": {
+          "avatar_url": null,
+          "id": 1,
+          "name": "Asha Rao"
+        }
+      },
+      {
+        "day": 15,
+        "month": 6,
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+          "id": 3,
+          "name": "Meera Rao"
+        }
+      },
+      {
+        "day": 2,
+        "month": 7,
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi Rao"
+        }
+      }
+    ],
     "counts": {
       "events": 26,
       "photos": 25,

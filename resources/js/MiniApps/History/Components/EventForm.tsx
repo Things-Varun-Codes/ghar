@@ -50,7 +50,7 @@ type InitialEvent = {
     birthday_user_id: number | null;
 };
 
-type FormData = {
+export type FormData = {
     occurred_on: string;
     title: string;
     location_freetext: string | null;
@@ -79,6 +79,9 @@ type EventFormProps = {
     initialMedia?: MediaItem[];
     /* Who has a birthday when, for "Is this Meera's birthday?". */
     birthdays?: MemberBirthday[];
+    /* A new moment's details worked out for the user: still unsaved, so closing asks first. */
+    prefill?: Partial<FormData>;
+    initialFiles?: File[];
 };
 
 type FormFieldLabelProps = {
@@ -177,6 +180,8 @@ const EventForm = forwardRef<EventFormHandle, EventFormProps>(
             onCreated,
             onSaved,
             birthdays = [],
+            prefill,
+            initialFiles,
         },
         ref,
     ) {
@@ -233,6 +238,14 @@ const EventForm = forwardRef<EventFormHandle, EventFormProps>(
         const birthdayPeople = birthdaysOn(data.occurred_on, birthdays);
 
         const { isDirty, setDefaults } = form;
+
+        // On top of the defaults rather than as them, so the form counts as a draft.
+        const prefillRef = useRef(prefill);
+        useEffect(() => {
+            if (prefillRef.current) {
+                setData((d) => ({ ...d, ...prefillRef.current }));
+            }
+        }, [setData]);
 
         useEffect(() => {
             onDirtyChange?.(isDirty);
@@ -458,6 +471,7 @@ const EventForm = forwardRef<EventFormHandle, EventFormProps>(
                         )}
                         <MediaUploader
                             eventId={eventId}
+                            initialFiles={initialFiles}
                             onStagedCountChange={(c) => {
                                 stagedCountRef.current = c;
                             }}
