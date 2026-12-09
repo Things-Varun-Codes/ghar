@@ -90,7 +90,7 @@
         "exifreader": "^4.57.0",
         "lucide-react": "^1.74.0",
         "maplibre-gl": "^6.19.0",
-        "motion": "^14.14.0",
+        "motion": "^15.0.2",
         "photoswipe": "^5.4.4",
         "react": "^19.2.7",
         "react-dom": "^19.2.7",
