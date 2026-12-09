@@ -69,6 +69,15 @@ describe('describeActivity', () => {
             }),
         ).toBe('Ravi changed how “Lunch” is split');
 
+        // 2:1 to 4:2: the same amounts, but the shares were retyped.
+        expect(
+            line('expense.updated', {
+                title: 'Lunch',
+                before: { weights: { 2: 2, 3: 1 } },
+                after: { weights: { 2: 4, 3: 2 } },
+            }),
+        ).toBe('Ravi changed how “Lunch” is split');
+
         expect(
             line('expense.updated', {
                 title: 'Lunch',

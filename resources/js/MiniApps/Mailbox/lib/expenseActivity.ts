@@ -29,7 +29,7 @@ const list = new Intl.ListFormat('en', { type: 'conjunction' });
 function changes(
     title: string,
     before: Partial<Snapshot>,
-    after: Partial<Snapshot> & { shares?: unknown },
+    after: Partial<Snapshot> & { shares?: unknown; weights?: unknown },
     who: (id: number) => string,
     categoryLabel: (key: string | null) => string,
 ): string {
@@ -77,7 +77,8 @@ function changes(
     // A new total moves every share with it: only a split changed on its own is news.
     if (
         after.split_mode !== undefined ||
-        (after.shares !== undefined && after.amount === undefined)
+        ((after.shares !== undefined || after.weights !== undefined) &&
+            after.amount === undefined)
     ) {
         parts.push(`changed how ${named} is split`);
     }

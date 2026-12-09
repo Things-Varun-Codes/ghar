@@ -35,6 +35,47 @@ final class ExpenseMath
     }
 
     /**
+     * Shares in proportion to whole-number weights: everyone gets the floor of their part, and
+     * the units left over go one each to the largest remainders, ties taken from ($expenseId mod
+     * n) on among the weighted people in id order, as in equalShares.
+     *
+     * @param  array<int, int>  $weights  user id => weight, each at least 1
+     * @return array<int, int> user id => share
+     */
+    public static function weightedShares(int $amount, array $weights, int $expenseId): array
+    {
+        ksort($weights);
+        $total = array_sum($weights);
+
+        if ($total <= 0) {
+            return [];
+        }
+
+        $ids = array_keys($weights);
+        $n = count($ids);
+        $shares = [];
+        $remainders = [];
+
+        foreach ($weights as $userId => $weight) {
+            $shares[$userId] = intdiv($amount * $weight, $total);
+            $remainders[$userId] = ($amount * $weight) % $total;
+        }
+
+        // Rotated so the tie-break starts at the expense id, then a stable sort by remainder.
+        $start = $expenseId % $n;
+        $order = [...array_slice($ids, $start), ...array_slice($ids, 0, $start)];
+        usort($order, fn (int $a, int $b): int => $remainders[$b] <=> $remainders[$a]);
+
+        $left = $amount - array_sum($shares);
+
+        for ($k = 0; $k < $left; $k++) {
+            $shares[$order[$k]]++;
+        }
+
+        return $shares;
+    }
+
+    /**
      * A short list of payments that clears the nets. Debtors and creditors each stand in user id
      * order and are paired off down the two lines, moving on from whoever reaches zero, so there
      * are at most n - 1 payments and the same nets always give the same ones. Each payment is where

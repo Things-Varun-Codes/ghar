@@ -44,7 +44,7 @@ class ExpenseLedger
         });
     }
 
-    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>}  $input */
+    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>}  $input */
     public function create(ExpenseGroup $group, User $actor, array $input): Expense
     {
         [$expense, $shares] = $this->locked($group->id, function (ExpenseGroup $group) use ($actor, $input): array {
@@ -58,9 +58,9 @@ class ExpenseLedger
             $expense->save();
 
             $shares = self::split($input, $expense->id);
-            $expense->writeShares($shares);
+            $expense->writeShares($shares, $input['weights']);
 
-            ExpenseActivity::log($group->id, $actor, 'expense.created', $expense->id, self::logged(self::snapshot($expense, $shares)));
+            ExpenseActivity::log($group->id, $actor, 'expense.created', $expense->id, self::logged(self::snapshot($expense, $shares, $input['weights'])));
 
             return [$expense, $shares];
         });
@@ -70,7 +70,7 @@ class ExpenseLedger
         return $expense;
     }
 
-    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>}  $input */
+    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>}  $input */
     public function update(Expense $expense, User $actor, array $input): void
     {
         $this->locked($expense->group_id, function (ExpenseGroup $group) use ($expense, $actor, $input): void {
@@ -84,10 +84,10 @@ class ExpenseLedger
 
             self::assertMembers($group, $input, $expense);
 
-            $before = self::snapshot($expense, $expense->shareMap());
+            $before = self::snapshot($expense, $expense->shareMap(), $expense->weightMap());
             $shares = self::split($input, $expense->id);
             $expense->fill(self::fields($input));
-            $after = self::snapshot($expense, $shares);
+            $after = self::snapshot($expense, $shares, $input['weights']);
 
             if ($after === $before) {
                 return;
@@ -95,7 +95,7 @@ class ExpenseLedger
 
             $expense->updated_by_id = $actor->id;
             $expense->save();
-            $expense->writeShares($shares);
+            $expense->writeShares($shares, $input['weights']);
 
             $changed = array_keys(array_filter($after, fn (mixed $value, string $key): bool => $value !== $before[$key], ARRAY_FILTER_USE_BOTH));
 
@@ -119,7 +119,7 @@ class ExpenseLedger
             $expense->save();
             $expense->delete();
 
-            ExpenseActivity::log($group->id, $actor, 'expense.deleted', $expense->id, self::logged(self::snapshot($expense, $expense->shareMap())));
+            ExpenseActivity::log($group->id, $actor, 'expense.deleted', $expense->id, self::logged(self::snapshot($expense, $expense->shareMap(), $expense->weightMap())));
         });
     }
 
@@ -141,7 +141,7 @@ class ExpenseLedger
             $expense->deleted_by_id = null;
             $expense->restore();
 
-            ExpenseActivity::log($group->id, $actor, 'expense.restored', $expense->id, self::logged(self::snapshot($expense, $shares)));
+            ExpenseActivity::log($group->id, $actor, 'expense.restored', $expense->id, self::logged(self::snapshot($expense, $shares, $expense->weightMap())));
         });
     }
 
@@ -245,13 +245,17 @@ class ExpenseLedger
     }
 
     /**
-     * @param  array{amount: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>}  $input
+     * @param  array{amount: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>}  $input
      * @return array<int, int>
      */
     private static function split(array $input, int $expenseId): array
     {
         if ($input['split_mode'] === Expense::SPLIT_EQUAL) {
             return ExpenseMath::equalShares($input['amount'], $input['participant_ids'], $expenseId);
+        }
+
+        if (in_array($input['split_mode'], Expense::WEIGHTED, true)) {
+            return ExpenseMath::weightedShares($input['amount'], $input['weights'], $expenseId);
         }
 
         $shares = $input['shares'];
@@ -264,7 +268,7 @@ class ExpenseLedger
      * Checked under the lock: the members may have changed since the form was opened. A former
      * member can't be put on anything new, but an expense they were already on stays editable.
      *
-     * @param  array{paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>}  $input
+     * @param  array{paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>}  $input
      */
     private static function assertMembers(ExpenseGroup $group, array $input, ?Expense $existing = null): void
     {
@@ -281,18 +285,23 @@ class ExpenseLedger
             self::refuse('paid_by_id', 'Whoever paid must be in this group.');
         }
 
-        $equal = $input['split_mode'] === Expense::SPLIT_EQUAL;
+        [$field, $sharers] = match (true) {
+            $input['split_mode'] === Expense::SPLIT_EQUAL => ['participant_ids', $input['participant_ids']],
+            in_array($input['split_mode'], Expense::WEIGHTED, true) => ['weights', array_keys($input['weights'])],
+            default => ['shares', array_keys($input['shares'])],
+        };
 
-        if (array_diff($equal ? $input['participant_ids'] : array_keys($input['shares']), $members) !== []) {
-            self::refuse($equal ? 'participant_ids' : 'shares', 'Everyone sharing it must be in this group.');
+        if (array_diff($sharers, $members) !== []) {
+            self::refuse($field, 'Everyone sharing it must be in this group.');
         }
     }
 
     /**
      * @param  array<int, int>  $shares
-     * @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, shares: array<int, int>}
+     * @param  array<int, int>  $weights
+     * @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, shares: array<int, int>, weights: array<int, int>}
      */
-    private static function snapshot(Expense $expense, array $shares): array
+    private static function snapshot(Expense $expense, array $shares, array $weights = []): array
     {
         return [
             'title' => $expense->title,
@@ -303,6 +312,7 @@ class ExpenseLedger
             'category' => $expense->category?->value,
             'notes' => $expense->notes,
             'shares' => $shares,
+            'weights' => $weights,
         ];
     }
 

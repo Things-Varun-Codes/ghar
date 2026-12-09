@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Mailbox;
 
+use App\MiniApps\Mailbox\Models\Expense;
 use App\MiniApps\Mailbox\Support\ExpenseMath;
 use PHPUnit\Framework\TestCase;
 
@@ -22,6 +23,33 @@ class ExpenseMathTest extends TestCase
         $this->assertSame([3 => 3333, 5 => 3334, 7 => 3333], ExpenseMath::equalShares(10000, [3, 5, 7], 1));
         $this->assertSame([3 => 3334, 5 => 3333, 7 => 3334], ExpenseMath::equalShares(10001, [3, 5, 7], 2));
         $this->assertSame([3 => 1, 5 => 0], ExpenseMath::equalShares(1, [3, 5], 4));
+    }
+
+    public function test_a_weighted_split_follows_the_weights_and_loses_nothing(): void
+    {
+        $this->assertSame([3 => 6000, 5 => 3000], ExpenseMath::weightedShares(9000, [5 => 1, 3 => 2], 0));
+        $this->assertSame([3 => 2500, 5 => 7500], ExpenseMath::weightedShares(10000, [3 => 2500, 5 => 7500], 0));
+        // 100 / 3 each: the one unit over goes round with the expense id.
+        $this->assertSame([3 => 34, 5 => 33, 7 => 33], ExpenseMath::weightedShares(100, [3 => 1, 5 => 1, 7 => 1], 0));
+        $this->assertSame([3 => 33, 5 => 34, 7 => 33], ExpenseMath::weightedShares(100, [3 => 1, 5 => 1, 7 => 1], 1));
+        // The largest remainder wins before the rotation: 2/3 of 10 is 6.67, 1/3 is 3.33.
+        $this->assertSame([3 => 3, 5 => 7], ExpenseMath::weightedShares(10, [3 => 1, 5 => 2], 0));
+
+        mt_srand(11);
+        for ($run = 0; $run < 500; $run++) {
+            $weights = [];
+            foreach (range(1, mt_rand(1, 6)) as $userId) {
+                $weights[$userId] = mt_rand(1, Expense::WHOLE_PERCENT);
+            }
+            $amount = mt_rand(1, Expense::MAX_AMOUNT);
+            $shares = ExpenseMath::weightedShares($amount, $weights, mt_rand(1, 1000));
+
+            $this->assertSame($amount, array_sum($shares));
+            foreach ($shares as $userId => $share) {
+                $exact = $amount * $weights[$userId] / array_sum($weights);
+                $this->assertLessThan(1.0001, abs($share - $exact));
+            }
+        }
     }
 
     public function test_debtors_and_creditors_are_paired_off_in_id_order(): void

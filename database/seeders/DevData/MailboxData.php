@@ -164,7 +164,8 @@ final class MailboxData
     /**
      * Amounts are paise. General: equal and exact splits, one that leaves a remainder, a
      * repayment and a deleted duplicate. Coast trip: Meera owes Ravi. Diwali gifts: settled, then
-     * archived. "School trip fee" has no category, so it reads as the receipt; "Homestay" has notes. Housewarming is
+     * archived. "School trip fee" has no category, so it reads as the receipt; "Homestay" has notes;
+     * "Fuel" is split by shares, Ravi one and Meera two. Housewarming is
      * seeded last, by settleUp().
      */
     private function expenses(Household $h): void
@@ -180,7 +181,7 @@ final class MailboxData
             ]);
         }
 
-        // [group, title, amount, payer, days ago, equal participants | exact shares | receiver, deleted]
+        // [group, title, amount, payer, days ago, equal participants | exact shares | ['shares' => weights] | receiver, deleted]
         $rows = [
             [$general, 'Groceries', 240000, $h->admin, 12, $h->members(), false],
             [$general, 'Auto to the station', 10000, $h->meera, 9, [$h->admin, $h->ravi, $h->meera], false],
@@ -189,6 +190,7 @@ final class MailboxData
             [$general, 'Groceries (entered twice)', 240000, $h->admin, 12, $h->members(), true],
             [$coast, 'Homestay', 800000, $h->ravi, 20, [$h->ravi, $h->meera], false],
             [$coast, 'Fish lunch', 120000, $h->meera, 19, [$h->ravi, $h->meera], false],
+            [$coast, 'Fuel', 300000, $h->ravi, 18, ['shares' => [$h->ravi->id => 1, $h->meera->id => 2]], false],
             [$diwali, 'Sweets and lamps', 90000, $h->admin, 30, [$h->admin, $h->ravi, $h->kabir], false],
             [$diwali, 'Payment', 30000, $h->ravi, 28, $h->admin, false],
             [$diwali, 'Payment', 30000, $h->kabir, 27, $h->admin, false],
@@ -200,6 +202,7 @@ final class MailboxData
             'Groceries (entered twice)' => ExpenseCategory::Groceries,
             'Homestay' => ExpenseCategory::Stays,
             'Fish lunch' => ExpenseCategory::EatingOut,
+            'Fuel' => ExpenseCategory::Fuel,
             'Sweets and lamps' => ExpenseCategory::Gifts,
         ];
 
@@ -219,6 +222,7 @@ final class MailboxData
 
             $expense = match (true) {
                 $split instanceof User => $factory->paidTo($split)->create(),
+                isset($split['shares']) => $factory->weighted($split['shares'])->create(),
                 array_is_list($split) => $factory->sharedBy(...$split)->create(),
                 default => $factory->owedBy($split)->create(),
             };
@@ -232,6 +236,7 @@ final class MailboxData
                 'category' => $expense->category?->value,
                 'notes' => $expense->notes !== null,
                 'shares' => $expense->shareMap(),
+                'weights' => $expense->weightMap(),
             ];
 
             ExpenseActivity::log($group->id, $payer, $split instanceof User ? 'settlement.recorded' : 'expense.created', $expense->id, $split instanceof User

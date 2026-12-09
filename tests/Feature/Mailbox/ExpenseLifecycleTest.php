@@ -62,6 +62,53 @@ class ExpenseLifecycleTest extends TestCase
         $this->assertSame([$this->ravi->id => 9000, $this->meera->id => -7000, $this->kabir->id => -2000], $this->nets());
     }
 
+    public function test_a_split_by_shares_or_percent_keeps_what_was_typed(): void
+    {
+        $weighted = fn (string $mode, int $meera, int $kabir): array => $this->dinner([
+            'split_mode' => $mode,
+            'participant_ids' => null,
+            'weights' => [['user_id' => $this->meera->id, 'weight' => $meera], ['user_id' => $this->kabir->id, 'weight' => $kabir]],
+        ]);
+
+        $expense = $this->addDinner($weighted('shares', 2, 1));
+        $this->assertSame([$this->meera->id => 6000, $this->kabir->id => 3000], $expense->shareMap());
+        $this->assertSame([$this->meera->id => 2, $this->kabir->id => 1], $expense->weightMap());
+
+        $this->actingAs($this->ravi)
+            ->patchJson(self::BASE."/{$expense->id}", $weighted('percent', 6000, 3000))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('weights');
+        $this->patchJson(self::BASE."/{$expense->id}", $weighted('shares', 0, 1))->assertJsonValidationErrors('weights.0.weight');
+        $this->patchJson(self::BASE."/{$expense->id}", $weighted('shares', 1001, 1))->assertJsonValidationErrors('weights.0.weight');
+        $this->patchJson(self::BASE."/{$expense->id}", $this->dinner(['split_mode' => 'shares', 'participant_ids' => null]))->assertJsonValidationErrors('weights');
+
+        // 2:1 and 4:2 give the same amounts, but the form must reopen with what was typed.
+        $this->patch(self::BASE."/{$expense->id}", $weighted('shares', 4, 2))->assertSessionHasNoErrors();
+        $this->assertSame([$this->meera->id => 4, $this->kabir->id => 2], $expense->weightMap());
+
+        $this->patch(self::BASE."/{$expense->id}", $weighted('percent', 2500, 7500))->assertSessionHasNoErrors();
+        $this->assertSame([$this->meera->id => 2250, $this->kabir->id => 6750], $expense->shareMap());
+        $this->assertSame([$this->meera->id => 2500, $this->kabir->id => 7500], $expense->weightMap());
+
+        // Back to an equal split: the weights go.
+        $this->patch(self::BASE."/{$expense->id}", $this->dinner())->assertSessionHasNoErrors();
+        $this->assertSame([], $expense->weightMap());
+
+        $this->actingAs($this->ravi)->get(self::BASE."/{$expense->id}")
+            ->assertInertia(fn ($page) => $page->where('expense.shares.0.weight', null));
+    }
+
+    public function test_a_weighted_split_is_only_among_the_group(): void
+    {
+        $this->actingAs($this->ravi)
+            ->postJson(self::BASE."/groups/{$this->trip->id}/expenses", $this->dinner([
+                'split_mode' => 'shares',
+                'participant_ids' => null,
+                'weights' => [['user_id' => $this->asha->id, 'weight' => 1]],
+            ]))
+            ->assertJsonValidationErrors('weights');
+    }
+
     public function test_an_edit_recomputes_the_shares_and_says_who_made_it(): void
     {
         $expense = $this->addDinner();
@@ -215,7 +262,7 @@ class ExpenseLifecycleTest extends TestCase
         $store(['amount' => 0])->assertJsonValidationErrors('amount');
         $store(['amount' => '90.5'])->assertJsonValidationErrors('amount');
         $store(['amount' => Expense::MAX_AMOUNT + 1])->assertJsonValidationErrors('amount');
-        $store(['split_mode' => 'percent'])->assertJsonValidationErrors('split_mode');
+        $store(['split_mode' => 'halves'])->assertJsonValidationErrors('split_mode');
         $this->assertDatabaseCount('mailbox_expenses', 0);
 
         $store(['spent_on' => '2026-11-26', 'paid_by_id' => $this->kabir->id, 'participant_ids' => [$this->meera->id]])->assertRedirect();
@@ -289,7 +336,7 @@ class ExpenseLifecycleTest extends TestCase
             $page->component('MiniApps/Mailbox/Pages/Expenses/Group')
                 ->has('expenses.data', 50)
                 ->where('expenses.data.0.title', 'Meal 1')
-                ->where('expenses.data.0.shares.0', ['user_id' => $this->ravi->id, 'amount' => 5000])
+                ->where('expenses.data.0.shares.0', ['user_id' => $this->ravi->id, 'amount' => 5000, 'weight' => null])
                 ->where('focus', 7)
                 ->where('tab', 'expenses')
                 ->where('activity', null);

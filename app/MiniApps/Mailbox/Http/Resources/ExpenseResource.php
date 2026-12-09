@@ -22,7 +22,7 @@ class ExpenseResource
             'is_settlement' => $expense->is_settlement,
             'paid_by_id' => $expense->paid_by_id,
             'shares' => $expense->shares
-                ->map(fn (ExpenseShare $share): array => ['user_id' => $share->user_id, 'amount' => $share->amount])
+                ->map(fn (ExpenseShare $share): array => ['user_id' => $share->user_id, 'amount' => $share->amount, 'weight' => $share->weight])
                 ->all(),
             'created_by_id' => $expense->created_by_id,
             'updated_by_id' => $expense->updated_by_id,

@@ -213,6 +213,15 @@ export default function ExpensesShow({
                                                 )}
                                                 <span className="mailbox-expense-row-main">
                                                     {Who(share.user_id)}
+                                                    {share.weight !== null && (
+                                                        <span className="mailbox-expense-quiet">
+                                                            {' · '}
+                                                            {expense.split_mode ===
+                                                            'percent'
+                                                                ? `${share.weight / 100}%`
+                                                                : `${share.weight} ${share.weight === 1 ? 'share' : 'shares'}`}
+                                                        </span>
+                                                    )}
                                                 </span>
                                                 <span className="mailbox-expense-amount">
                                                     {formatMoney(share.amount)}

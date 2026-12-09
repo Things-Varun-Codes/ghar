@@ -25,6 +25,13 @@ import {
 } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import type { ExpenseCategory } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import {
+    parseWeight,
+    weightedPreview,
+    weightInput,
+    WHOLE_PERCENT,
+} from '@/MiniApps/Mailbox/lib/expenseWeights';
+import type { WeightedMode } from '@/MiniApps/Mailbox/lib/expenseWeights';
+import {
     formatMoney,
     leftToAssign,
     moneyInput,
@@ -38,7 +45,7 @@ import SubmitButton from '@/Shell/Components/SubmitButton';
 import LinkableIcon from '@/Shell/linkables/LinkableIcon';
 import type { Person } from '@/types/person';
 
-type SplitMode = 'equal' | 'exact';
+type SplitMode = 'equal' | 'exact' | WeightedMode;
 
 export type ExpensePayload = {
     id: number;
@@ -52,7 +59,8 @@ export type ExpensePayload = {
     notes: string | null;
     is_settlement: boolean;
     paid_by_id: number;
-    shares: { user_id: number; amount: number }[];
+    /* weight: what was typed in a shares or percent split (percent in hundredths). */
+    shares: { user_id: number; amount: number; weight: number | null }[];
     created_by_id: number;
     updated_by_id: number | null;
     created_at: string;
@@ -82,6 +90,8 @@ type FormShape = {
     participant_ids: number[];
     /* What each person owes in an exact split, as typed, by user id. */
     shares: Record<string, string>;
+    /* Each person's shares or percent in a weighted split, as typed, by user id. */
+    weights: Record<string, string>;
 };
 
 const TITLE_MAX = 120;
@@ -111,7 +121,14 @@ const SHOWN_FIELDS = [
     'paid_by_id',
     'participant_ids',
     'shares',
+    'weights',
 ];
+
+function isWeighted(mode: SplitMode): mode is WeightedMode {
+    return mode === 'shares' || mode === 'percent';
+}
+
+const percentText = (hundredths: number) => `${hundredths / 100}%`;
 
 function errorFor(
     errors: Partial<Record<string, string>>,
@@ -167,6 +184,20 @@ export default function ExpenseSheet({
                 moneyInput(share.amount),
             ]),
         ),
+        weights: Object.fromEntries(
+            (expense?.shares ?? []).flatMap((share) =>
+                share.weight !== null &&
+                expense &&
+                isWeighted(expense.split_mode)
+                    ? [
+                          [
+                              String(share.user_id),
+                              weightInput(share.weight, expense.split_mode),
+                          ],
+                      ]
+                    : [],
+            ),
+        ),
     });
     const { data, setData, processing, errors } = form;
 
@@ -185,6 +216,28 @@ export default function ExpenseSheet({
     const typed = members.map((member) => data.shares[member.id] ?? '');
     const shares = typed.map(parseMoney);
     const left = leftToAssign(total, shares);
+    const weighted = isWeighted(data.split_mode);
+    const weights = weighted
+        ? members.map((member) =>
+              parseWeight(
+                  data.weights[member.id] ?? '',
+                  data.split_mode as WeightedMode,
+              ),
+          )
+        : [];
+    const badWeight = weights.some((weight) => weight === null);
+    const weightSum = weights.reduce<number>(
+        (sum, weight) => sum + (weight ?? 0),
+        0,
+    );
+    const preview = total
+        ? weightedPreview(
+              total,
+              weights.map((weight) => weight ?? 0),
+          )
+        : null;
+    const percentLeft =
+        data.split_mode === 'percent' ? WHOLE_PERCENT - weightSum : null;
     const unreadable = typed.some(
         (text, index) => text.trim() !== '' && shares[index] === null,
     );
@@ -209,15 +262,25 @@ export default function ExpenseSheet({
         ? 'Enter the amount.'
         : data.title.trim() === ''
           ? 'Say what it was for.'
-          : !exact
-            ? data.participant_ids.length === 0
-                ? 'Choose who shares it.'
-                : null
-            : unreadable
-              ? 'Check what each person owes.'
-              : left !== 0
-                ? 'Make the amounts add up to the total.'
-                : null;
+          : weighted
+            ? badWeight
+                ? data.split_mode === 'percent'
+                    ? 'Check each percentage.'
+                    : 'Use whole shares, up to 1000.'
+                : weightSum === 0
+                  ? 'Give at least one person a share.'
+                  : percentLeft !== null && percentLeft !== 0
+                    ? 'Make the percentages add up to 100%.'
+                    : null
+            : !exact
+              ? data.participant_ids.length === 0
+                  ? 'Choose who shares it.'
+                  : null
+              : unreadable
+                ? 'Check what each person owes.'
+                : left !== 0
+                  ? 'Make the amounts add up to the total.'
+                  : null;
     const busy = processing || deleting;
     const disabled = busy || hint !== null;
 
@@ -236,15 +299,28 @@ export default function ExpenseSheet({
             split_mode: values.split_mode,
             category: categoryKey,
             notes: values.notes.trim() || null,
-            ...(exact
+            ...(weighted
                 ? {
-                      shares: members.flatMap((member, index) =>
-                          shares[index]
-                              ? [{ user_id: member.id, amount: shares[index] }]
+                      weights: members.flatMap((member, index) =>
+                          weights[index]
+                              ? [{ user_id: member.id, weight: weights[index] }]
                               : [],
                       ),
                   }
-                : { participant_ids: values.participant_ids }),
+                : exact
+                  ? {
+                        shares: members.flatMap((member, index) =>
+                            shares[index]
+                                ? [
+                                      {
+                                          user_id: member.id,
+                                          amount: shares[index],
+                                      },
+                                  ]
+                                : [],
+                        ),
+                    }
+                  : { participant_ids: values.participant_ids }),
         }));
 
         const options = {
@@ -408,9 +484,24 @@ export default function ExpenseSheet({
                 <RadioGroup
                     aria-labelledby={splitLabelId}
                     value={data.split_mode}
-                    onValueChange={(mode) =>
-                        setData('split_mode', mode as SplitMode)
-                    }
+                    onValueChange={(value) => {
+                        const mode = value as SplitMode;
+
+                        // A share typed as "2" means something else as a percent: start over.
+                        setData({
+                            ...data,
+                            split_mode: mode,
+                            weights:
+                                mode === 'shares'
+                                    ? Object.fromEntries(
+                                          members.map((member) => [
+                                              String(member.id),
+                                              '1',
+                                          ]),
+                                      )
+                                    : {},
+                        });
+                    }}
                     className="flex flex-wrap gap-x-6 gap-y-0"
                 >
                     <label className="mailbox-check-label">
@@ -421,10 +512,79 @@ export default function ExpenseSheet({
                         <RadioGroupItem value="exact" />
                         By exact amounts
                     </label>
+                    <label className="mailbox-check-label">
+                        <RadioGroupItem value="shares" />
+                        By shares
+                    </label>
+                    <label className="mailbox-check-label">
+                        <RadioGroupItem value="percent" />
+                        By percentage
+                    </label>
                 </RadioGroup>
             </div>
 
-            {exact ? (
+            {weighted ? (
+                <fieldset className="mailbox-recipients">
+                    <legend className="mailbox-recipients-legend">
+                        {data.split_mode === 'percent'
+                            ? 'What percentage each person pays'
+                            : 'How many shares each person pays'}
+                    </legend>
+                    <div className="mailbox-expense-shares">
+                        {members.map((member, index) => (
+                            <label
+                                key={member.id}
+                                className="mailbox-expense-share"
+                            >
+                                <span className="mailbox-expense-share-who">
+                                    <PersonAvatar person={member} size={24} />
+                                    {member.id === viewerId
+                                        ? 'You'
+                                        : member.name}
+                                    {preview && weights[index] ? (
+                                        <span className="mailbox-field-helper tabular-nums">
+                                            {formatMoney(preview[index])}
+                                        </span>
+                                    ) : null}
+                                </span>
+                                <Input
+                                    type="text"
+                                    inputMode={
+                                        data.split_mode === 'percent'
+                                            ? 'decimal'
+                                            : 'numeric'
+                                    }
+                                    autoComplete="off"
+                                    aria-label={`${member.id === viewerId ? 'Your' : `${member.name}'s`} ${data.split_mode === 'percent' ? 'percentage' : 'shares'}`}
+                                    value={data.weights[member.id] ?? ''}
+                                    onChange={(e) =>
+                                        setData('weights', {
+                                            ...data.weights,
+                                            [member.id]: e.target.value,
+                                        })
+                                    }
+                                    placeholder="0"
+                                    className="mailbox-field tabular-nums"
+                                />
+                            </label>
+                        ))}
+                    </div>
+                    {percentLeft !== null && !badWeight && (
+                        <p className="mailbox-field-helper" aria-live="polite">
+                            {percentLeft === 0
+                                ? 'Adds up to 100%.'
+                                : percentLeft > 0
+                                  ? `${percentText(percentLeft)} left to assign.`
+                                  : `${percentText(-percentLeft)} over 100%.`}
+                        </p>
+                    )}
+                    {errorFor(errors, 'weights') && (
+                        <FieldError className="mailbox-field-error">
+                            {errorFor(errors, 'weights')}
+                        </FieldError>
+                    )}
+                </fieldset>
+            ) : exact ? (
                 <fieldset className="mailbox-recipients">
                     <legend className="mailbox-recipients-legend">
                         What each person owes
