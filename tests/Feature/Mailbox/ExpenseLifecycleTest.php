@@ -388,6 +388,35 @@ class ExpenseLifecycleTest extends TestCase
         }
     }
 
+    public function test_the_list_filters_by_who_paid_with_category_and_sorts_by_amount(): void
+    {
+        $this->addDinner(['title' => 'Thali', 'amount' => 6000, 'category' => 'eating-out']);
+        $this->addDinner(['title' => 'Vegetables', 'amount' => 9000, 'category' => 'groceries']);
+        $this->addDinner(['title' => 'Chai', 'amount' => 300, 'paid_by_id' => $this->meera->id, 'category' => 'eating-out']);
+        $this->actingAs($this->meera)->post(self::BASE."/groups/{$this->trip->id}/settlements", [
+            'from_id' => $this->meera->id, 'to_id' => $this->ravi->id, 'amount' => 3000,
+        ])->assertSessionHasNoErrors();
+        $titles = fn (string $query) => $this->actingAs($this->kabir)->get(self::BASE."/groups/{$this->trip->id}{$query}");
+        $listed = fn (array $want) => fn ($rows) => collect($rows)->pluck('title')->all() === $want;
+
+        $titles('?sort=largest')->assertInertia(fn ($page) => $page
+            ->where('sort', 'largest')
+            ->where('payers', [$this->ravi->id, $this->meera->id])
+            ->where('expenses.data', $listed(['Vegetables', 'Thali', 'Payment', 'Chai'])));
+        $titles('?sort=smallest')->assertInertia(fn ($page) => $page->where('expenses.data', $listed(['Chai', 'Payment', 'Thali', 'Vegetables'])));
+
+        // A repayment was paid by someone too.
+        $titles("?paid_by={$this->meera->id}")->assertInertia(fn ($page) => $page
+            ->where('paid_by', $this->meera->id)
+            ->where('expenses.data', $listed(['Payment', 'Chai'])));
+        $titles("?paid_by={$this->ravi->id}&category=eating-out")->assertInertia(fn ($page) => $page->where('expenses.data', $listed(['Thali'])));
+
+        // Someone who paid for nothing here, or no one at all, shows everything.
+        foreach (["?paid_by={$this->kabir->id}", '?paid_by=x'] as $query) {
+            $titles($query)->assertInertia(fn ($page) => $page->where('paid_by', null)->has('expenses.data', 4));
+        }
+    }
+
     public function test_the_group_totals_leave_out_repayments_and_deleted_expenses(): void
     {
         $this->addDinner();

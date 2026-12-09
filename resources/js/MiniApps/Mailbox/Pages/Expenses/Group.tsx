@@ -5,6 +5,7 @@ import {
     Plus,
     ReceiptText,
     StickyNote,
+    UserRound,
 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 
@@ -62,6 +63,9 @@ type Props = {
     used_categories: string[];
     /* A key, "none" or null for all. */
     category: string | null;
+    /* Who paid for anything here, by user id: what the paid-by filter offers. */
+    payers: number[];
+    paid_by: number | null;
     /* Minor units: what the group spent, repayments aside, and the viewer's share of it. */
     totals: { spent: number; yours: number };
     /* Each person's balance in the group: positive when they are owed. */
@@ -78,6 +82,8 @@ const ALL = 'all';
 const SORT_ITEMS = [
     { key: 'recent', label: 'Newest first' },
     { key: 'oldest', label: 'Oldest first' },
+    { key: 'largest', label: 'Largest first' },
+    { key: 'smallest', label: 'Smallest first' },
 ];
 
 /* The viewer's part of one expense. What they owe overall is the slip's to say, not a line's. */
@@ -122,6 +128,8 @@ export default function ExpensesGroup({
     categories,
     used_categories: usedCategories,
     category: categoryFilter,
+    payers,
+    paid_by: paidBy,
     nets,
     totals,
     suggestions,
@@ -481,7 +489,8 @@ export default function ExpensesGroup({
                         {tab === 'expenses' &&
                         (expenses.data.length > 0 ||
                             q ||
-                            categoryFilter !== null) ? (
+                            categoryFilter !== null ||
+                            paidBy !== null) ? (
                             <ListNavBand
                                 navigating={navigation.navigating}
                                 sort={sort}
@@ -494,37 +503,77 @@ export default function ExpensesGroup({
                                 onSearch={(value) =>
                                     navigation.navigate({ q: value })
                                 }
-                                filter={categoryFilter ?? ALL}
-                                filterLabel="Category"
-                                filterItems={
-                                    usedCategories.length > 0
+                                filters={[
+                                    ...(usedCategories.length > 0
                                         ? [
                                               {
-                                                  key: ALL,
-                                                  label: 'All categories',
-                                              },
-                                              ...categories
-                                                  .filter((item) =>
-                                                      usedCategories.includes(
-                                                          item.key,
-                                                      ),
-                                                  )
-                                                  .map(({ key, label }) => ({
-                                                      key,
-                                                      label,
-                                                  })),
-                                              {
-                                                  key: 'none',
-                                                  label: 'No category',
+                                                  label: 'Category',
+                                                  value: categoryFilter ?? ALL,
+                                                  items: [
+                                                      {
+                                                          key: ALL,
+                                                          label: 'All categories',
+                                                      },
+                                                      ...categories
+                                                          .filter((item) =>
+                                                              usedCategories.includes(
+                                                                  item.key,
+                                                              ),
+                                                          )
+                                                          .map(
+                                                              ({
+                                                                  key,
+                                                                  label,
+                                                              }) => ({
+                                                                  key,
+                                                                  label,
+                                                              }),
+                                                          ),
+                                                      {
+                                                          key: 'none',
+                                                          label: 'No category',
+                                                      },
+                                                  ],
+                                                  onSelect: (key: string) =>
+                                                      navigation.navigate({
+                                                          category:
+                                                              key === ALL
+                                                                  ? undefined
+                                                                  : key,
+                                                      }),
                                               },
                                           ]
-                                        : undefined
-                                }
-                                onFilterSelect={(key) =>
-                                    navigation.navigate({
-                                        category: key === ALL ? undefined : key,
-                                    })
-                                }
+                                        : []),
+                                    ...(payers.length > 1 || paidBy !== null
+                                        ? [
+                                              {
+                                                  label: 'Paid by',
+                                                  icon: UserRound,
+                                                  value:
+                                                      paidBy === null
+                                                          ? ALL
+                                                          : String(paidBy),
+                                                  items: [
+                                                      {
+                                                          key: ALL,
+                                                          label: 'Anyone',
+                                                      },
+                                                      ...payers.map((id) => ({
+                                                          key: String(id),
+                                                          label: Who(id),
+                                                      })),
+                                                  ],
+                                                  onSelect: (key: string) =>
+                                                      navigation.navigate({
+                                                          paid_by:
+                                                              key === ALL
+                                                                  ? undefined
+                                                                  : key,
+                                                      }),
+                                              },
+                                          ]
+                                        : []),
+                                ]}
                             />
                         ) : null}
 
@@ -541,11 +590,12 @@ export default function ExpensesGroup({
                                 noMatchesNoun="expenses"
                                 noMatchesBody="Try another word, or clear the search to see everything."
                                 empty={
-                                    categoryFilter !== null ? (
+                                    categoryFilter !== null ||
+                                    paidBy !== null ? (
                                         <EmptyState
                                             icon={ReceiptText}
-                                            title="Nothing here in this category."
-                                            body="Choose All categories to see every expense."
+                                            title="Nothing matches these filters."
+                                            body="Choose All categories or Anyone to see more."
                                         />
                                     ) : (
                                         <EmptyState

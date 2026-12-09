@@ -118,17 +118,28 @@ class ExpensesController
         // A category, or "none" for the expenses with none: either way, repayments drop out.
         $category = $request->query('category');
         $category = $category === 'none' || in_array($category, $used, true) ? $category : null;
+        // Whoever paid for something here, repayments included.
+        $payers = Expense::query()->where('group_id', $group->id)->distinct()->orderBy('paid_by_id')->pluck('paid_by_id')->all();
+        $paidBy = $request->query('paid_by');
+        $paidBy = is_string($paidBy) && ctype_digit($paidBy) && in_array((int) $paidBy, $payers, true) ? (int) $paidBy : null;
         $expenses = Expense::query()->where('group_id', $group->id)->with('shares')
             ->when($category === 'none', fn ($query) => $query->whereNull('category')->where('is_settlement', false))
-            ->when($category !== null && $category !== 'none', fn ($query) => $query->where('category', $category));
+            ->when($category !== null && $category !== 'none', fn ($query) => $query->where('category', $category))
+            ->when($paidBy !== null, fn ($query) => $query->where('paid_by_id', $paidBy));
 
         return Inertia::render('MiniApps/Mailbox/Pages/Expenses/Group', [
-            ...ListPage::make($request, $expenses, ListPage::chronological('spent_on'))
+            ...ListPage::make($request, $expenses, [
+                ...ListPage::chronological('spent_on'),
+                'largest' => [['amount', 'desc'], ['id', 'desc']],
+                'smallest' => [['amount', 'asc'], ['id', 'asc']],
+            ])
                 ->searchable(['title', 'notes'])
                 ->props('expenses', 50, fn (Expense $expense): array => app(ExpenseResource::class)($expense)),
             'categories' => ExpenseCategory::forPage(),
             'used_categories' => $used,
             'category' => $category,
+            'payers' => $payers,
+            'paid_by' => $paidBy,
             'group' => [
                 ...self::group($group),
                 'can' => self::abilities($group, $nets, $group->expenses()->withTrashed()->exists()),

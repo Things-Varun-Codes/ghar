@@ -1,4 +1,5 @@
 import { ArrowDownUp, ListFilter, Search, X } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -16,6 +17,15 @@ import Toolbar from '@/Shell/Components/Toolbar';
 
 export type SortItem = ChoiceItem;
 
+/* Narrows the list one way; its first item is everything. */
+export type ListNavFilter = {
+    label: string;
+    icon?: LucideIcon;
+    value?: string;
+    items: ChoiceItem[];
+    onSelect: (key: string) => void;
+};
+
 export type ListNavBandProps = {
     count?: ReactNode;
     /**
@@ -32,11 +42,7 @@ export type ListNavBandProps = {
     searchPlaceholder?: string;
     onSearch: (value: string | undefined) => void;
     tabs?: ReactNode;
-    /* Narrows the list to one kind of row; the first item is everything. */
-    filter?: string;
-    filterLabel?: string;
-    filterItems?: ChoiceItem[];
-    onFilterSelect?: (key: string) => void;
+    filters?: ListNavFilter[];
 };
 
 export default function ListNavBand({
@@ -49,10 +55,7 @@ export default function ListNavBand({
     searchPlaceholder,
     onSearch,
     tabs,
-    filter,
-    filterLabel = 'Filter',
-    filterItems,
-    onFilterSelect,
+    filters = [],
 }: ListNavBandProps) {
     const [searchValue, setSearchValue] = useState(query ?? '');
     const searchInput = useRef<HTMLInputElement>(null);
@@ -147,16 +150,16 @@ export default function ListNavBand({
         />
     ) : null;
 
-    const filterNode =
-        filterItems && onFilterSelect ? (
-            <ChoiceMenu
-                label={filterLabel}
-                icon={ListFilter}
-                value={filter ?? filterItems[0]?.key ?? ''}
-                items={filterItems}
-                onSelect={onFilterSelect}
-            />
-        ) : null;
+    const filterNodes = filters.map((filter) => (
+        <ChoiceMenu
+            key={filter.label}
+            label={filter.label}
+            icon={filter.icon ?? ListFilter}
+            value={filter.value ?? filter.items[0]?.key ?? ''}
+            items={filter.items}
+            onSelect={filter.onSelect}
+        />
+    ));
 
     return (
         <>
@@ -181,10 +184,10 @@ export default function ListNavBand({
                     ) : null
                 }
                 controls={
-                    searchNode || filterNode || sortNode ? (
+                    searchNode || filterNodes.length > 0 || sortNode ? (
                         <div className="list-nav-band-controls">
                             {searchNode}
-                            {filterNode}
+                            {filterNodes}
                             {sortNode}
                         </div>
                     ) : null
