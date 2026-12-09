@@ -27,6 +27,7 @@ class ExpenseResource
                 'is_pdf' => str_ends_with($expense->receipt_key, '.pdf'),
             ],
             'is_settlement' => $expense->is_settlement,
+            'refund_of_id' => $expense->refund_of_id,
             'paid_by_id' => $expense->paid_by_id,
             'shares' => $expense->shares
                 ->map(fn (ExpenseShare $share): array => ['user_id' => $share->user_id, 'amount' => $share->amount, 'weight' => $share->weight])

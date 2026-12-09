@@ -83,10 +83,23 @@ class ExpenseLedger
                 self::refuse('expense', 'A payment can\'t be edited. Delete it and record it again.');
             }
 
+            if ($expense->isRefund()) {
+                self::refuse('expense', 'A refund can\'t be edited. Delete it and add it again.');
+            }
+
             self::assertMembers($group, $input, $expense);
 
             $before = self::snapshot($expense, $expense->shareMap(), $expense->weightMap());
             $shares = self::split($input, $expense->id);
+
+            // Nobody's share can drop below what has already come back to them.
+            $was = $before['shares'];
+            foreach ($expense->refundable() as $userId => $left) {
+                $back = $was[$userId] - $left;
+                if ($back > 0 && ($shares[$userId] ?? 0) < $back) {
+                    self::refuse('amount', 'Some of this has come back already, so no one\'s share can be less than their refund.');
+                }
+            }
             $expense->fill(self::fields($input));
             $expense->receipt_key = $input['receipt_key'] ?? ($input['remove_receipt'] ? null : $expense->receipt_key);
             $after = self::snapshot($expense, $shares, $input['weights']);
@@ -98,6 +111,11 @@ class ExpenseLedger
             $expense->updated_by_id = $actor->id;
             $expense->save();
             $expense->writeShares($shares, $input['weights']);
+            // Refunds read as their expense: same name and category, deleted ones too.
+            Expense::withTrashed()->where('refund_of_id', $expense->id)->update([
+                'title' => self::refundTitle($expense),
+                'category' => $expense->category?->value,
+            ]);
 
             $changed = array_keys(array_filter($after, fn (mixed $value, string $key): bool => $value !== $before[$key], ARRAY_FILTER_USE_BOTH));
 
@@ -120,6 +138,9 @@ class ExpenseLedger
             $expense->deleted_by_id = $actor->id;
             $expense->save();
             $expense->delete();
+            // Its refunds go with it, at the very same time, which is how restoring tells them
+            // from one deleted on its own earlier.
+            $expense->refunds()->update(['deleted_at' => $expense->deleted_at, 'deleted_by_id' => $actor->id]);
 
             ExpenseActivity::log($group->id, $actor, 'expense.deleted', $expense->id, self::logged(self::snapshot($expense, $expense->shareMap(), $expense->weightMap())));
         });
@@ -140,11 +161,98 @@ class ExpenseLedger
                 self::refuse('expense', 'Someone on this expense is no longer in the group.');
             }
 
+            if ($expense->isRefund()) {
+                $of = Expense::withTrashed()->whereKey($expense->refund_of_id)->lockForUpdate()->firstOrFail();
+
+                if ($of->trashed()) {
+                    self::refuse('expense', 'The expense this refund belongs to is deleted. Restore that first.');
+                }
+
+                $left = $of->refundable();
+                foreach ($shares as $userId => $share) {
+                    if (-$share > ($left[$userId] ?? 0)) {
+                        self::refuse('expense', 'Other refunds have since brought back more of it, so this one no longer fits.');
+                    }
+                }
+            }
+
+            $cascaded = Expense::onlyTrashed()->where('refund_of_id', $expense->id)->where('deleted_at', $expense->deleted_at);
+            $cascaded->update(['deleted_at' => null, 'deleted_by_id' => null]);
+
             $expense->deleted_by_id = null;
             $expense->restore();
 
             ExpenseActivity::log($group->id, $actor, 'expense.restored', $expense->id, self::logged(self::snapshot($expense, $shares, $expense->weightMap())));
         });
+    }
+
+    /**
+     * Money that came back for an expense, in full or in part. It goes back to the people who
+     * shared it, in proportion to what each still has to get back, or only to the people chosen;
+     * nobody gets back more than their share, so all the refunds together never pass the cost.
+     *
+     * @param  array{amount: int, received_by_id: int, spent_on: string, notes: string|null, user_ids: list<int>|null}  $input
+     */
+    public function refund(Expense $of, User $actor, array $input): Expense
+    {
+        [$refund, $shares] = $this->locked($of->group_id, function (ExpenseGroup $group) use ($of, $actor, $input): array {
+            // Again under the lock: the gate ran before it, and they may have been removed since.
+            abort_unless($group->hasMember($actor), 403);
+            $of = Expense::withTrashed()->whereKey($of->id)->lockForUpdate()->firstOrFail();
+
+            if ($of->trashed() || $of->is_settlement || $of->isRefund()) {
+                self::refuse('amount', 'Only an expense can have money come back.');
+            }
+
+            if ($input['spent_on'] < $of->spent_on->toDateString()) {
+                self::refuse('spent_on', 'It can\'t have come back before it was spent.');
+            }
+
+            // Former members stay on it: a full refund has to reach everyone who shared it.
+            $people = [...$group->activeMemberIds(), $of->paid_by_id, ...array_keys($of->shareMap())];
+            if (! in_array($input['received_by_id'], $people, true)) {
+                self::refuse('received_by_id', 'Whoever got it back must be in this group.');
+            }
+
+            $left = array_filter($of->refundable(), fn (int $amount): bool => $amount > 0);
+            if ($input['user_ids'] !== null) {
+                if (array_diff($input['user_ids'], array_keys($left)) !== []) {
+                    self::refuse('user_ids', 'Choose people with some of their share still to come back.');
+                }
+                $left = array_intersect_key($left, array_flip($input['user_ids']));
+            }
+
+            if ($left === [] || $input['amount'] > array_sum($left)) {
+                self::refuse('amount', $left === []
+                    ? 'All of it has come back already.'
+                    : 'That\'s more than is left to come back.');
+            }
+
+            $refund = new Expense([
+                'title' => self::refundTitle($of),
+                'amount' => -$input['amount'],
+                'spent_on' => $input['spent_on'],
+                'split_mode' => Expense::SPLIT_EXACT,
+                'paid_by_id' => $input['received_by_id'],
+                'category' => $of->category?->value,
+                'notes' => $input['notes'],
+            ]);
+            $refund->group_id = $group->id;
+            $refund->created_by_id = $actor->id;
+            $refund->refund_of_id = $of->id;
+            $refund->save();
+
+            $shares = array_map(fn (int $share): int => -$share, ExpenseMath::weightedShares($input['amount'], $left, $refund->id));
+            $refund->writeShares(array_filter($shares));
+
+            ExpenseActivity::log($group->id, $actor, 'refund.recorded', $refund->id, self::logged(self::snapshot($refund, array_filter($shares))));
+
+            return [$refund, $shares];
+        });
+
+        $this->tell([$refund->paid_by_id, ...array_keys(array_filter($shares))], $actor, $refund, "{$actor->firstName()} added money that came back");
+
+        return $refund;
     }
 
     /** A repayment recorded inside one group. */
@@ -205,6 +313,11 @@ class ExpenseLedger
         $this->tell([$other->id], $viewer, $payments[0], "{$viewer->firstName()} recorded a payment");
 
         return $payments;
+    }
+
+    private static function refundTitle(Expense $of): string
+    {
+        return "Refund for {$of->title}";
     }
 
     public static function refuse(string $field, string $message): never

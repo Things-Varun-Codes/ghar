@@ -88,9 +88,11 @@ class ExpensesController
         Gate::authorize('view', $expense);
 
         $group = $expense->group;
-        $expense->load('shares');
-        $everyone = self::onTheBooks($group, $household, [$expense->paid_by_id, ...$expense->shares->pluck('user_id')->all()]);
+        $expense->load('shares', 'refunds.shares', 'refundOf');
+        $named = [$expense->paid_by_id, ...$expense->shares->pluck('user_id')->all(), ...$expense->refunds->pluck('paid_by_id')->all()];
+        $everyone = self::onTheBooks($group, $household, $named);
         $open = $group->archived_at === null;
+        $refundable = $expense->is_settlement || $expense->isRefund() || $expense->trashed() ? [] : $expense->refundable();
 
         return Inertia::render('MiniApps/Mailbox/Pages/Expenses/Show', [
             'expense' => app(ExpenseResource::class)($expense),
@@ -100,10 +102,15 @@ class ExpensesController
             'household' => $everyone->map(fn (User $member): array => Person::short($member))->all(),
             'categories' => ExpenseCategory::forPage(),
             'activity' => self::activity($group, $expense),
+            'refund_of' => $expense->refundOf === null ? null : ['id' => $expense->refundOf->id, 'title' => $expense->refundOf->title],
+            'refunds' => $expense->refunds->sortBy([['spent_on', 'asc'], ['id', 'asc']])->map(app(ExpenseResource::class))->values()->all(),
+            // Minor units each person who shared it can still get back.
+            'refundable' => array_map(fn (int $userId, int $amount): array => ['user_id' => $userId, 'amount' => $amount], array_keys($refundable), $refundable),
             'can' => [
-                // A repayment is deleted and recorded again, never edited.
-                'edit' => $open && ! $expense->trashed() && ! $expense->is_settlement,
+                // A repayment or a refund is deleted and recorded again, never edited.
+                'edit' => $open && ! $expense->trashed() && ! $expense->is_settlement && ! $expense->isRefund(),
                 'delete' => $open && ! $expense->trashed(),
+                'refund' => $open && array_sum($refundable) > 0,
             ],
         ]);
     }
@@ -256,6 +263,32 @@ class ExpensesController
         $ledger->restore($expense, $request->user());
 
         FlashToast::success($expense->is_settlement ? 'Payment restored.' : 'Expense restored.');
+
+        return redirect()->back();
+    }
+
+    public function refund(Request $request, Expense $expense, ExpenseLedger $ledger): RedirectResponse
+    {
+        Gate::authorize('view', $expense);
+
+        $data = $request->validate([
+            'amount' => ['required', 'integer', 'min:1', 'max:'.Expense::MAX_AMOUNT],
+            'received_by_id' => ['required', 'integer'],
+            'spent_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.Region::today()->toDateString()],
+            'notes' => ['nullable', 'string', 'max:'.Expense::NOTES_MAX],
+            'user_ids' => ['nullable', 'array', 'min:1'],
+            'user_ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $ledger->refund($expense, $request->user(), [
+            'amount' => (int) $data['amount'],
+            'received_by_id' => (int) $data['received_by_id'],
+            'spent_on' => $data['spent_on'],
+            'notes' => $data['notes'] ?? null,
+            'user_ids' => isset($data['user_ids']) ? array_map(intval(...), $data['user_ids']) : null,
+        ]);
+
+        FlashToast::success('Refund added.');
 
         return redirect()->back();
     }

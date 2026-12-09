@@ -86,6 +86,7 @@ Route::prefix('apps/our-exchange')->name('apps.our-exchange.')->group(function (
 
             Route::post('/groups/{group}/expenses', [ExpensesController::class, 'store'])->name('store');
             Route::post('/groups/{group}/settlements', [ExpensesController::class, 'settle'])->name('settlements.store');
+            Route::post('/{expense}/refunds', [ExpensesController::class, 'refund'])->whereNumber('expense')->name('refunds.store');
             Route::post('/settle/{user}', [ExpensesController::class, 'settleWith'])->name('settle');
 
             Route::patch('/{expense}', [ExpensesController::class, 'update'])->whereNumber('expense')->name('update');

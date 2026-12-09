@@ -39,7 +39,9 @@ final class ExpenseSpending
     {
         $today = Region::today();
         $spent = fn (): Builder => Expense::query()->where('group_id', $group->id)->where('is_settlement', false);
-        $first = $spent()->min('spent_on');
+        // A refund counts on the day its expense was spent, so a month never goes below nothing.
+        $day = 'coalesce((select p.spent_on from mailbox_expenses p where p.id = mailbox_expenses.refund_of_id), mailbox_expenses.spent_on)';
+        $first = $spent()->toBase()->selectRaw("min({$day}) as first")->value('first');
         $earliest = $first === null ? $today : CarbonImmutable::parse($first);
 
         // Each earlier year with spending gets its own choice; this year is "This year".
@@ -66,11 +68,11 @@ final class ExpenseSpending
 
         $months = ($to->year - $from->year) * 12 + $to->month - $from->month + 1;
         $bucket = $from->diffInDays($to) < 31 ? 'day' : ($months <= self::MONTHS_BY_MONTH ? 'month' : 'year');
-        $inRange = fn (): Builder => $spent()->whereBetween('spent_on', [$from->toDateString(), $to->toDateString()]);
+        $inRange = fn (): Builder => $spent()->whereRaw("{$day} between ? and ?", [$from->toDateString(), $to->toDateString()]);
         $format = ['day' => 'YYYY-MM-DD', 'month' => 'YYYY-MM', 'year' => 'YYYY'][$bucket];
 
         $sums = $inRange()->toBase()
-            ->selectRaw("to_char(spent_on, '{$format}') as period, sum(amount)::bigint as amount")
+            ->selectRaw("to_char({$day}, '{$format}') as period, sum(amount)::bigint as amount")
             ->groupBy('period')->pluck('amount', 'period');
 
         $overTime = [];
@@ -100,7 +102,8 @@ final class ExpenseSpending
             'total' => (int) $inRange()->sum('amount'),
             'yours' => (int) ExpenseShare::query()->whereIn('expense_id', $inRange()->select('id'))->where('user_id', $viewer->id)->sum('amount'),
             'over_time' => $overTime,
-            'categories' => $inRange()->toBase()->groupBy('category')->selectRaw('category, sum(amount)::bigint as amount')
+            // A category whose spending all came back drops out rather than showing 0%.
+            'categories' => $inRange()->toBase()->groupBy('category')->selectRaw('category, sum(amount)::bigint as amount')->havingRaw('sum(amount) <> 0')
                 ->orderByDesc('amount')->orderBy('category')->get()
                 ->map(fn (object $row): array => ['key' => $row->category, 'amount' => (int) $row->amount])->all(),
         ];

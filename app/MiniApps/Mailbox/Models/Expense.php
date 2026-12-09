@@ -17,8 +17,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
 /**
- * One thing paid for, or one repayment (is_settlement: paid_by paid, the single share received).
- * `amount` and every share are whole minor units; the shares always add up to the amount.
+ * One thing paid for, one repayment (is_settlement: paid_by paid, the single share received), or
+ * money that came back for an expense (refund_of_id: paid_by received it; the amount and shares
+ * are negative, so every sum over expenses already takes it off). `amount` and every share are
+ * whole minor units; the shares always add up to the amount.
  *
  * @property int $id
  * @property int $group_id
@@ -33,11 +35,14 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $notes
  * @property string|null $receipt_key Object key on the media disk; set by the server only, never from input
  * @property bool $is_settlement
+ * @property int|null $refund_of_id
  * @property CarbonImmutable|null $deleted_at
  * @property int|null $deleted_by_id
  * @property CarbonImmutable $created_at
  * @property-read ExpenseGroup $group
  * @property-read Collection<int, ExpenseShare> $shares
+ * @property-read Expense|null $refundOf
+ * @property-read Collection<int, Expense> $refunds
  */
 #[Fillable(['title', 'amount', 'spent_on', 'split_mode', 'paid_by_id', 'category', 'notes'])]
 class Expense extends Model
@@ -98,6 +103,44 @@ class Expense extends Model
     public function group(): BelongsTo
     {
         return $this->belongsTo(ExpenseGroup::class, 'group_id');
+    }
+
+    /** @return BelongsTo<Expense, $this> */
+    public function refundOf(): BelongsTo
+    {
+        return $this->belongsTo(Expense::class, 'refund_of_id');
+    }
+
+    /** @return HasMany<Expense, $this> */
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Expense::class, 'refund_of_id');
+    }
+
+    public function isRefund(): bool
+    {
+        return $this->refund_of_id !== null;
+    }
+
+    /**
+     * What each person can still get back: their share less what live refunds have returned.
+     *
+     * @return array<int, int> user id => minor units, in id order
+     */
+    public function refundable(): array
+    {
+        $back = ExpenseShare::query()
+            ->whereIn('expense_id', $this->refunds()->select('id'))
+            ->groupBy('user_id')
+            ->selectRaw('user_id, -sum(amount)::bigint as back')
+            ->pluck('back', 'user_id');
+
+        $left = [];
+        foreach ($this->shareMap() as $userId => $share) {
+            $left[$userId] = $share - (int) ($back[$userId] ?? 0);
+        }
+
+        return $left;
     }
 
     /** @return HasMany<ExpenseShare, $this> */
