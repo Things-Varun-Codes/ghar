@@ -329,16 +329,38 @@ class ExpenseLifecycleTest extends TestCase
         $this->get(self::BASE."/groups/{$this->trip->id}")
             ->assertInertia(fn ($page) => $page
                 ->where('expenses.data.0.category', 'eating-out')
-                ->where('categories.0', ['key' => 'eating-out', 'label' => 'Eating out', 'icon' => 'utensils-crossed', 'emoji' => '🍴', 'words' => ['Restaurant', 'Cafe']]));
+                ->where('categories.0', ['key' => 'eating-out', 'label' => 'Eating out', 'icon' => 'utensils-crossed', 'matchers' => [['emoji' => '🍴', 'words' => ['Restaurant', 'Cafe']]]]));
 
         $this->post(self::BASE."/groups/{$this->trip->id}/expenses", $this->dinner(['category' => 'utensils-crossed']))
             ->assertSessionHasErrors('category');
 
-        $this->patch(self::BASE."/{$expense->id}", $this->dinner(['category' => 'cinema']))->assertSessionHasNoErrors();
-        $this->assertSame(ExpenseCategory::Cinema, $expense->fresh()?->category);
+        $this->patch(self::BASE."/{$expense->id}", $this->dinner(['category' => 'experiences']))->assertSessionHasNoErrors();
+        $this->assertSame(ExpenseCategory::Experiences, $expense->fresh()?->category);
         $logged = ExpenseActivity::query()->where('action', 'expense.updated')->latest('id')->firstOrFail();
         $this->assertSame(['category' => 'eating-out'], $logged->data['before']);
-        $this->assertSame(['category' => 'cinema'], $logged->data['after']);
+        $this->assertSame(['category' => 'experiences'], $logged->data['after']);
+    }
+
+    public function test_notes_are_kept_and_searched_but_the_activity_only_says_whether_there_are_any(): void
+    {
+        $expense = $this->addDinner(['notes' => 'Kabir paid the tip in cash']);
+        $this->assertSame('Kabir paid the tip in cash', $expense->notes);
+        $created = ExpenseActivity::query()->where('action', 'expense.created')->latest('id')->firstOrFail();
+        $this->assertTrue($created->data['notes']);
+
+        $this->get(self::BASE."/groups/{$this->trip->id}?q=tip")
+            ->assertInertia(fn ($page) => $page->where('expenses.data.0.id', $expense->id)->where('expenses.data.0.notes', 'Kabir paid the tip in cash'));
+
+        $this->patch(self::BASE."/{$expense->id}", $this->dinner(['notes' => 'Kabir paid the tip']))->assertSessionHasNoErrors();
+        $this->patch(self::BASE."/{$expense->id}", $this->dinner(['notes' => '']))->assertSessionHasNoErrors();
+        $this->assertNull($expense->fresh()?->notes);
+
+        $logged = ExpenseActivity::query()->where('action', 'expense.updated')->orderBy('id')->get();
+        $this->assertSame([[['notes' => true], ['notes' => true]], [['notes' => true], ['notes' => false]]], $logged->map(fn ($row) => [$row->data['before'], $row->data['after']])->all());
+        $this->assertStringNotContainsString('tip', $logged->toJson());
+
+        $this->post(self::BASE."/groups/{$this->trip->id}/expenses", $this->dinner(['notes' => str_repeat('a', Expense::NOTES_MAX + 1)]))
+            ->assertSessionHasErrors('notes');
     }
 
     public function test_the_list_filters_by_category_and_offers_only_the_ones_in_use(): void
@@ -363,6 +385,35 @@ class ExpenseLifecycleTest extends TestCase
         // A category nobody here has used, or no such category, shows everything.
         foreach (['?category=cinema', '?category=spaceship'] as $query) {
             $titles($query)->assertInertia(fn ($page) => $page->where('category', null)->has('expenses.data', 4));
+        }
+    }
+
+    public function test_the_list_filters_by_who_paid_with_category_and_sorts_by_amount(): void
+    {
+        $this->addDinner(['title' => 'Thali', 'amount' => 6000, 'category' => 'eating-out']);
+        $this->addDinner(['title' => 'Vegetables', 'amount' => 9000, 'category' => 'groceries']);
+        $this->addDinner(['title' => 'Chai', 'amount' => 300, 'paid_by_id' => $this->meera->id, 'category' => 'eating-out']);
+        $this->actingAs($this->meera)->post(self::BASE."/groups/{$this->trip->id}/settlements", [
+            'from_id' => $this->meera->id, 'to_id' => $this->ravi->id, 'amount' => 3000,
+        ])->assertSessionHasNoErrors();
+        $titles = fn (string $query) => $this->actingAs($this->kabir)->get(self::BASE."/groups/{$this->trip->id}{$query}");
+        $listed = fn (array $want) => fn ($rows) => collect($rows)->pluck('title')->all() === $want;
+
+        $titles('?sort=largest')->assertInertia(fn ($page) => $page
+            ->where('sort', 'largest')
+            ->where('payers', [$this->ravi->id, $this->meera->id])
+            ->where('expenses.data', $listed(['Vegetables', 'Thali', 'Payment', 'Chai'])));
+        $titles('?sort=smallest')->assertInertia(fn ($page) => $page->where('expenses.data', $listed(['Chai', 'Payment', 'Thali', 'Vegetables'])));
+
+        // A repayment was paid by someone too.
+        $titles("?paid_by={$this->meera->id}")->assertInertia(fn ($page) => $page
+            ->where('paid_by', $this->meera->id)
+            ->where('expenses.data', $listed(['Payment', 'Chai'])));
+        $titles("?paid_by={$this->ravi->id}&category=eating-out")->assertInertia(fn ($page) => $page->where('expenses.data', $listed(['Thali'])));
+
+        // Someone who paid for nothing here, or no one at all, shows everything.
+        foreach (["?paid_by={$this->kabir->id}", '?paid_by=x'] as $query) {
+            $titles($query)->assertInertia(fn ($page) => $page->where('paid_by', null)->has('expenses.data', 4));
         }
     }
 

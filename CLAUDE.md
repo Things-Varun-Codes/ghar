@@ -22,7 +22,7 @@ Design: **`DESIGN.md`**. Everything else below guards against a real bug; the co
   never carries a note's text, a comment's text, a postcard's prompt or a citation's details (lock
   screens show them). A saved postcard prompt is its owner's alone.
   An expense group is seen only by its members, not admins, and a push or Home row never carries
-  an amount, an expense's title or a group's name.
+  an amount, an expense's title or notes, or a group's name.
   A page only some members may open gets an entry in `privacyRoutes` (`scripts/smoke/routes.mjs`),
   so the contract records who is refused.
 - **Money** is whole minor units (`bigInteger`, PHP `int`) in the one `Region::currency()`: no

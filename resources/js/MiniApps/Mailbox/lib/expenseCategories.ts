@@ -11,13 +11,29 @@ export type ExpenseCategory = {
     label: string;
     /* A lucide icon name. */
     icon: string;
-    /* What whatcategory matches a title against. */
-    emoji: string;
-    words: string[];
+    /* What whatcategory matches a title against: more than one when categories were merged. */
+    matchers: { emoji: string; words: string[] }[];
 };
+
+/* A category key's name. Old activity can name a retired key, which reads as itself. */
+export function categoryLabel(
+    categories: ExpenseCategory[],
+    key: string | null,
+): string {
+    if (key === null) {
+        return 'none';
+    }
+
+    return (
+        categories.find((item) => item.key === key)?.label ??
+        key.charAt(0).toUpperCase() + key.slice(1)
+    );
+}
 
 /* What an expense with no category shows. */
 export const NO_CATEGORY_ICON = 'receipt-text';
+
+const MATCHER = '#';
 
 let data: Promise<Chunk[]> | null = null;
 let built: { key: string; classifier: Classifier } | null = null;
@@ -46,11 +62,14 @@ async function classifierFor(
         built = {
             key,
             classifier: createClassifier({
-                categories: categories.map(({ key: id, emoji, words }) => ({
-                    id,
-                    emoji,
-                    words,
-                })),
+                // The first matcher keeps the bare key, which a group's history names.
+                categories: categories.flatMap(({ key, matchers }) =>
+                    matchers.map(({ emoji, words }, index) => ({
+                        id: index === 0 ? key : `${key}${MATCHER}${index}`,
+                        emoji,
+                        words,
+                    })),
+                ),
                 data: chunks,
             }),
         };
@@ -99,5 +118,5 @@ export function useSuggestedCategory(
 
     return title.trim() === ''
         ? null
-        : (classifier?.suggest(title, history)?.id ?? null);
+        : (classifier?.suggest(title, history)?.id.split(MATCHER)[0] ?? null);
 }

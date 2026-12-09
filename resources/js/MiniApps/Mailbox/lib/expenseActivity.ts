@@ -20,6 +20,8 @@ type Snapshot = {
     paid_by_id: number;
     split_mode: string;
     category: string | null;
+    /* Whether it had a note: the activity never keeps what one says. */
+    notes: boolean;
 };
 
 const list = new Intl.ListFormat('en', { type: 'conjunction' });
@@ -59,6 +61,16 @@ function changes(
     if (after.category !== undefined) {
         parts.push(
             `changed the category of ${named} from ${categoryLabel(before.category ?? null)} to ${categoryLabel(after.category)}`,
+        );
+    }
+
+    if (after.notes !== undefined) {
+        parts.push(
+            !before.notes
+                ? `added notes to ${named}`
+                : after.notes
+                  ? `edited the notes on ${named}`
+                  : `removed the notes from ${named}`,
         );
     }
 

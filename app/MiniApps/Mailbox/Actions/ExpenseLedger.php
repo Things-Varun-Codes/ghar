@@ -44,7 +44,7 @@ class ExpenseLedger
         });
     }
 
-    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, participant_ids: list<int>, shares: array<int, int>}  $input */
+    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>}  $input */
     public function create(ExpenseGroup $group, User $actor, array $input): Expense
     {
         [$expense, $shares] = $this->locked($group->id, function (ExpenseGroup $group) use ($actor, $input): array {
@@ -60,7 +60,7 @@ class ExpenseLedger
             $shares = self::split($input, $expense->id);
             $expense->writeShares($shares);
 
-            ExpenseActivity::log($group->id, $actor, 'expense.created', $expense->id, self::snapshot($expense, $shares));
+            ExpenseActivity::log($group->id, $actor, 'expense.created', $expense->id, self::logged(self::snapshot($expense, $shares)));
 
             return [$expense, $shares];
         });
@@ -70,7 +70,7 @@ class ExpenseLedger
         return $expense;
     }
 
-    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, participant_ids: list<int>, shares: array<int, int>}  $input */
+    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>}  $input */
     public function update(Expense $expense, User $actor, array $input): void
     {
         $this->locked($expense->group_id, function (ExpenseGroup $group) use ($expense, $actor, $input): void {
@@ -101,8 +101,8 @@ class ExpenseLedger
 
             ExpenseActivity::log($group->id, $actor, 'expense.updated', $expense->id, [
                 'title' => $expense->title,
-                'before' => array_intersect_key($before, array_flip($changed)),
-                'after' => array_intersect_key($after, array_flip($changed)),
+                'before' => self::logged(array_intersect_key($before, array_flip($changed))),
+                'after' => self::logged(array_intersect_key($after, array_flip($changed))),
             ]);
         });
     }
@@ -119,7 +119,7 @@ class ExpenseLedger
             $expense->save();
             $expense->delete();
 
-            ExpenseActivity::log($group->id, $actor, 'expense.deleted', $expense->id, self::snapshot($expense, $expense->shareMap()));
+            ExpenseActivity::log($group->id, $actor, 'expense.deleted', $expense->id, self::logged(self::snapshot($expense, $expense->shareMap())));
         });
     }
 
@@ -141,7 +141,7 @@ class ExpenseLedger
             $expense->deleted_by_id = null;
             $expense->restore();
 
-            ExpenseActivity::log($group->id, $actor, 'expense.restored', $expense->id, self::snapshot($expense, $shares));
+            ExpenseActivity::log($group->id, $actor, 'expense.restored', $expense->id, self::logged(self::snapshot($expense, $shares)));
         });
     }
 
@@ -240,11 +240,11 @@ class ExpenseLedger
      */
     private static function fields(array $input): array
     {
-        return array_intersect_key($input, array_flip(['title', 'amount', 'spent_on', 'split_mode', 'paid_by_id', 'category']));
+        return array_intersect_key($input, array_flip(['title', 'amount', 'spent_on', 'split_mode', 'paid_by_id', 'category', 'notes']));
     }
 
     /**
-     * @param  array{amount: int, split_mode: string, category: string|null, participant_ids: list<int>, shares: array<int, int>}  $input
+     * @param  array{amount: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>}  $input
      * @return array<int, int>
      */
     private static function split(array $input, int $expenseId): array
@@ -263,7 +263,7 @@ class ExpenseLedger
      * Checked under the lock: the members may have changed since the form was opened. A former
      * member can't be put on anything new, but an expense they were already on stays editable.
      *
-     * @param  array{paid_by_id: int, split_mode: string, category: string|null, participant_ids: list<int>, shares: array<int, int>}  $input
+     * @param  array{paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>}  $input
      */
     private static function assertMembers(ExpenseGroup $group, array $input, ?Expense $existing = null): void
     {
@@ -289,7 +289,7 @@ class ExpenseLedger
 
     /**
      * @param  array<int, int>  $shares
-     * @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, shares: array<int, int>}
+     * @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, shares: array<int, int>}
      */
     private static function snapshot(Expense $expense, array $shares): array
     {
@@ -300,8 +300,25 @@ class ExpenseLedger
             'paid_by_id' => $expense->paid_by_id,
             'split_mode' => $expense->split_mode,
             'category' => $expense->category?->value,
+            'notes' => $expense->notes,
             'shares' => $shares,
         ];
+    }
+
+    /**
+     * What the activity keeps of a snapshot: whether there is a note, not what it says, so a
+     * note taken out is gone.
+     *
+     * @param  array<string, mixed>  $snapshot
+     * @return array<string, mixed>
+     */
+    private static function logged(array $snapshot): array
+    {
+        if (array_key_exists('notes', $snapshot)) {
+            $snapshot['notes'] = $snapshot['notes'] !== null;
+        }
+
+        return $snapshot;
     }
 
     /** @param  array<int, int>  $userIds */

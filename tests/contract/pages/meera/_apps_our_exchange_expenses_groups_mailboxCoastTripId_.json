@@ -16,218 +16,268 @@
     },
     "categories": [
       {
-        "emoji": "🍴",
         "icon": "utensils-crossed",
         "key": "eating-out",
         "label": "Eating out",
-        "words": [
-          "Restaurant",
-          "Cafe"
+        "matchers": [
+          {
+            "emoji": "🍴",
+            "words": [
+              "Restaurant",
+              "Cafe"
+            ]
+          }
         ]
       },
       {
-        "emoji": "🥕",
         "icon": "shopping-basket",
         "key": "groceries",
         "label": "Groceries",
-        "words": [
-          "Groceries"
+        "matchers": [
+          {
+            "emoji": "🥕",
+            "words": [
+              "Groceries"
+            ]
+          }
         ]
       },
       {
-        "emoji": "🍺",
         "icon": "beer",
         "key": "drinks",
         "label": "Drinks",
-        "words": [
-          "Drinks"
+        "matchers": [
+          {
+            "emoji": "🍺",
+            "words": [
+              "Drinks"
+            ]
+          }
         ]
       },
       {
-        "emoji": "🛍️",
         "icon": "shopping-bag",
         "key": "shopping",
         "label": "Shopping",
-        "words": [
-          "Shopping"
+        "matchers": [
+          {
+            "emoji": "🛍️",
+            "words": [
+              "Shopping"
+            ]
+          }
         ]
       },
       {
-        "emoji": "🏠",
         "icon": "house",
         "key": "rent",
         "label": "Rent",
-        "words": [
-          "Rent"
+        "matchers": [
+          {
+            "emoji": "🏠",
+            "words": [
+              "Rent"
+            ]
+          }
         ]
       },
       {
-        "emoji": "🔌",
-        "icon": "plug-zap",
-        "key": "electricity",
-        "label": "Electricity",
-        "words": [
-          "Electricity"
-        ]
-      },
-      {
-        "emoji": "🔥",
-        "icon": "flame",
-        "key": "gas",
-        "label": "Gas",
-        "words": [
-          "Gas"
-        ]
-      },
-      {
-        "emoji": "🛜",
-        "icon": "wifi",
-        "key": "internet",
-        "label": "Internet",
-        "words": [
-          "Internet"
-        ]
-      },
-      {
-        "emoji": "📱",
-        "icon": "smartphone",
-        "key": "phone",
-        "label": "Phone",
-        "words": [
-          "Recharge"
-        ]
-      },
-      {
-        "emoji": "📺",
-        "icon": "tv",
-        "key": "subscriptions",
-        "label": "Subscriptions",
-        "words": [
-          "Subscriptions"
-        ]
-      },
-      {
-        "emoji": "🔧",
-        "icon": "wrench",
-        "key": "repairs",
-        "label": "Repairs",
-        "words": [
-          "Repairs"
-        ]
-      },
-      {
-        "emoji": "🛋️",
-        "icon": "sofa",
-        "key": "furniture",
-        "label": "Furniture",
-        "words": [
-          "Furniture"
-        ]
-      },
-      {
-        "emoji": "🚕",
-        "icon": "car-taxi-front",
-        "key": "taxis",
-        "label": "Taxis",
-        "words": [
-          "Taxis"
-        ]
-      },
-      {
-        "emoji": "⛽",
-        "icon": "fuel",
-        "key": "fuel",
-        "label": "Fuel",
-        "words": [
-          "Petrol"
-        ]
-      },
-      {
-        "emoji": "🚌",
-        "icon": "bus",
-        "key": "buses",
-        "label": "Buses",
-        "words": [
-          "Buses"
-        ]
-      },
-      {
-        "emoji": "🚆",
-        "icon": "train-front",
-        "key": "trains",
-        "label": "Trains",
-        "words": [
-          "Train"
-        ]
-      },
-      {
-        "emoji": "✈️",
-        "icon": "plane",
-        "key": "flights",
-        "label": "Flights",
-        "words": [
-          "Flights"
-        ]
-      },
-      {
-        "emoji": "🛏️",
-        "icon": "bed-double",
-        "key": "stays",
-        "label": "Stays",
-        "words": [
-          "Stays"
-        ]
-      },
-      {
-        "emoji": "🎟️",
-        "icon": "ticket",
-        "key": "entertainment",
-        "label": "Entertainment",
-        "words": [
-          "Entertainment"
-        ]
-      },
-      {
-        "emoji": "🎬",
-        "icon": "clapperboard",
-        "key": "cinema",
-        "label": "Cinema",
-        "words": [
-          "Cinema"
-        ]
-      },
-      {
-        "emoji": "💊",
-        "icon": "pill",
-        "key": "medicine",
-        "label": "Medicine",
-        "words": []
-      },
-      {
-        "emoji": "🏫",
-        "icon": "graduation-cap",
-        "key": "school",
-        "label": "School",
-        "words": [
-          "School"
-        ]
-      },
-      {
-        "emoji": "🎁",
-        "icon": "gift",
-        "key": "gifts",
-        "label": "Gifts",
-        "words": [
-          "Gifts"
-        ]
-      },
-      {
-        "emoji": "🧾",
         "icon": "file-text",
         "key": "bills",
         "label": "Bills",
-        "words": [
-          "Bills"
+        "matchers": [
+          {
+            "emoji": "🧾",
+            "words": [
+              "Bills"
+            ]
+          },
+          {
+            "emoji": "🔌",
+            "words": [
+              "Electricity"
+            ]
+          },
+          {
+            "emoji": "🔥",
+            "words": [
+              "Gas"
+            ]
+          },
+          {
+            "emoji": "🛜",
+            "words": [
+              "Internet"
+            ]
+          },
+          {
+            "emoji": "📱",
+            "words": [
+              "Recharge"
+            ]
+          }
+        ]
+      },
+      {
+        "icon": "tv",
+        "key": "subscriptions",
+        "label": "Subscriptions",
+        "matchers": [
+          {
+            "emoji": "📺",
+            "words": [
+              "Subscriptions"
+            ]
+          }
+        ]
+      },
+      {
+        "icon": "sofa",
+        "key": "home",
+        "label": "Home",
+        "matchers": [
+          {
+            "emoji": "🔧",
+            "words": [
+              "Repairs"
+            ]
+          },
+          {
+            "emoji": "🛋️",
+            "words": [
+              "Furniture"
+            ]
+          }
+        ]
+      },
+      {
+        "icon": "luggage",
+        "key": "travel",
+        "label": "Travel",
+        "matchers": [
+          {
+            "emoji": "🚕",
+            "words": [
+              "Taxis"
+            ]
+          },
+          {
+            "emoji": "🚌",
+            "words": [
+              "Buses"
+            ]
+          },
+          {
+            "emoji": "🚆",
+            "words": [
+              "Train"
+            ]
+          },
+          {
+            "emoji": "✈️",
+            "words": [
+              "Flights"
+            ]
+          }
+        ]
+      },
+      {
+        "icon": "fuel",
+        "key": "fuel",
+        "label": "Fuel",
+        "matchers": [
+          {
+            "emoji": "⛽",
+            "words": [
+              "Petrol"
+            ]
+          }
+        ]
+      },
+      {
+        "icon": "bed-double",
+        "key": "stays",
+        "label": "Stays",
+        "matchers": [
+          {
+            "emoji": "🛏️",
+            "words": [
+              "Stays"
+            ]
+          }
+        ]
+      },
+      {
+        "icon": "ticket",
+        "key": "entertainment",
+        "label": "Entertainment",
+        "matchers": [
+          {
+            "emoji": "🎟️",
+            "words": [
+              "Entertainment"
+            ]
+          },
+          {
+            "emoji": "🎬",
+            "words": [
+              "Cinema"
+            ]
+          }
+        ]
+      },
+      {
+        "icon": "ferris-wheel",
+        "key": "experiences",
+        "label": "Experiences",
+        "matchers": [
+          {
+            "emoji": "🎡",
+            "words": [
+              "Outing"
+            ]
+          },
+          {
+            "emoji": "🤿",
+            "words": []
+          }
+        ]
+      },
+      {
+        "icon": "heart-pulse",
+        "key": "medicine",
+        "label": "Health",
+        "matchers": [
+          {
+            "emoji": "💊",
+            "words": []
+          }
+        ]
+      },
+      {
+        "icon": "graduation-cap",
+        "key": "school",
+        "label": "Education",
+        "matchers": [
+          {
+            "emoji": "🏫",
+            "words": [
+              "School"
+            ]
+          }
+        ]
+      },
+      {
+        "icon": "gift",
+        "key": "gifts",
+        "label": "Gifts",
+        "matchers": [
+          {
+            "emoji": "🎁",
+            "words": [
+              "Gifts"
+            ]
+          }
         ]
       }
     ],
@@ -247,6 +297,7 @@
           "created_by_id": 3,
           "id": 7,
           "is_settlement": false,
+          "notes": null,
           "paid_by_id": 3,
           "shares": [
             {
@@ -270,6 +321,7 @@
           "created_by_id": 2,
           "id": 6,
           "is_settlement": false,
+          "notes": "Two nights, breakfast included.\nRavi has the booking email.",
           "paid_by_id": 2,
           "shares": [
             {
@@ -405,7 +457,12 @@
         "user_id": 3
       }
     ],
+    "paid_by": null,
     "passwordSignIn": true,
+    "payers": [
+      2,
+      3
+    ],
     "q": null,
     "region": {
       "currency": "GBP",

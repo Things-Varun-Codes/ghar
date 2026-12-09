@@ -164,7 +164,7 @@ final class MailboxData
     /**
      * Amounts are paise. General: equal and exact splits, one that leaves a remainder, a
      * repayment and a deleted duplicate. Coast trip: Meera owes Ravi. Diwali gifts: settled, then
-     * archived. "School trip fee" has no category, so it reads as the receipt. Housewarming is
+     * archived. "School trip fee" has no category, so it reads as the receipt; "Homestay" has notes. Housewarming is
      * seeded last, by settleUp().
      */
     private function expenses(Household $h): void
@@ -196,12 +196,14 @@ final class MailboxData
 
         $categories = [
             'Groceries' => ExpenseCategory::Groceries,
-            'Auto to the station' => ExpenseCategory::Taxis,
+            'Auto to the station' => ExpenseCategory::Travel,
             'Groceries (entered twice)' => ExpenseCategory::Groceries,
             'Homestay' => ExpenseCategory::Stays,
             'Fish lunch' => ExpenseCategory::EatingOut,
             'Sweets and lamps' => ExpenseCategory::Gifts,
         ];
+
+        $notes = ['Homestay' => "Two nights, breakfast included.\nRavi has the booking email."];
 
         foreach ($rows as [$group, $title, $amount, $payer, $days, $split, $deleted]) {
             $factory = Expense::factory()->state([
@@ -209,6 +211,7 @@ final class MailboxData
                 'paid_by_id' => $payer->id,
                 'title' => $title,
                 'category' => $categories[$title] ?? null,
+                'notes' => $notes[$title] ?? null,
                 'amount' => $amount,
                 'spent_on' => $h->today->subDays($days)->toDateString(),
                 'created_at' => $h->daysAgo($days),
@@ -227,6 +230,7 @@ final class MailboxData
                 'paid_by_id' => $payer->id,
                 'split_mode' => $expense->split_mode,
                 'category' => $expense->category?->value,
+                'notes' => $expense->notes !== null,
                 'shares' => $expense->shareMap(),
             ];
 
@@ -259,7 +263,7 @@ final class MailboxData
         $house = ExpenseGroup::factory()->of($h->admin, $h->meera)->create(['name' => 'Housewarming', 'created_at' => $h->daysAgo(10)]);
         ExpenseActivity::log($house->id, $h->admin, 'group.created', data: ['name' => $house->name, 'member_ids' => $house->memberIds()]);
 
-        foreach ([['Sofa covers', 360000, ExpenseCategory::Furniture, 10], ['Wifi router', 240000, ExpenseCategory::Internet, 9], ['Gas cylinder', 110000, ExpenseCategory::Gas, 8]] as [$title, $amount, $category, $days]) {
+        foreach ([['Sofa covers', 360000, ExpenseCategory::Home, 10], ['Wifi router', 240000, ExpenseCategory::Bills, 9], ['Gas cylinder', 110000, ExpenseCategory::Bills, 8]] as [$title, $amount, $category, $days]) {
             $expense = Expense::factory()->state([
                 'group_id' => $house->id,
                 'paid_by_id' => $h->admin->id,
@@ -277,6 +281,7 @@ final class MailboxData
                 'paid_by_id' => $h->admin->id,
                 'split_mode' => $expense->split_mode,
                 'category' => $category->value,
+                'notes' => false,
                 'shares' => $expense->shareMap(),
             ]);
         }

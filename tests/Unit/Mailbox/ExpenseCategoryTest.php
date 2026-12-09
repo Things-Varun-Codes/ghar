@@ -15,7 +15,9 @@ class ExpenseCategoryTest extends TestCase
         foreach (ExpenseCategory::forPage() as $category) {
             $this->assertTrue(LucideIcon::isValid($category['icon']), "{$category['key']}: {$category['icon']}");
             $this->assertNotSame('receipt-text', $category['icon'], 'the receipt is for an expense with no category');
-            $this->assertNotSame('', $category['emoji']);
+            foreach ($category['matchers'] as $matcher) {
+                $this->assertNotSame('', $matcher['emoji']);
+            }
             $icons[] = $category['icon'];
         }
 

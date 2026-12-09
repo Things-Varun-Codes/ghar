@@ -76,6 +76,16 @@ describe('describeActivity', () => {
                 after: { category: 'eating-out' },
             }),
         ).toBe('Ravi changed the category of “Lunch” from none to Eating out');
+
+        const notes = (before: boolean, after: boolean) =>
+            line('expense.updated', {
+                title: 'Lunch',
+                before: { notes: before },
+                after: { notes: after },
+            });
+        expect(notes(false, true)).toBe('Ravi added notes to “Lunch”');
+        expect(notes(true, true)).toBe('Ravi edited the notes on “Lunch”');
+        expect(notes(true, false)).toBe('Ravi removed the notes from “Lunch”');
     });
 
     it('names people, the viewer as you', () => {
