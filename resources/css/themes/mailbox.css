@@ -8,6 +8,7 @@
     --mailbox-border-input: var(--shell-border-input);
     --mailbox-accent: var(--shell-accent);
     --mailbox-accent-text: var(--shell-accent-text);
+    --mailbox-accent-fg: var(--shell-accent-fg);
     --mailbox-action: var(--shell-action);
     --mailbox-action-fg: var(--shell-action-fg);
     --mailbox-destructive: var(--shell-destructive);
@@ -2175,21 +2176,50 @@
     gap: 0.5rem;
 }
 
-/* The dates button carries the chosen range, so it grows to fit it. */
-.mailbox-spending-range[data-active] {
-    border-color: var(--mailbox-action);
-}
-
-.mailbox-spending-range-foot {
-    display: flex;
-    justify-content: flex-end;
+/* One control for the period: it reads like a select and opens the presets and a calendar. */
+.mailbox-spending-filters .mailbox-spending-period {
+    display: inline-flex;
+    scroll-margin-top: 4.5rem;
+    width: auto;
+    align-items: center;
     gap: 0.5rem;
-    padding: 0 0.75rem 0.75rem;
+    cursor: pointer;
 }
 
-/* .mailbox-field fills its row; the period only needs room for "Last 12 months". */
-.mailbox-spending-filters .mailbox-field {
-    width: 12rem;
+.mailbox-spending-filters .mailbox-spending-period svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    color: var(--mailbox-ink-soft);
+}
+
+.mailbox-spending-picker {
+    display: grid;
+    gap: 0.75rem;
+    max-width: calc(100vw - 2rem);
+    /* Base UI's room on the chosen side, so a phone scrolls the picker instead of clipping it. */
+    max-height: var(--available-height);
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+.mailbox-spending-presets {
+    max-width: 19.25rem;
+}
+
+.mailbox-spending-presets [data-pressed] {
+    border-color: var(--mailbox-accent);
+    background: var(--mailbox-accent);
+    color: var(--mailbox-accent-fg);
+}
+
+.mailbox-spending-picker-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: var(--mailbox-ink-soft);
+    font-size: var(--text-small);
 }
 
 .mailbox-spending {

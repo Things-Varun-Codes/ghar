@@ -1,6 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
-import { CalendarRange, PieChart } from 'lucide-react';
-import { useState } from 'react';
+import { CalendarRange, ChevronDown, PieChart } from 'lucide-react';
+import { useRef, useState } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 
@@ -17,14 +17,10 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from '@/components/ui/popover';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-} from '@/components/ui/select';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useIsPhone } from '@/hooks/use-breakpoint';
 import { formatPlainDate, weekStart } from '@/lib/dates';
+import { scrollBehavior } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { NO_CATEGORY_ICON } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import type { ExpenseCategory } from '@/MiniApps/Mailbox/lib/expenseCategories';
@@ -103,7 +99,12 @@ export default function ExpenseSpending({
     categories: ExpenseCategory[];
 }) {
     const { today } = usePage().props;
+    const firstYear = Math.min(
+        Number(today.slice(0, 4)),
+        ...spending.periods.map((one) => Number(one.key)).filter(Boolean),
+    );
     const isPhone = useIsPhone();
+    const trigger = useRef<HTMLButtonElement>(null);
     const [loading, setLoading] = useState(false);
     const custom = spending.period === 'custom';
     const [picking, setPicking] = useState(false);
@@ -126,6 +127,27 @@ export default function ExpenseSpending({
                 onFinish: () => setLoading(false),
             },
         );
+    };
+
+    // Opening starts from what's showing, so a half-picked range doesn't linger.
+    const open = (next: boolean) => {
+        if (next) {
+            setRange(
+                custom
+                    ? { from: dayOf(spending.from), to: dayOf(spending.to) }
+                    : undefined,
+            );
+        }
+
+        setPicking(next);
+
+        // A phone has no room for the picker mid-page: bring the control up so it opens below.
+        if (next && isPhone) {
+            trigger.current?.scrollIntoView({
+                block: 'start',
+                behavior: scrollBehavior(),
+            });
+        }
     };
 
     const choose = (period: string | null) => {
@@ -176,60 +198,66 @@ export default function ExpenseSpending({
     return (
         <div className="mailbox-spending-stack">
             <div className="mailbox-spending-filters">
-                <Select value={spending.period} onValueChange={choose}>
-                    <SelectTrigger
-                        aria-label="Period"
-                        className="mailbox-field"
-                    >
-                        {custom ? 'Your dates' : periodName}
-                    </SelectTrigger>
-                    <SelectContent>
-                        {spending.periods.map((one) => (
-                            <SelectItem key={one.key} value={one.key}>
-                                {one.label}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-                <Popover open={picking} onOpenChange={setPicking}>
+                <Popover open={picking} onOpenChange={open}>
                     <PopoverTrigger
-                        render={
-                            <Button
-                                variant="outline"
-                                className="mailbox-spending-range"
-                                data-active={custom || undefined}
-                            />
-                        }
+                        ref={trigger}
+                        className="mailbox-field mailbox-spending-period"
                     >
                         <CalendarRange aria-hidden="true" />
-                        {custom ? periodName : 'Choose dates'}
+                        <span>{periodName}</span>
+                        <ChevronDown aria-hidden="true" />
                     </PopoverTrigger>
                     <PopoverContent
                         align="start"
-                        className="w-auto p-0"
-                        aria-label="Choose dates"
+                        collisionPadding={16}
+                        className="mailbox-spending-picker w-auto p-0"
+                        aria-label="Choose a period"
                     >
+                        <ToggleGroup
+                            value={custom ? [] : [spending.period]}
+                            onValueChange={(value) => {
+                                if (value[0]) {
+                                    setPicking(false);
+                                    choose(value[0]);
+                                }
+                            }}
+                            className="mailbox-spending-presets"
+                        >
+                            {spending.periods.map((one) => (
+                                <ToggleGroupItem
+                                    key={one.key}
+                                    value={one.key}
+                                    size="sm"
+                                    variant="outline"
+                                >
+                                    {one.label}
+                                </ToggleGroupItem>
+                            ))}
+                        </ToggleGroup>
                         <Calendar
                             mode="range"
+                            resetOnSelect
                             selected={range}
                             onSelect={setRange}
-                            numberOfMonths={isPhone ? 1 : 2}
+                            captionLayout="dropdown"
                             defaultMonth={
                                 range?.from ?? dayOf(today.slice(0, 8) + '01')
                             }
-                            disabled={{ after: dayOf(today) }}
+                            startMonth={dayOf(`${firstYear}-01-01`)}
                             endMonth={dayOf(today)}
+                            disabled={{ after: dayOf(today) }}
                             weekStartsOn={
                                 weekStart() as 0 | 1 | 2 | 3 | 4 | 5 | 6
                             }
                         />
-                        <div className="mailbox-spending-range-foot">
-                            <Button
-                                variant="ghost"
-                                onClick={() => setPicking(false)}
-                            >
-                                Cancel
-                            </Button>
+                        <div className="mailbox-spending-picker-foot">
+                            <span aria-live="polite">
+                                {!range?.from
+                                    ? 'Tap the first day'
+                                    : !range.to
+                                      ? 'Now the last day'
+                                      : `${formatPlainDate(keyOf(range.from))} – ${formatPlainDate(keyOf(range.to))}`}
+                            </span>
                             <Button
                                 onClick={applyRange}
                                 disabled={!range?.from}
