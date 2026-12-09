@@ -2155,3 +2155,50 @@
     font-size: var(--text-body);
     color: var(--mailbox-ink);
 }
+
+/* Expenses → Spending: one measure per card, as bars with the amount written beside each. */
+.mailbox-spending-stack {
+    display: grid;
+    gap: 1rem;
+}
+
+.mailbox-spending {
+    padding: 1rem;
+}
+
+.mailbox-spending-title {
+    margin-bottom: 0.75rem;
+    font-size: var(--mailbox-type-scale-eyebrow);
+    color: var(--mailbox-ink-soft);
+}
+
+.mailbox-spending-list {
+    display: grid;
+    gap: 0.625rem;
+}
+
+.mailbox-spending-row {
+    display: grid;
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.mailbox-spending-label {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.mailbox-spending-track {
+    height: 0.5rem;
+}
+
+.mailbox-spending-bar {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    border-radius: 0 4px 4px 0;
+    background: var(--mailbox-accent);
+}

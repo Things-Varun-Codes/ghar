@@ -33,6 +33,8 @@ class ExpensesController
 {
     private const ACTIVITY_LIMIT = 100;
 
+    private const SPENDING_MONTHS = 12;
+
     public function index(Request $request, Household $household): Response
     {
         $viewer = $request->user();
@@ -108,7 +110,7 @@ class ExpensesController
     {
         Gate::authorize('view', $group);
 
-        $tab = $request->query('tab') === 'activity' ? 'activity' : 'expenses';
+        $tab = in_array($request->query('tab'), ['activity', 'spending'], true) ? $request->query('tab') : 'expenses';
         $focus = $request->query('focus');
         $memberIds = $group->memberIds();
         $nets = ExpenseBalances::netsIn($group);
@@ -160,6 +162,7 @@ class ExpensesController
             ),
             'tab' => $tab,
             'activity' => $tab === 'activity' ? self::activity($group) : null,
+            'spending' => $tab === 'spending' ? self::spending($group) : null,
             'focus' => is_string($focus) && ctype_digit($focus) ? (int) $focus : null,
         ]);
     }
@@ -358,6 +361,30 @@ class ExpensesController
                 ->where('user_id', $viewer->id)
                 ->whereIn('expense_id', $spent->clone()->select('id'))
                 ->sum('amount'),
+        ];
+    }
+
+    /**
+     * Where the group's money went: by category, by whose share it was, and by month (the latest
+     * MONTHS that had any). Repayments move money, they don't spend it, so they are left out.
+     *
+     * @return array{categories: list<array{key: string|null, amount: int}>, people: list<array{user_id: int, amount: int}>, months: list<array{month: string, amount: int}>}
+     */
+    private static function spending(ExpenseGroup $group): array
+    {
+        $spent = Expense::query()->where('group_id', $group->id)->where('is_settlement', false);
+
+        return [
+            'categories' => $spent->clone()->toBase()->groupBy('category')->selectRaw('category, sum(amount) as amount')
+                ->orderByDesc('amount')->get()
+                ->map(fn (object $row): array => ['key' => $row->category, 'amount' => (int) $row->amount])->all(),
+            'people' => ExpenseShare::query()->whereIn('expense_id', $spent->clone()->select('id'))->toBase()
+                ->groupBy('user_id')->selectRaw('user_id, sum(amount) as amount')->havingRaw('sum(amount) > 0')
+                ->orderByDesc('amount')->orderBy('user_id')->get()
+                ->map(fn (object $row): array => ['user_id' => (int) $row->user_id, 'amount' => (int) $row->amount])->all(),
+            'months' => $spent->clone()->toBase()->selectRaw("to_char(spent_on, 'YYYY-MM') as month, sum(amount) as amount")
+                ->groupBy('month')->orderByDesc('month')->limit(self::SPENDING_MONTHS)->get()
+                ->map(fn (object $row): array => ['month' => $row->month, 'amount' => (int) $row->amount])->all(),
         ];
     }
 

@@ -466,6 +466,30 @@ class ExpenseLifecycleTest extends TestCase
         }
     }
 
+    public function test_the_spending_tab_breaks_it_down_without_repayments_or_deleted_expenses(): void
+    {
+        $this->addDinner(['category' => 'groceries', 'spent_on' => '2026-10-05']);
+        $this->addDinner(['amount' => 3000, 'participant_ids' => [$this->meera->id]]);
+        $deleted = $this->addDinner(['category' => 'groceries']);
+        $this->actingAs($this->ravi)->delete(self::BASE."/{$deleted->id}");
+        $this->post(self::BASE."/groups/{$this->trip->id}/settlements", ['from_id' => $this->meera->id, 'to_id' => $this->ravi->id, 'amount' => 100]);
+
+        $this->get(self::BASE."/groups/{$this->trip->id}")->assertInertia(fn ($page) => $page->where('spending', null));
+
+        $this->get(self::BASE."/groups/{$this->trip->id}?tab=spending")->assertInertia(fn ($page) => $page
+            ->where('tab', 'spending')
+            ->where('spending.categories', [['key' => 'groceries', 'amount' => 9000], ['key' => null, 'amount' => 3000]])
+            ->where('spending.people', [
+                ['user_id' => $this->meera->id, 'amount' => 6000],
+                ['user_id' => min($this->ravi->id, $this->kabir->id), 'amount' => 3000],
+                ['user_id' => max($this->ravi->id, $this->kabir->id), 'amount' => 3000],
+            ])
+            ->where('spending.months', [
+                ['month' => Region::today()->format('Y-m'), 'amount' => 3000],
+                ['month' => '2026-10', 'amount' => 9000],
+            ]));
+    }
+
     public function test_the_group_totals_leave_out_repayments_and_deleted_expenses(): void
     {
         $this->addDinner();

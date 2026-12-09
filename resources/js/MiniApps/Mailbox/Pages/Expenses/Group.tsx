@@ -23,6 +23,8 @@ import ExpenseSettleSheet from '@/MiniApps/Mailbox/Components/ExpenseSettleSheet
 import type { ExpensePayment } from '@/MiniApps/Mailbox/Components/ExpenseSettleSheet';
 import ExpenseSheet from '@/MiniApps/Mailbox/Components/ExpenseSheet';
 import type { ExpensePayload } from '@/MiniApps/Mailbox/Components/ExpenseSheet';
+import ExpenseSpending from '@/MiniApps/Mailbox/Components/ExpenseSpending';
+import type { ExpenseSpendingData } from '@/MiniApps/Mailbox/Components/ExpenseSpending';
 import MailboxLayout, {
     MAILBOX_ROOM,
 } from '@/MiniApps/Mailbox/Layouts/MailboxLayout';
@@ -48,7 +50,7 @@ import LinkableIcon from '@/Shell/linkables/LinkableIcon';
 import type { Paginated } from '@/types/paginated';
 import type { Person } from '@/types/person';
 
-type Tab = 'expenses' | 'activity';
+type Tab = 'expenses' | 'activity' | 'spending';
 
 type Props = {
     group: ExpenseGroup & { can: ExpenseGroupAbilities };
@@ -74,6 +76,7 @@ type Props = {
     suggestions: ExpensePayment[];
     tab: Tab;
     activity: ExpenseActivity[] | null;
+    spending: ExpenseSpendingData | null;
     focus: number | null;
 };
 
@@ -135,6 +138,7 @@ export default function ExpensesGroup({
     suggestions,
     tab,
     activity,
+    spending,
     focus,
 }: Props) {
     const { auth, today } = usePage().props;
@@ -306,12 +310,13 @@ export default function ExpensesGroup({
             active={tab}
             items={[
                 { key: 'expenses', label: 'Expenses' },
+                { key: 'spending', label: 'Spending' },
                 { key: 'activity', label: 'Activity' },
             ]}
             hrefFor={(key) =>
                 show.url(
                     group.id,
-                    key === 'activity' ? { query: { tab: key } } : undefined,
+                    key === 'expenses' ? undefined : { query: { tab: key } },
                 )
             }
         />
@@ -611,6 +616,20 @@ export default function ExpensesGroup({
                                 }
                                 renderItem={renderExpense}
                                 listClassName="mailbox-card mailbox-expense-rows mailbox-expense-feed"
+                            />
+                        ) : tab === 'spending' ? (
+                            <ExpenseSpending
+                                spending={
+                                    spending ?? {
+                                        categories: [],
+                                        people: [],
+                                        months: [],
+                                    }
+                                }
+                                categories={categories}
+                                household={household}
+                                viewerId={viewerId}
+                                today={today}
                             />
                         ) : (
                             <ExpenseActivityList
