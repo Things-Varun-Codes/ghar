@@ -35,7 +35,7 @@ final class ExpenseSpending
      *     categories: list<array{key: string|null, amount: int}>,
      * }
      */
-    public static function for(ExpenseGroup $group, User $viewer, mixed $period): array
+    public static function for(ExpenseGroup $group, User $viewer, mixed $period, mixed $from = null, mixed $to = null): array
     {
         $today = Region::today();
         $spent = fn (): Builder => Expense::query()->where('group_id', $group->id)->where('is_settlement', false);
@@ -52,9 +52,10 @@ final class ExpenseSpending
             ...array_map(fn (int $year): array => ['key' => (string) $year, 'label' => (string) $year], $years),
             ['key' => 'all', 'label' => 'All time'],
         ];
-        $period = in_array($period, array_column($periods, 'key'), true) ? $period : self::DEFAULT_PERIOD;
+        $range = $period === 'custom' ? self::range($from, $to) : null;
+        $period = $range !== null ? 'custom' : (in_array($period, array_column($periods, 'key'), true) ? $period : self::DEFAULT_PERIOD);
 
-        [$from, $to] = match ($period) {
+        [$from, $to] = $range ?? match ($period) {
             'month' => [$today->startOfMonth(), $today],
             '3m' => [$today->subMonthsNoOverflow(2)->startOfMonth(), $today],
             '12m' => [$today->subMonthsNoOverflow(11)->startOfMonth(), $today],
@@ -64,7 +65,7 @@ final class ExpenseSpending
         };
 
         $months = ($to->year - $from->year) * 12 + $to->month - $from->month + 1;
-        $bucket = $period === 'month' ? 'day' : ($months <= self::MONTHS_BY_MONTH ? 'month' : 'year');
+        $bucket = $from->diffInDays($to) < 31 ? 'day' : ($months <= self::MONTHS_BY_MONTH ? 'month' : 'year');
         $inRange = fn (): Builder => $spent()->whereBetween('spent_on', [$from->toDateString(), $to->toDateString()]);
         $format = ['day' => 'YYYY-MM-DD', 'month' => 'YYYY-MM', 'year' => 'YYYY'][$bucket];
 
@@ -73,7 +74,11 @@ final class ExpenseSpending
             ->groupBy('period')->pluck('amount', 'period');
 
         $overTime = [];
-        for ($at = $bucket === 'year' ? $from->startOfYear() : $from; $at->lte($to); $at = match ($bucket) {
+        for ($at = match ($bucket) {
+            'day' => $from,
+            'month' => $from->startOfMonth(),
+            'year' => $from->startOfYear(),
+        }; $at->lte($to); $at = match ($bucket) {
             'day' => $at->addDay(),
             'month' => $at->addMonthNoOverflow(),
             'year' => $at->addYear(),
@@ -99,5 +104,25 @@ final class ExpenseSpending
                 ->orderByDesc('amount')->orderBy('category')->get()
                 ->map(fn (object $row): array => ['key' => $row->category, 'amount' => (int) $row->amount])->all(),
         ];
+    }
+
+    /**
+     * Two typed dates, either way round; anything that isn't a real date gives null.
+     *
+     * @return array{CarbonImmutable, CarbonImmutable}|null
+     */
+    private static function range(mixed $from, mixed $to): ?array
+    {
+        $dates = [];
+        foreach ([$from, $to] as $value) {
+            $date = is_string($value) ? CarbonImmutable::createFromFormat('!Y-m-d', $value) : null;
+            // The year bound keeps a typed range from asking for thousands of yearly bars.
+            if (! $date instanceof CarbonImmutable || $date->toDateString() !== $value || $date->year < 1970 || $date->year > 2100) {
+                return null;
+            }
+            $dates[] = $date;
+        }
+
+        return $dates[0]->lte($dates[1]) ? $dates : [$dates[1], $dates[0]];
     }
 }

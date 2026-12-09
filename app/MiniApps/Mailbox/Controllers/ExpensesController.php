@@ -164,7 +164,7 @@ class ExpensesController
             ),
             'tab' => $tab,
             'activity' => $tab === 'activity' ? self::activity($group) : null,
-            'spending' => $tab === 'spending' ? ExpenseSpending::for($group, $request->user(), $request->query('period')) : null,
+            'spending' => $tab === 'spending' ? ExpenseSpending::for($group, $request->user(), $request->query('period'), $request->query('from'), $request->query('to')) : null,
             'focus' => is_string($focus) && ctype_digit($focus) ? (int) $focus : null,
         ]);
     }

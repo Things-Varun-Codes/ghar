@@ -2171,7 +2171,20 @@
 
 .mailbox-spending-filters {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
+}
+
+/* The dates button carries the chosen range, so it grows to fit it. */
+.mailbox-spending-range[data-active] {
+    border-color: var(--mailbox-action);
+}
+
+.mailbox-spending-range-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0 0.75rem 0.75rem;
 }
 
 /* .mailbox-field fills its row; the period only needs room for "Last 12 months". */

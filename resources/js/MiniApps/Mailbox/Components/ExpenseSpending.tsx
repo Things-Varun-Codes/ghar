@@ -1,8 +1,11 @@
-import { router } from '@inertiajs/react';
-import { PieChart } from 'lucide-react';
+import { router, usePage } from '@inertiajs/react';
+import { CalendarRange, PieChart } from 'lucide-react';
 import { useState } from 'react';
+import type { DateRange } from 'react-day-picker';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 
+import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
 import {
     ChartContainer,
     ChartTooltip,
@@ -10,12 +13,18 @@ import {
 } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
 import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/components/ui/popover';
+import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
 } from '@/components/ui/select';
-import { formatPlainDate } from '@/lib/dates';
+import { useIsPhone } from '@/hooks/use-breakpoint';
+import { formatPlainDate, weekStart } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { NO_CATEGORY_ICON } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import type { ExpenseCategory } from '@/MiniApps/Mailbox/lib/expenseCategories';
@@ -71,6 +80,19 @@ function periodLabel(
     });
 }
 
+/* The picker works in local midnights; the server works in YYYY-MM-DD. */
+function dayOf(date: string): Date {
+    const [year, month, day] = date.split('-').map(Number);
+
+    return new Date(year, month - 1, day);
+}
+
+function keyOf(date: Date): string {
+    const pad = (value: number) => String(value).padStart(2, '0');
+
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 export default function ExpenseSpending({
     groupId,
     spending,
@@ -80,15 +102,20 @@ export default function ExpenseSpending({
     spending: ExpenseSpendingData;
     categories: ExpenseCategory[];
 }) {
+    const { today } = usePage().props;
+    const isPhone = useIsPhone();
     const [loading, setLoading] = useState(false);
+    const custom = spending.period === 'custom';
+    const [picking, setPicking] = useState(false);
+    const [range, setRange] = useState<DateRange | undefined>(
+        custom
+            ? { from: dayOf(spending.from), to: dayOf(spending.to) }
+            : undefined,
+    );
 
-    const choose = (period: string | null) => {
-        if (!period || period === spending.period) {
-            return;
-        }
-
+    const visit = (query: Record<string, string>) => {
         router.get(
-            show.url(groupId, { query: { tab: 'spending', period } }),
+            show.url(groupId, { query: { tab: 'spending', ...query } }),
             {},
             {
                 only: ['spending'],
@@ -99,6 +126,25 @@ export default function ExpenseSpending({
                 onFinish: () => setLoading(false),
             },
         );
+    };
+
+    const choose = (period: string | null) => {
+        if (period && period !== spending.period) {
+            visit({ period });
+        }
+    };
+
+    const applyRange = () => {
+        if (!range?.from) {
+            return;
+        }
+
+        setPicking(false);
+        visit({
+            period: 'custom',
+            from: keyOf(range.from),
+            to: keyOf(range.to ?? range.from),
+        });
     };
 
     const shown = spending.categories.slice(0, SHOWN_CATEGORIES);
@@ -122,9 +168,10 @@ export default function ExpenseSpending({
     const percent = (amount: number) =>
         `${Math.round((amount / spending.total) * 100)}%`;
     const acrossYears = spending.from.slice(0, 4) !== spending.to.slice(0, 4);
-    const periodName =
-        spending.periods.find((one) => one.key === spending.period)?.label ??
-        '';
+    const periodName = custom
+        ? `${formatPlainDate(spending.from)} – ${formatPlainDate(spending.to)}`
+        : (spending.periods.find((one) => one.key === spending.period)?.label ??
+          '');
 
     return (
         <div className="mailbox-spending-stack">
@@ -134,7 +181,7 @@ export default function ExpenseSpending({
                         aria-label="Period"
                         className="mailbox-field"
                     >
-                        {periodName}
+                        {custom ? 'Your dates' : periodName}
                     </SelectTrigger>
                     <SelectContent>
                         {spending.periods.map((one) => (
@@ -144,6 +191,54 @@ export default function ExpenseSpending({
                         ))}
                     </SelectContent>
                 </Select>
+                <Popover open={picking} onOpenChange={setPicking}>
+                    <PopoverTrigger
+                        render={
+                            <Button
+                                variant="outline"
+                                className="mailbox-spending-range"
+                                data-active={custom || undefined}
+                            />
+                        }
+                    >
+                        <CalendarRange aria-hidden="true" />
+                        {custom ? periodName : 'Choose dates'}
+                    </PopoverTrigger>
+                    <PopoverContent
+                        align="start"
+                        className="w-auto p-0"
+                        aria-label="Choose dates"
+                    >
+                        <Calendar
+                            mode="range"
+                            selected={range}
+                            onSelect={setRange}
+                            numberOfMonths={isPhone ? 1 : 2}
+                            defaultMonth={
+                                range?.from ?? dayOf(today.slice(0, 8) + '01')
+                            }
+                            disabled={{ after: dayOf(today) }}
+                            endMonth={dayOf(today)}
+                            weekStartsOn={
+                                weekStart() as 0 | 1 | 2 | 3 | 4 | 5 | 6
+                            }
+                        />
+                        <div className="mailbox-spending-range-foot">
+                            <Button
+                                variant="ghost"
+                                onClick={() => setPicking(false)}
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                onClick={applyRange}
+                                disabled={!range?.from}
+                            >
+                                Show these dates
+                            </Button>
+                        </div>
+                    </PopoverContent>
+                </Popover>
             </div>
 
             <div

@@ -84,4 +84,22 @@ class ExpenseSpendingTest extends TestCase
         $this->assertSame('12m', $this->spending('2019')['period']);
         $this->assertSame('12m', $this->spending("'; drop table x")['period']);
     }
+
+    public function test_a_custom_range_either_way_round_and_a_broken_one_falls_back(): void
+    {
+        $short = $this->spending('custom&from=2026-03-05&to=2026-01-15');
+        $this->assertSame('custom', $short['period']);
+        $this->assertSame(['2026-01-15', '2026-03-05'], [$short['from'], $short['to']]);
+        $this->assertSame('month', $short['bucket']);
+        $this->assertSame(['2026-01', '2026-02', '2026-03'], array_column($short['over_time'], 'period'));
+        $this->assertSame(12000, $short['total']);
+
+        $days = $this->spending('custom&from=2026-03-01&to=2026-03-02');
+        $this->assertSame('day', $days['bucket']);
+        $this->assertSame([0, 9000], array_column($days['over_time'], 'amount'));
+
+        $this->assertSame('12m', $this->spending('custom&from=2026-02-30&to=2026-03-02')['period']);
+        $this->assertSame('12m', $this->spending('custom&from=0001-01-01&to=2026-03-02')['period']);
+        $this->assertSame('12m', $this->spending('custom')['period']);
+    }
 }
