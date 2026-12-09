@@ -54,7 +54,7 @@ final class ExpenseExport
         }
     }
 
-    /** Minor units as a plain decimal in the household's currency, without floats: 123456 is "1234.56" in INR. */
+    /** Minor units as a plain decimal in the household's currency, without floats: 123456 is "1234.56" in INR, -5 is "-0.05". */
     public static function money(int $minor): string
     {
         $digits = (new NumberFormatter('en@currency='.Region::currency(), NumberFormatter::CURRENCY))
@@ -64,9 +64,10 @@ final class ExpenseExport
             return (string) $minor;
         }
 
-        $text = str_pad((string) $minor, $digits + 1, '0', STR_PAD_LEFT);
+        // A refund is negative: pad the digits alone, then put the sign back.
+        $text = str_pad((string) abs($minor), $digits + 1, '0', STR_PAD_LEFT);
 
-        return substr($text, 0, -$digits).'.'.substr($text, -$digits);
+        return ($minor < 0 ? '-' : '').substr($text, 0, -$digits).'.'.substr($text, -$digits);
     }
 
     /** Typed text a spreadsheet would run as a formula is kept as text. */

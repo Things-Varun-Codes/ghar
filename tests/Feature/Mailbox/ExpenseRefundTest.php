@@ -115,8 +115,9 @@ class ExpenseRefundTest extends TestCase
 
         $this->patch(self::BASE."/{$this->dinner->id}", $this->dinner(['title' => 'Supper', 'category' => 'eating-out', 'amount' => 10000, 'spent_on' => '2026-03-02']))
             ->assertSessionHasNoErrors();
-        $this->assertSame('Refund for Supper', $refund->fresh()?->title);
-        $this->assertSame('eating-out', $refund->fresh()?->category?->value);
+        $refund->refresh();
+        $this->assertSame('Refund for Supper', $refund->title);
+        $this->assertSame('eating-out', $refund->category?->value);
     }
 
     public function test_deleting_the_expense_takes_its_refunds_and_restoring_brings_back_only_those(): void
@@ -129,14 +130,14 @@ class ExpenseRefundTest extends TestCase
         $this->delete(self::BASE."/{$alone->id}")->assertSessionHasNoErrors();
         $this->travel(5)->seconds();
         $this->delete(self::BASE."/{$this->dinner->id}")->assertSessionHasNoErrors();
-        $this->assertTrue($together->fresh()?->trashed());
+        $this->assertTrue($together->refresh()->trashed());
 
         $this->patch(self::BASE."/{$together->id}/restore")
             ->assertSessionHasErrors(['expense' => 'The expense this refund belongs to is deleted. Restore that first.']);
 
         $this->patch(self::BASE."/{$this->dinner->id}/restore")->assertSessionHasNoErrors();
-        $this->assertFalse($together->fresh()?->trashed());
-        $this->assertTrue($alone->fresh()?->trashed());
+        $this->assertFalse($together->refresh()->trashed());
+        $this->assertTrue($alone->refresh()->trashed());
     }
 
     public function test_a_deleted_refund_comes_back_only_if_it_still_fits(): void

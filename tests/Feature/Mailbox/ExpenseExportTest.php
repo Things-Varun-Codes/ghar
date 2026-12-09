@@ -66,6 +66,8 @@ class ExpenseExportTest extends TestCase
     {
         $this->assertSame('0.05', ExpenseExport::money(5));
         $this->assertSame('1234.56', ExpenseExport::money(123456));
+        $this->assertSame('-0.05', ExpenseExport::money(-5));
+        $this->assertSame('-1234.56', ExpenseExport::money(-123456));
         config(['shell.currency' => 'JPY']);
         $this->assertSame('1500', ExpenseExport::money(1500));
         config(['shell.currency' => 'KWD']);
