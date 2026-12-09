@@ -21,15 +21,16 @@ class CreatePostcard
     {
         $validated = $request->validated();
 
-        ['bytes' => $bytes, 'mime' => $mime] = StorePostcardRequest::decodeImage($validated['image']);
-        $ext = StorePostcardRequest::MIME_EXTENSION_MAP[$mime];
+        $objectKey = null;
 
-        $uuid = (string) Str::uuid();
-        $objectKey = "postcards/{$uuid}.{$ext}";
+        if (filled($validated['image'] ?? null)) {
+            ['bytes' => $bytes, 'mime' => $mime] = StorePostcardRequest::decodeImage($validated['image']);
+            $objectKey = 'postcards/'.Str::uuid().'.'.StorePostcardRequest::MIME_EXTENSION_MAP[$mime];
 
-        // Raw bytes, no re-encode. Writing before the transaction can orphan an object if the
-        // insert fails; accepted.
-        Storage::disk(config('services.image_ai.disk'))->put($objectKey, $bytes);
+            // Raw bytes, no re-encode. Writing before the transaction can orphan an object if the
+            // insert fails; accepted.
+            Storage::disk(config('services.image_ai.disk'))->put($objectKey, $bytes);
+        }
 
         $recipientIds = $request->recipientIds();
 
@@ -38,7 +39,7 @@ class CreatePostcard
             $postcard = Postcard::create([
                 'sender_id' => $sender->id,
                 'image_key' => $objectKey,
-                'prompt' => $validated['prompt'],
+                'prompt' => $objectKey === null ? null : $validated['prompt'],
                 'note' => $validated['note'] ?? null,
                 'posted_at' => now(),
             ]);

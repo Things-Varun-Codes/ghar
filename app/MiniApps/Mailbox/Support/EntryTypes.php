@@ -5,15 +5,13 @@ namespace App\MiniApps\Mailbox\Support;
 use App\Shell\Services\Rooms;
 
 /**
- * The kinds of entry: four of mail, and shared expenses. The admin can turn each off while Mailbox stays on; its rows are
+ * The kinds of entry: three of mail, and shared expenses. The admin can turn each off while Mailbox stays on; its rows are
  * kept. Routes are gated by `room:our-exchange,{type}`; anything that reads across types (the
  * landing, Home's door) asks here.
  */
 final class EntryTypes
 {
     public const ROOM = 'our-exchange';
-
-    public const MESSAGES = 'messages';
 
     public const POSTCARDS = 'postcards';
 
@@ -25,8 +23,7 @@ final class EntryTypes
 
     /** Landing order. */
     private const LABELS = [
-        self::MESSAGES => ['Notes', 'Short handwritten notes to one or more people.'],
-        self::POSTCARDS => ['Postcards', 'A picture made from a prompt, with a line to go with it.'],
+        self::POSTCARDS => ['Postcards', 'A written note to one or more people, with a picture on the front if you like.'],
         self::CITATIONS => ['Citations', 'Joke tickets for household offences, to be paid in kind.'],
         self::COUPONS => ['Coupons', 'Favours to give and redeem.'],
         self::EXPENSES => ['Expenses', 'Shared costs, who owes whom, and settling up.'],
@@ -35,10 +32,7 @@ final class EntryTypes
     public static function register(Rooms $rooms): void
     {
         foreach (self::LABELS as $type => [$label, $description]) {
-            $rooms->registerOption(
-                self::ROOM, $type, $label, $description,
-                $type === self::POSTCARDS ? ImageAi::missing(...) : null,
-            );
+            $rooms->registerOption(self::ROOM, $type, $label, $description);
         }
     }
 

@@ -49,7 +49,6 @@ class PostcardFailureTest extends TestCase
         $response->assertJsonStructure(['message']);
 
         // Zero artifacts: no DB rows, no stored objects created on failure.
-        $this->assertDatabaseCount('mailbox_messages', 0);
         $this->assertCount(
             0,
             Storage::disk('s3')->allFiles(),
@@ -91,7 +90,6 @@ class PostcardFailureTest extends TestCase
 
         $response->assertJsonStructure(['message']);
 
-        $this->assertDatabaseCount('mailbox_messages', 0);
         $this->assertCount(
             0,
             Storage::disk('s3')->allFiles(),

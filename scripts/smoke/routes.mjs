@@ -179,11 +179,6 @@ export const routes = [
         description: '/apps/our-exchange (Our Exchange landing)',
     },
     {
-        path: '/apps/our-exchange/messages',
-        auth: true,
-        description: '/apps/our-exchange/messages (Messages)',
-    },
-    {
         path: '/apps/our-exchange/citations',
         auth: true,
         description: '/apps/our-exchange/citations (Citations index)',

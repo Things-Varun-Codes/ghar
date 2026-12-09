@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Image } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { useState } from 'react';
 
 import { mutationOptions } from '@/lib/mutation';
@@ -27,6 +27,7 @@ type Props = {
     sort: 'recent' | 'oldest';
     q: string | null;
     members: HouseholdMember[];
+    canMakePictures: boolean;
 };
 
 export default function Postcards({
@@ -38,6 +39,7 @@ export default function Postcards({
     sort,
     q,
     members,
+    canMakePictures,
 }: Props) {
     const [postcardOpen, setPostcardOpen] = useState(false);
 
@@ -59,7 +61,7 @@ export default function Postcards({
               }
             : {
                   title: 'You haven’t sent a postcard yet.',
-                  body: 'Tap the plus button to make your first one.',
+                  body: 'Tap the plus button to write your first one.',
               };
 
     return (
@@ -80,9 +82,9 @@ export default function Postcards({
                 sort={sort}
                 query={q}
                 searchPlaceholder="Search postcards"
-                fabAriaLabel="Send a postcard"
+                fabAriaLabel="Write a postcard"
                 onFabClick={() => setPostcardOpen(true)}
-                emptyIcon={Image}
+                emptyIcon={Mail}
                 emptyTitle={emptyCopy.title}
                 emptyBody={emptyCopy.body}
                 renderItem={(m, focusedId) => (
@@ -101,6 +103,7 @@ export default function Postcards({
                     presets={presets}
                     savedPrompts={savedPrompts}
                     members={members}
+                    canMakePictures={canMakePictures}
                 />
             </MailboxListPage>
         </MailboxLayout>

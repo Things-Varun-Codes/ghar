@@ -13,7 +13,6 @@ use App\MiniApps\Mailbox\Models\Citation;
 use App\MiniApps\Mailbox\Models\Coupon;
 use App\MiniApps\Mailbox\Models\Expense;
 use App\MiniApps\Mailbox\Models\ExpenseGroup;
-use App\MiniApps\Mailbox\Models\MailboxMessage;
 use App\MiniApps\Mailbox\Models\Postcard;
 use App\MiniApps\Mailbox\Support\ExpenseBalances;
 use App\Shell\Models\Invitation;
@@ -200,10 +199,11 @@ class DevDataSeederTest extends TestCase
         $media = Media::where('collection_name', 'photos')->firstOrFail();
         $this->assertTrue($media->hasGeneratedConversion('thumb'));
         Storage::disk('local')->assertExists($media->getPathRelativeToRoot());
-        Storage::disk('local')->assertExists(Postcard::query()->firstOrFail()->image_key);
+        Storage::disk('local')->assertExists(Postcard::query()->whereNotNull('image_key')->firstOrFail()->image_key);
 
-        // The first row of each type is Ravi to Meera only: the visibility fixture.
-        foreach ([MailboxMessage::query()->orderBy('id')->firstOrFail(), Postcard::query()->orderBy('id')->firstOrFail()] as $mail) {
+        // The first row of each type is Ravi to Meera only: the visibility fixture. Postcards have two,
+        // the first written one and the first with a picture.
+        foreach ([Postcard::query()->orderBy('id')->firstOrFail(), Postcard::query()->whereNotNull('image_key')->orderBy('id')->firstOrFail()] as $mail) {
             $this->assertSame($ravi->id, $mail->sender_id);
             $this->assertSame([$meera->id], $mail->recipients()->pluck('users.id')->all());
         }
@@ -212,17 +212,16 @@ class DevDataSeederTest extends TestCase
             $this->assertSame([$ravi->id, $meera->id], [$slip->issuer_id, $slip->recipient_id]);
         }
 
-        $first = MailboxMessage::query()->orderBy('id')->firstOrFail()->id;
-        $this->assertSame(0, MailboxMessage::visibleTo($kabir)->whereKey($first)->count());
-        $this->assertSame(0, MailboxMessage::visibleTo($admin)->whereKey($first)->count());
+        $first = Postcard::query()->orderBy('id')->firstOrFail()->id;
+        $this->assertSame(0, Postcard::visibleTo($kabir)->whereKey($first)->count());
+        $this->assertSame(0, Postcard::visibleTo($admin)->whereKey($first)->count());
 
         // Single and multi-recipient, read and unread.
-        $recipientCounts = DB::table('mailbox_message_recipients')->groupBy('message_id')->selectRaw('count(*) as c')->pluck('c');
+        $recipientCounts = DB::table('mailbox_postcard_recipients')->groupBy('postcard_id')->selectRaw('count(*) as c')->pluck('c');
         $this->assertContains(1, $recipientCounts);
         $this->assertGreaterThan(1, $recipientCounts->max());
-        $this->assertTrue(DB::table('mailbox_message_recipients')->whereNull('read_at')->exists());
-        $this->assertTrue(DB::table('mailbox_message_recipients')->whereNotNull('read_at')->exists());
         $this->assertTrue(DB::table('mailbox_postcard_recipients')->whereNull('read_at')->exists());
+        $this->assertTrue(DB::table('mailbox_postcard_recipients')->whereNotNull('read_at')->exists());
         $this->assertTrue(DB::table('mailbox_postcard_recipients')->whereNotNull('read_at')->exists());
 
         $this->assertTrue(Coupon::where('status', Coupon::STATUS_ISSUED)->where('redeemed_count', 0)->exists());
@@ -268,7 +267,7 @@ class DevDataSeederTest extends TestCase
         $this->assertTrue($nisha->isFormer());
         $this->assertSame([], $nisha->getRoleNames()->all());
         $this->assertSame(90000, ExpenseBalances::netsIn($general)[$nisha->id]);
-        $this->assertTrue(MailboxMessage::visibleTo($meera)->where('sender_id', $nisha->id)->exists());
+        $this->assertTrue(Postcard::visibleTo($meera)->where('sender_id', $nisha->id)->exists());
 
         $archived = ExpenseGroup::query()->whereNotNull('archived_at')->sole();
         $this->assertSame([], array_filter(ExpenseBalances::netsIn($archived)));

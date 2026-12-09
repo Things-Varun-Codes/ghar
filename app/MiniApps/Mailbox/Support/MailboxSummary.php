@@ -4,7 +4,6 @@ namespace App\MiniApps\Mailbox\Support;
 
 use App\MiniApps\Mailbox\Models\Citation;
 use App\MiniApps\Mailbox\Models\Coupon;
-use App\MiniApps\Mailbox\Models\MailboxMessage;
 use App\MiniApps\Mailbox\Models\Postcard;
 use App\Shell\Models\User;
 
@@ -13,8 +12,7 @@ class MailboxSummary
 {
     /**
      * @return array{
-     *     counts: array{messages: int, citations: int, postcards: int, coupons: int},
-     *     unread_messages: int,
+     *     counts: array{citations: int, postcards: int, coupons: int},
      *     unread_postcards: int,
      *     citations_action_needed: int,
      *     coupons_action_needed: int,
@@ -31,12 +29,10 @@ class MailboxSummary
 
         return [
             'counts' => [
-                'messages' => EntryTypes::on(EntryTypes::MESSAGES) ? MailboxMessage::query()->receivedBy($user)->count() : 0,
                 'citations' => EntryTypes::on(EntryTypes::CITATIONS) ? Citation::query()->receivedBy($user)->count() : 0,
                 'postcards' => $postcards ? Postcard::query()->receivedBy($user)->count() : 0,
                 'coupons' => $coupons ? Coupon::query()->receivedBy($user)->count() : 0,
             ],
-            'unread_messages' => EntryTypes::on(EntryTypes::MESSAGES) ? MailboxMessage::query()->unreadBy($user)->count() : 0,
             'unread_postcards' => $postcards ? Postcard::query()->unreadBy($user)->count() : 0,
             'citations_action_needed' => EntryTypes::on(EntryTypes::CITATIONS)
                 ? Citation::query()->receivedBy($user)->fromAMember()->where('status', Citation::STATUS_ISSUED)->count()

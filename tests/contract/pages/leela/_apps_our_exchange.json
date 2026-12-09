@@ -33,7 +33,6 @@
     "mailboxPeeks": {
       "citations": null,
       "coupons": null,
-      "notes": null,
       "postcards": null
     },
     "mailboxSummary": {
@@ -41,7 +40,6 @@
       "counts": {
         "citations": 0,
         "coupons": 0,
-        "messages": 0,
         "postcards": 0
       },
       "coupons_action_needed": 0,
@@ -50,7 +48,6 @@
         "owing": 0
       },
       "expenses_action_needed": 0,
-      "unread_messages": 0,
       "unread_postcards": 0
     },
     "miniApps": [
@@ -92,10 +89,6 @@
     },
     "today": "2035-06-15",
     "types": [
-      {
-        "key": "messages",
-        "label": "Notes"
-      },
       {
         "key": "postcards",
         "label": "Postcards"

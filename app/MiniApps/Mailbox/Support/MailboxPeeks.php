@@ -4,7 +4,6 @@ namespace App\MiniApps\Mailbox\Support;
 
 use App\MiniApps\Mailbox\Models\Citation;
 use App\MiniApps\Mailbox\Models\Coupon;
-use App\MiniApps\Mailbox\Models\MailboxMessage;
 use App\MiniApps\Mailbox\Models\Postcard;
 use App\Shell\Models\User;
 use App\Shell\Services\Household;
@@ -13,9 +12,9 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * One object per door on the Mailbox landing. Notes and postcards come only from what the viewer
+ * One object per door on the Mailbox landing. Postcards come only from what the viewer
  * received; citations and coupons only from what they issued or received, preferring the one
- * waiting on them. Showing a note or postcard here doesn't mark it read. An entry type that is off
+ * waiting on them. Showing a postcard here doesn't mark it read. An entry type that is off
  * has no peek, and expenses have none: their door shows one figure from the summary.
  */
 final class MailboxPeeks
@@ -26,8 +25,7 @@ final class MailboxPeeks
 
     /**
      * @return array{
-     *     notes: array{body: string, from: string}|null,
-     *     postcards: array{image_url: string, from: string}|null,
+     *     postcards: array{image_url: string|null, note: string|null, from: string}|null,
      *     citations: array{ref_no: ?string, status: string, offence: string, issuer: string, recipient: string}|null,
      *     coupons: array{title: string, remaining: int, quantity: int, status: string, is_expired: bool, issuer: string, recipient: string}|null,
      * }
@@ -35,42 +33,13 @@ final class MailboxPeeks
     public function forUser(User $user): array
     {
         return [
-            'notes' => self::latestNote($user),
             'postcards' => EntryTypes::on(EntryTypes::POSTCARDS) ? $this->postcard($user) : null,
             'citations' => EntryTypes::on(EntryTypes::CITATIONS) ? $this->citation($user) : null,
             'coupons' => EntryTypes::on(EntryTypes::COUPONS) ? $this->coupon($user) : null,
         ];
     }
 
-    /**
-     * The newest note the viewer received, trimmed for a glimpse.
-     *
-     * @return array{body: string, from: string}|null
-     */
-    private static function latestNote(User $user): ?array
-    {
-        if (! EntryTypes::on(EntryTypes::MESSAGES)) {
-            return null;
-        }
-
-        $note = MailboxMessage::query()
-            ->receivedBy($user)
-            ->with('sender')
-            ->orderByDesc('posted_at')
-            ->orderByDesc('id')
-            ->first();
-
-        if ($note === null || trim((string) $note->body) === '') {
-            return null;
-        }
-
-        return [
-            'body' => Str::limit(trim((string) $note->body), self::NOTE_LIMIT),
-            'from' => app(Household::class)->shortName($note->sender),
-        ];
-    }
-
-    /** @return array{image_url: string, from: string}|null */
+    /** @return array{image_url: string|null, note: string|null, from: string}|null */
     private function postcard(User $user): ?array
     {
         $postcard = Postcard::query()
@@ -86,7 +55,7 @@ final class MailboxPeeks
 
         // A storage misconfiguration costs the peek, not the whole landing.
         try {
-            $url = $this->signedUrls->forDiskObject(config('services.image_ai.disk'), $postcard->image_key);
+            $url = $postcard->image_key === null ? null : $this->signedUrls->forDiskObject(config('services.image_ai.disk'), $postcard->image_key);
         } catch (Throwable $e) {
             report($e);
 
@@ -95,6 +64,7 @@ final class MailboxPeeks
 
         return [
             'image_url' => $url,
+            'note' => $postcard->note === null ? null : Str::limit(trim($postcard->note), self::NOTE_LIMIT),
             'from' => app(Household::class)->shortName($postcard->sender),
         ];
     }

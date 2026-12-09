@@ -7,7 +7,6 @@ use App\MiniApps\Corner\Models\Item;
 use App\MiniApps\History\Models\Event;
 use App\MiniApps\Mailbox\Models\Citation;
 use App\MiniApps\Mailbox\Models\Coupon;
-use App\MiniApps\Mailbox\Models\MailboxMessage;
 use App\MiniApps\Mailbox\Models\Postcard;
 use App\Shell\Models\User;
 use Database\Seeders\RoleSeeder;
@@ -51,13 +50,11 @@ class DashboardFeedTest extends TestCase
         $meera = User::factory()->create(['name' => 'Meera']);
         $kabir = User::factory()->create(['name' => 'Kabir']);
 
-        MailboxMessage::factory()->to($meera)->create(['sender_id' => $ravi->id]);
         Postcard::factory()->to($meera)->create(['sender_id' => $ravi->id]);
         Citation::factory()->create(['issuer_id' => $ravi->id, 'recipient_id' => $meera->id, 'offence' => 'Wet towels on the bed']);
         Coupon::factory()->requested()->create(['issuer_id' => $ravi->id, 'recipient_id' => $meera->id, 'title' => 'Movie night']);
 
         $meeraTitles = array_column($this->feedFor($meera), 'title');
-        $this->assertContains('A note from Ravi', $meeraTitles);
         $this->assertContains('A postcard from Ravi', $meeraTitles);
         $this->assertContains('Citation from Ravi', $meeraTitles);
         $this->assertNotContains('Meera wants to use a coupon', $meeraTitles);
@@ -67,11 +64,11 @@ class DashboardFeedTest extends TestCase
         $this->assertSame([], $this->feedFor($kabir));
     }
 
-    public function test_a_note_says_who_but_never_what(): void
+    public function test_a_postcard_says_who_but_never_what(): void
     {
         $ravi = User::factory()->create(['name' => 'Ravi']);
         $meera = User::factory()->create();
-        MailboxMessage::factory()->to($meera)->create(['sender_id' => $ravi->id, 'body' => 'The cake is behind the rice tin']);
+        Postcard::factory()->written('The cake is behind the rice tin')->to($meera)->create(['sender_id' => $ravi->id]);
 
         $this->assertStringNotContainsString('cake', json_encode($this->feedFor($meera)));
     }

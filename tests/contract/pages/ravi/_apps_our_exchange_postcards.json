@@ -13,6 +13,7 @@
         "theme": "system"
       }
     },
+    "canMakePictures": true,
     "errors": {},
     "flash": {
       "error": null,
@@ -85,13 +86,74 @@
     "passwordSignIn": true,
     "postcards": {
       "counts": {
-        "active": 1,
-        "all": 1,
+        "active": 4,
+        "all": 4,
         "done": 0
       },
       "data": [
         {
-          "id": 2,
+          "id": 3,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "Whoever finished the pickle owes the house a new jar.",
+          "posted_at": "2035-06-13T18:30:00+00:00",
+          "posted_at_human": "1 day ago",
+          "prompt": null,
+          "read_at": "2035-06-14T18:30:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 1,
+              "name": "Asha"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+              "id": 2,
+              "name": "Ravi"
+            }
+          ],
+          "sender": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+            "id": 3,
+            "name": "Meera"
+          }
+        },
+        {
+          "id": 4,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "Family dinner on Saturday, phones in the basket.",
+          "posted_at": "2035-06-11T18:30:00+00:00",
+          "posted_at_human": "3 days ago",
+          "prompt": null,
+          "read_at": "2035-06-12T18:30:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 4,
+              "name": "Kabir"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+              "id": 2,
+              "name": "Ravi"
+            }
+          ],
+          "sender": {
+            "avatar_url": null,
+            "id": 1,
+            "name": "Asha"
+          }
+        },
+        {
+          "id": 13,
           "image_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/postcard-1.jpg?<signed>",
           "is_mine": false,
           "is_unread": false,
@@ -121,6 +183,34 @@
             "avatar_url": null,
             "id": 1,
             "name": "Asha"
+          }
+        },
+        {
+          "id": 7,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "The plumber is coming at 10, someone be home.",
+          "posted_at": "2035-06-05T18:30:00+00:00",
+          "posted_at_human": "1 week ago",
+          "prompt": null,
+          "read_at": "2035-06-15T10:00:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 1,
+              "name": "Asha"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+              "id": 2,
+              "name": "Ravi"
+            }
+          ],
+          "sender": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+            "id": 3,
+            "name": "Meera"
           }
         }
       ],
@@ -174,8 +264,8 @@
     "sort": "recent",
     "tab": "received",
     "tabCounts": {
-      "received": 1,
-      "sent": 1
+      "received": 4,
+      "sent": 5
     },
     "today": "2035-06-15",
     "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",

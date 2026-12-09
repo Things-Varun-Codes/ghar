@@ -22,9 +22,9 @@ class MailboxNotifyChannelsTest extends TestCase
         /** @var User $recipient */
         $recipient = User::factory()->create();
 
-        $this->actingAs($sender)->post('/apps/our-exchange/messages', [
+        $this->actingAs($sender)->post('/apps/our-exchange/postcards', [
             'recipient_ids' => [$recipient->id],
-            'body' => 'push-only contract',
+            'note' => 'push-only contract',
         ])->assertRedirect();
 
         Notification::assertSentTo(
@@ -44,16 +44,16 @@ class MailboxNotifyChannelsTest extends TestCase
         /** @var User $recipient */
         $recipient = User::factory()->create();
 
-        $response = $this->actingAs($sender)->post('/apps/our-exchange/messages', [
+        $response = $this->actingAs($sender)->post('/apps/our-exchange/postcards', [
             'recipient_ids' => [$recipient->id],
-            'body' => 'no subscriptions on the recipient',
+            'note' => 'no subscriptions on the recipient',
         ]);
 
-        $response->assertRedirect('/apps/our-exchange/messages?tab=sent');
-        $this->assertDatabaseHas('mailbox_messages', [
+        $response->assertRedirect('/apps/our-exchange/postcards?tab=sent');
+        $this->assertDatabaseHas('mailbox_postcards', [
             'sender_id' => $sender->id,
-            'body' => 'no subscriptions on the recipient',
+            'note' => 'no subscriptions on the recipient',
         ]);
-        $this->assertDatabaseHas('mailbox_message_recipients', ['user_id' => $recipient->id]);
+        $this->assertDatabaseHas('mailbox_postcard_recipients', ['user_id' => $recipient->id]);
     }
 }

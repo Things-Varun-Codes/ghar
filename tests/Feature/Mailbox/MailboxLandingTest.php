@@ -4,7 +4,6 @@ namespace Tests\Feature\Mailbox;
 
 use App\MiniApps\Mailbox\Models\Citation;
 use App\MiniApps\Mailbox\Models\Coupon;
-use App\MiniApps\Mailbox\Models\MailboxMessage;
 use App\MiniApps\Mailbox\Models\Postcard;
 use App\Shell\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,10 +34,10 @@ class MailboxLandingTest extends TestCase
         $response->assertInertia(
             fn ($page) => $page
                 ->component('MiniApps/Mailbox/Pages/Landing')
-                ->has('mailboxSummary.counts.messages')
+                ->missing('mailboxSummary.counts.messages')
+                ->missing('mailboxSummary.unread_messages')
                 ->has('mailboxSummary.counts.citations')
                 ->has('mailboxSummary.counts.postcards')
-                ->where('mailboxSummary.unread_messages', 0)
                 ->where('mailboxSummary.citations_action_needed', 0)
                 ->where('mailboxSummary.unread_postcards', 0)
                 ->where('mailboxSummary.counts.postcards', 0),
@@ -52,7 +51,7 @@ class MailboxLandingTest extends TestCase
         /** @var User $recipient */
         $recipient = User::factory()->create();
 
-        MailboxMessage::factory()->count(3)->to($recipient)->create([
+        Postcard::factory()->count(3)->written('A note')->to($recipient)->create([
             'sender_id' => $sender->id,
             'posted_at' => now(),
         ]);
@@ -62,26 +61,24 @@ class MailboxLandingTest extends TestCase
         $response->assertOk();
         $response->assertInertia(
             fn ($page) => $page
-                ->where('mailboxSummary.unread_messages', 3)
-                ->where('mailboxSummary.counts.messages', 3)
-                ->where('mailboxSummary.counts.postcards', 0)
-                ->where('mailboxSummary.unread_postcards', 0)
-                ->has('mailboxPeeks.notes'),
+                ->where('mailboxSummary.unread_postcards', 3)
+                ->where('mailboxSummary.counts.postcards', 3)
+                ->has('mailboxPeeks.postcards'),
         );
     }
 
-    public function test_postcard_counts_are_independent_of_message_counts(): void
+    public function test_written_and_picture_postcards_count_together(): void
     {
         /** @var User $sender */
         $sender = User::factory()->create();
         /** @var User $recipient */
         $recipient = User::factory()->create();
 
-        MailboxMessage::factory()->count(2)->to($recipient)->create([
+        Postcard::factory()->count(2)->written('A note')->to($recipient)->create([
             'sender_id' => $sender->id,
             'posted_at' => now(),
         ]);
-        MailboxMessage::factory()->count(4)->to($recipient, read: true)->create([
+        Postcard::factory()->count(4)->written('A note')->to($recipient, read: true)->create([
             'sender_id' => $sender->id,
             'posted_at' => now(),
         ]);
@@ -100,10 +97,8 @@ class MailboxLandingTest extends TestCase
         $response->assertOk();
         $response->assertInertia(
             fn ($page) => $page
-                ->where('mailboxSummary.counts.postcards', 7)
-                ->where('mailboxSummary.unread_postcards', 5)
-                ->where('mailboxSummary.counts.messages', 6)
-                ->where('mailboxSummary.unread_messages', 2),
+                ->where('mailboxSummary.counts.postcards', 13)
+                ->where('mailboxSummary.unread_postcards', 7),
         );
     }
 
@@ -127,8 +122,7 @@ class MailboxLandingTest extends TestCase
                 ->component('MiniApps/Mailbox/Pages/Landing')
                 ->where('mailboxSummary.counts.citations', 2)
                 ->where('mailboxSummary.citations_action_needed', 1)
-                // The sibling messages count remains present.
-                ->has('mailboxSummary.counts.messages')
+                ->has('mailboxSummary.counts.postcards')
             );
     }
 
@@ -158,44 +152,35 @@ class MailboxLandingTest extends TestCase
                 ->where('mailboxSummary.coupons_action_needed', 1)
                 // The sibling counts remain present.
                 ->has('mailboxSummary.counts.citations')
-                ->has('mailboxSummary.counts.messages')
             );
     }
 
-    public function test_peeks_show_the_latest_received_note_and_postcard(): void
+    public function test_the_postcard_peek_is_the_latest_received_with_its_picture_or_its_note(): void
     {
         $sender = User::factory()->create(['name' => 'Ravi']);
         $recipient = User::factory()->create();
 
-        MailboxMessage::factory()->to($recipient, read: true)->create([
-            'sender_id' => $sender->id,
-            'body' => 'older note',
-            'posted_at' => now()->subDay(),
-        ]);
-        MailboxMessage::factory()->to($recipient)->create([
-            'sender_id' => $sender->id,
-            'body' => 'newest note',
-            'posted_at' => now(),
-        ]);
-        // Sent by the viewer: not a received note, so never the peek.
-        MailboxMessage::factory()->to($sender)->create([
-            'sender_id' => $recipient->id,
-            'body' => 'my own note',
-            'posted_at' => now()->addMinute(),
-        ]);
-        Postcard::factory()->to($recipient)->create(['sender_id' => $sender->id, 'posted_at' => now()]);
+        Postcard::factory()->to($recipient, read: true)->create(['sender_id' => $sender->id, 'posted_at' => now()->subDay()]);
+        Postcard::factory()->written('newest note')->to($recipient)->create(['sender_id' => $sender->id, 'posted_at' => now()]);
+        // Sent by the viewer: not received, so never the peek.
+        Postcard::factory()->written('my own note')->to($sender)->create(['sender_id' => $recipient->id, 'posted_at' => now()->addMinute()]);
 
         $this->actingAs($recipient)
             ->get('/apps/our-exchange')
             ->assertInertia(fn (Assert $page) => $page
-                ->where('mailboxPeeks.notes.body', 'newest note')
-                ->where('mailboxPeeks.notes.from', 'Ravi')
+                ->where('mailboxPeeks.postcards.note', 'newest note')
+                ->where('mailboxPeeks.postcards.image_url', null)
                 ->where('mailboxPeeks.postcards.from', 'Ravi')
-                ->has('mailboxPeeks.postcards.image_url')
+                ->missing('mailboxPeeks.notes')
             );
 
-        // Reading the landing must not mark the note read.
-        $this->assertSame(1, MailboxMessage::query()->unreadBy($recipient)->count());
+        // Reading the landing must not mark it read.
+        $this->assertSame(1, Postcard::query()->unreadBy($recipient)->count());
+
+        Postcard::factory()->to($recipient)->create(['sender_id' => $sender->id, 'posted_at' => now()->addMinutes(2)]);
+
+        $this->get('/apps/our-exchange')->assertInertia(fn (Assert $page) => $page
+            ->whereType('mailboxPeeks.postcards.image_url', 'string'));
     }
 
     public function test_citation_and_coupon_peeks_prefer_what_waits_on_the_viewer(): void
@@ -249,7 +234,7 @@ class MailboxLandingTest extends TestCase
         $recipient = User::factory()->create();
         $bystander = User::factory()->create();
 
-        MailboxMessage::factory()->to($recipient)->create(['sender_id' => $sender->id, 'body' => 'private']);
+        Postcard::factory()->written('private')->to($recipient)->create(['sender_id' => $sender->id]);
         Postcard::factory()->to($recipient)->create(['sender_id' => $sender->id]);
         Citation::factory()->create(['issuer_id' => $sender->id, 'recipient_id' => $recipient->id]);
         Coupon::factory()->create(['issuer_id' => $sender->id, 'recipient_id' => $recipient->id, 'expires_at' => null]);
@@ -257,7 +242,6 @@ class MailboxLandingTest extends TestCase
         $this->actingAs($bystander)
             ->get('/apps/our-exchange')
             ->assertInertia(fn (Assert $page) => $page
-                ->where('mailboxPeeks.notes', null)
                 ->where('mailboxPeeks.postcards', null)
                 ->where('mailboxPeeks.citations', null)
                 ->where('mailboxPeeks.coupons', null)

@@ -19,7 +19,7 @@ class PostcardResource
      * @return array{
      *     id: int,
      *     note: string|null,
-     *     image_url: string,
+     *     image_url: string|null,
      *     prompt: string|null,
      *     posted_at: string,
      *     posted_at_human: string,
@@ -33,7 +33,7 @@ class PostcardResource
     public function __invoke(Postcard $postcard, ?User $viewer = null): array
     {
         $viewer ??= auth()->user();
-        $imageUrl = $this->signedUrls->forDiskObject(config('services.image_ai.disk'), $postcard->image_key);
+        $imageUrl = $postcard->image_key === null ? null : $this->signedUrls->forDiskObject(config('services.image_ai.disk'), $postcard->image_key);
 
         return [
             'id' => $postcard->id,

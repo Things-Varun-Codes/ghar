@@ -1,8 +1,8 @@
 # Ghar
 
 Ghar is a private, self-hosted web app for one family or household: a shared timeline of your photos
-and moments, lists of whatever the household wants to keep (songs, films, places, books), and notes,
-flowers and coupons for each other. You run it yourself with Docker, nobody joins without an invite, and your photos stay on
+and moments, lists of whatever the household wants to keep (songs, films, places, books), and postcards
+and coupons for each other. You run it yourself with Docker, nobody joins without an invite, and your photos stay on
 your own disk. It is open source under the MIT licence. "Ghar" is the Hindi and Urdu word for home.
 
 **Try it at [ghar-demo.varunbiju.com](https://ghar-demo.varunbiju.com).** It is a sample household
@@ -33,7 +33,7 @@ it are a few small apps for the things families keep track of together:
 - **Our Shelf**: shared lists the household makes for itself (songs, films, places, books,
   recipes, anything), each with its own icon and its own word for done: loved, watched, visited,
   read.
-- **Our Exchange**: notes and postcards (pictures made from a prompt) to one or more people, coupons someone can redeem,
+- **Our Exchange**: postcards to one or more people (a written note, with a picture made from a prompt on the front if you like), coupons someone can redeem,
   shared expenses within a group, and citations. A citation is a joke traffic ticket, a mock
   official form for an offence such as leaving wet towels on the bed, with a penalty the recipient
   can mark as paid.
@@ -52,7 +52,7 @@ you can write to NFC tags.
   and `GHAR_ADMIN_EMAIL`.
 - **Where photos go:** your own disk by default, or any S3-compatible bucket. They are private
   either way, behind signed links that expire within two hours.
-- **Who sees what:** moments and lists are shared by everyone in the household. Notes, postcards,
+- **Who sees what:** moments and lists are shared by everyone in the household. Postcards,
   coupons and citations are seen only by the sender and the recipients, not by admins. A group's
   shared expenses are seen only by the people in that group.
 - **Who maintains it:** one person, in spare time.

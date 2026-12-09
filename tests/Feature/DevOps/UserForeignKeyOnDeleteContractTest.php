@@ -16,8 +16,6 @@ class UserForeignKeyOnDeleteContractTest extends TestCase
         return [
             'corner_lists' => ['created_by_user_id' => 'set null'],
             'corner_items' => ['added_by_user_id' => 'restrict', 'done_by_user_id' => 'set null'],
-            'mailbox_messages' => ['sender_id' => 'restrict'],
-            'mailbox_message_recipients' => ['user_id' => 'restrict'],
             'mailbox_citations' => ['issuer_id' => 'restrict', 'recipient_id' => 'restrict'],
             'mailbox_coupons' => ['issuer_id' => 'restrict', 'recipient_id' => 'restrict'],
             'mailbox_postcards' => ['sender_id' => 'restrict'],
