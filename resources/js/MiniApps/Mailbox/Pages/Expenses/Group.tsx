@@ -20,6 +20,8 @@ import ExpenseFaces from '@/MiniApps/Mailbox/Components/ExpenseFaces';
 import ExpenseGroupMenu from '@/MiniApps/Mailbox/Components/ExpenseGroupMenu';
 import type { ExpenseGroupAbilities } from '@/MiniApps/Mailbox/Components/ExpenseGroupMenu';
 import type { ExpenseGroup } from '@/MiniApps/Mailbox/Components/ExpenseGroupSheet';
+import ExpensePeriodPicker from '@/MiniApps/Mailbox/Components/ExpensePeriodPicker';
+import type { ExpensePeriod } from '@/MiniApps/Mailbox/Components/ExpensePeriodPicker';
 import ExpenseSettleSheet from '@/MiniApps/Mailbox/Components/ExpenseSettleSheet';
 import type { ExpensePayment } from '@/MiniApps/Mailbox/Components/ExpenseSettleSheet';
 import ExpenseSheet from '@/MiniApps/Mailbox/Components/ExpenseSheet';
@@ -79,6 +81,8 @@ type Props = {
     suggestions: ExpensePayment[];
     tab: Tab;
     activity: ExpenseActivity[] | null;
+    /* The list's period, on the expenses tab: "all" shows everything. */
+    dates: ExpensePeriod | null;
     spending: ExpenseSpendingData | null;
     focus: number | null;
 };
@@ -153,6 +157,7 @@ export default function ExpensesGroup({
     suggestions,
     tab,
     activity,
+    dates,
     spending,
     focus,
 }: Props) {
@@ -175,20 +180,23 @@ export default function ExpensesGroup({
             ),
         [expenses.data],
     );
-    /* The first entry of each month as listed: it carries the month's heading. */
-    const monthStarts = useMemo(
-        () =>
+    /* By date, the list is grouped: largest or smallest first, a day's heading would repeat. */
+    const byDate = sort === 'recent' || sort === 'oldest';
+    /* The first entry of each month and of each day as listed: they carry the headings. */
+    const starts = useMemo(() => {
+        const first = (length: number) =>
             new Set(
                 expenses.data
                     .filter(
                         (expense, at) =>
-                            expense.spent_on.slice(0, 7) !==
-                            expenses.data[at - 1]?.spent_on.slice(0, 7),
+                            expense.spent_on.slice(0, length) !==
+                            expenses.data[at - 1]?.spent_on.slice(0, length),
                     )
                     .map((expense) => expense.id),
-            ),
-        [expenses.data],
-    );
+            );
+
+        return { month: first(7), day: first(10) };
+    }, [expenses.data]);
     const settling = useSheetSession<ExpensePayment>();
     const canWrite = group.can.write;
     const net = nets.find((entry) => entry.user_id === viewerId)?.net ?? 0;
@@ -204,12 +212,17 @@ export default function ExpensesGroup({
             : (household.find((person) => person.id === id)?.name ?? 'someone');
     const Who = (id: number) => (id === viewerId ? 'You' : who(id));
     const categoryLabel = (key: string | null) => labelOf(categories, key);
-    const filtered = categoryFilter !== null || paidBy !== null || involving;
+    const dated = dates !== null && dates.period !== 'all';
+    const filtered =
+        categoryFilter !== null || paidBy !== null || involving || dated;
     const clearFilters = () =>
         navigation.navigate({
             category: undefined,
             paid_by: undefined,
             involving: undefined,
+            period: undefined,
+            from: undefined,
+            to: undefined,
         });
 
     useEffect(() => {
@@ -276,7 +289,8 @@ export default function ExpensesGroup({
                             : expense.title}
                     </Link>
                     <span className="mailbox-expense-meta">
-                        {date} ·{' '}
+                        {/* Under its day's heading, the date would only repeat it. */}
+                        {!byDate && `${date} · `}
                         {expense.is_settlement
                             ? 'Repayment'
                             : expense.refund_of_id !== null
@@ -318,7 +332,7 @@ export default function ExpensesGroup({
 
     const renderExpense = (expense: ExpensePayload) => (
         <>
-            {monthStarts.has(expense.id) && (
+            {byDate && starts.month.has(expense.id) && (
                 <h3 className="mailbox-expense-month">
                     {formatPlainDate(expense.spent_on, {
                         intl:
@@ -327,6 +341,17 @@ export default function ExpensesGroup({
                                 : { month: 'long', year: 'numeric' },
                     })}
                 </h3>
+            )}
+            {byDate && starts.day.has(expense.id) && (
+                <p className="mailbox-expense-day">
+                    {formatPlainDate(expense.spent_on, {
+                        intl: {
+                            weekday: 'long',
+                            day: 'numeric',
+                            month: 'long',
+                        },
+                    })}
+                </p>
             )}
             {renderEntry(expense)}
         </>
@@ -521,6 +546,26 @@ export default function ExpensesGroup({
                     </section>
 
                     <div className="mailbox-expense-main">
+                        {tab === 'expenses' &&
+                            dates &&
+                            (expenses.data.length > 0 || q || filtered) && (
+                                <div className="mailbox-spending-filters mailbox-expense-dates">
+                                    <ExpensePeriodPicker
+                                        dates={dates}
+                                        onChoose={({ period, from, to }) =>
+                                            navigation.navigate({
+                                                period:
+                                                    period === 'all'
+                                                        ? undefined
+                                                        : period,
+                                                from,
+                                                to,
+                                            })
+                                        }
+                                    />
+                                </div>
+                            )}
+
                         {/* Nothing to search or sort in a group with nothing in it. */}
                         {tab === 'expenses' &&
                         (expenses.data.length > 0 || q || filtered) ? (
@@ -674,6 +719,8 @@ export default function ExpensesGroup({
                                 groupId={group.id}
                                 spending={spending}
                                 categories={categories}
+                                household={household}
+                                viewerId={viewerId}
                             />
                         ) : (
                             <ExpenseActivityList

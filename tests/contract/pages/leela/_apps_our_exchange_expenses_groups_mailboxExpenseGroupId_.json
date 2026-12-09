@@ -282,6 +282,37 @@
       }
     ],
     "category": null,
+    "dates": {
+      "from": "2034-01-31",
+      "period": "all",
+      "periods": [
+        {
+          "key": "month",
+          "label": "This month"
+        },
+        {
+          "key": "3m",
+          "label": "Last 3 months"
+        },
+        {
+          "key": "12m",
+          "label": "Last 12 months"
+        },
+        {
+          "key": "year",
+          "label": "This year"
+        },
+        {
+          "key": "2034",
+          "label": "2034"
+        },
+        {
+          "key": "all",
+          "label": "All time"
+        }
+      ],
+      "to": "2035-06-08"
+    },
     "errors": {},
     "expenses": {
       "counts": {

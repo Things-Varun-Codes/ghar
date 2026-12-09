@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Mailbox;
 
+use App\MiniApps\Mailbox\Models\ExpenseGroup;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\SplitsExpenses;
@@ -46,7 +47,7 @@ class ExpenseSpendingTest extends TestCase
 
     public function test_the_last_twelve_months_by_month_without_repayments_or_deleted_expenses(): void
     {
-        $spending = $this->spending();
+        $spending = $this->spending('12m');
 
         $this->assertSame('12m', $spending['period']);
         $this->assertSame('month', $spending['bucket']);
@@ -81,8 +82,8 @@ class ExpenseSpendingTest extends TestCase
         $this->assertSame(6000, $spending['total']);
         $this->assertSame([['key' => 'stays', 'amount' => 6000]], $spending['categories']);
 
-        $this->assertSame('12m', $this->spending('2019')['period']);
-        $this->assertSame('12m', $this->spending("'; drop table x")['period']);
+        $this->assertSame('all', $this->spending('2019')['period']);
+        $this->assertSame('all', $this->spending("'; drop table x")['period']);
     }
 
     public function test_a_custom_range_either_way_round_and_a_broken_one_falls_back(): void
@@ -98,8 +99,62 @@ class ExpenseSpendingTest extends TestCase
         $this->assertSame('day', $days['bucket']);
         $this->assertSame([0, 9000], array_column($days['over_time'], 'amount'));
 
-        $this->assertSame('12m', $this->spending('custom&from=2026-02-30&to=2026-03-02')['period']);
-        $this->assertSame('12m', $this->spending('custom&from=0001-01-01&to=2026-03-02')['period']);
-        $this->assertSame('12m', $this->spending('custom')['period']);
+        $this->assertSame('all', $this->spending('custom&from=2026-02-30&to=2026-03-02')['period']);
+        $this->assertSame('all', $this->spending('custom&from=0001-01-01&to=2026-03-02')['period']);
+        $this->assertSame('all', $this->spending('custom')['period']);
+    }
+
+    public function test_a_group_covers_its_first_spend_to_its_last_and_general_the_last_year(): void
+    {
+        $spending = $this->spending();
+        $this->assertSame('all', $spending['period']);
+        $this->assertSame(['2023-07-01', '2026-03-02'], [$spending['from'], $spending['to']]);
+
+        // Six weeks still go day by day.
+        $this->assertSame('day', $this->spending('custom&from=2026-01-20&to=2026-03-02')['bucket']);
+
+        $general = $this->actingAs($this->ravi)->get(self::BASE.'/groups/'.ExpenseGroup::general()->id.'?tab=spending')
+            ->assertOk()->viewData('page')['props']['spending'];
+        $this->assertSame('12m', $general['period']);
+    }
+
+    public function test_what_each_person_paid_against_their_share(): void
+    {
+        $this->assertSame([
+            ['user_id' => $this->ravi->id, 'paid' => 9000, 'share' => 3000],
+            ['user_id' => $this->meera->id, 'paid' => 3000, 'share' => 4500],
+            ['user_id' => $this->kabir->id, 'paid' => 0, 'share' => 4500],
+        ], $this->spending('12m')['people']);
+    }
+
+    public function test_just_you_counts_the_viewers_share(): void
+    {
+        $spending = $this->spending('12m&whose=me');
+
+        $this->assertSame('me', $spending['whose']);
+        $this->assertSame([12000, 3000], [$spending['total'], $spending['yours']]);
+        $this->assertSame(['period' => '2026-03', 'amount' => 3000], $spending['over_time'][11]);
+        $this->assertSame(['period' => '2026-01', 'amount' => 0], $spending['over_time'][9]);
+        // Ravi had no part in the uncategorised dinner, so it drops out.
+        $this->assertSame([['key' => 'groceries', 'amount' => 3000]], $spending['categories']);
+    }
+
+    public function test_the_expense_list_takes_the_same_periods(): void
+    {
+        $titles = fn (string $query): array => array_column(
+            $this->actingAs($this->ravi)->get(self::BASE."/groups/{$this->trip->id}{$query}")->assertOk()->viewData('page')['props']['expenses']['data'],
+            'spent_on',
+        );
+
+        $this->assertSame(['2026-01-20'], $titles('?period=custom&from=2026-01-01&to=2026-01-31'));
+        $this->assertSame(['2026-01-20', '2023-07-01'], $titles('?period=custom&from=2023-01-01&to=2026-01-31'));
+        $dinner = $this->addDinner(['spent_on' => '2026-01-10']);
+        $this->post(self::BASE."/{$dinner->id}/refunds", ['amount' => 900, 'received_by_id' => $this->ravi->id, 'spent_on' => '2026-02-10']);
+        // A refund comes with its expense's day, as Spending counts it.
+        $this->assertSame(['2026-02-10', '2026-01-20', '2026-01-10'], $titles('?period=custom&from=2026-01-01&to=2026-01-31'));
+        // Without a period the list keeps everything, the repayment included.
+        $this->assertCount(6, $titles(''));
+        $this->actingAs($this->ravi)->get(self::BASE."/groups/{$this->trip->id}")
+            ->assertInertia(fn ($page) => $page->where('dates.period', 'all'));
     }
 }
