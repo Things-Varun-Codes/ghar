@@ -5,6 +5,7 @@ import {
     Plus,
     ReceiptText,
     StickyNote,
+    Undo2,
     UserRound,
 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
@@ -99,6 +100,16 @@ function ViewerShare({
 }) {
     const own =
         expense.shares.find((share) => share.user_id === viewerId)?.amount ?? 0;
+
+    if (expense.refund_of_id !== null) {
+        return (
+            <span className="mailbox-expense-words">
+                {own === 0
+                    ? 'not involved'
+                    : `you get back ${formatMoney(-own)}`}
+            </span>
+        );
+    }
 
     return (
         <span className="mailbox-expense-words">
@@ -229,6 +240,8 @@ export default function ExpensesGroup({
                 <span className="mailbox-expense-icon">
                     {expense.is_settlement ? (
                         <HandCoins aria-hidden="true" strokeWidth={1.5} />
+                    ) : expense.refund_of_id !== null ? (
+                        <Undo2 aria-hidden="true" strokeWidth={1.5} />
                     ) : (
                         <LinkableIcon
                             name={category?.icon ?? NO_CATEGORY_ICON}
@@ -255,7 +268,9 @@ export default function ExpensesGroup({
                         {date} ·{' '}
                         {expense.is_settlement
                             ? 'Repayment'
-                            : `${Who(expense.paid_by_id)} paid`}
+                            : expense.refund_of_id !== null
+                              ? `Came back to ${who(expense.paid_by_id)}`
+                              : `${Who(expense.paid_by_id)} paid`}
                         {expense.notes && (
                             <StickyNote
                                 role="img"
@@ -268,8 +283,13 @@ export default function ExpensesGroup({
                     </span>
                 </div>
                 <span className="mailbox-expense-figure">
-                    <strong className="mailbox-expense-amount">
-                        {formatMoney(expense.amount)}
+                    <strong
+                        className="mailbox-expense-amount"
+                        data-direction={expense.amount < 0 ? 'in' : undefined}
+                    >
+                        {expense.amount < 0
+                            ? `+${formatMoney(-expense.amount)}`
+                            : formatMoney(expense.amount)}
                     </strong>
                     {!expense.is_settlement && (
                         <ViewerShare expense={expense} viewerId={viewerId} />

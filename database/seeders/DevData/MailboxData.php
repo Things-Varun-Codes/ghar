@@ -166,8 +166,8 @@ final class MailboxData
      * Amounts are paise. General: equal and exact splits, one that leaves a remainder, a
      * repayment and a deleted duplicate. Coast trip: Meera owes Ravi. Diwali gifts: settled, then
      * archived. "School trip fee" has no category, so it reads as the receipt; "Homestay" has notes;
-     * "Fuel" is split by shares, Ravi one and Meera two; "Homestay" has a receipt. Housewarming is
-     * seeded last, by settleUp().
+     * "Fuel" is split by shares, Ravi one and Meera two; "Homestay" has a receipt, and part of it
+     * came back. Housewarming is seeded last, by settleUp().
      */
     private function expenses(Household $h): void
     {
@@ -262,6 +262,33 @@ final class MailboxData
                 ExpenseActivity::log($group->id, $payer, 'expense.deleted', $expense->id, $summary);
             }
         }
+
+        // Part of the Homestay deposit came back to Ravi, half each, so Meera owes him less.
+        $homestay = Expense::query()->where('group_id', $coast->id)->where('title', 'Homestay')->firstOrFail();
+        $refund = Expense::factory()->state([
+            'group_id' => $coast->id,
+            'paid_by_id' => $h->ravi->id,
+            'title' => 'Refund for Homestay',
+            'category' => ExpenseCategory::Stays,
+            'notes' => 'The deposit, less the cleaning fee.',
+            'amount' => -200000,
+            'split_mode' => Expense::SPLIT_EXACT,
+            'refund_of_id' => $homestay->id,
+            'spent_on' => $h->today->subDays(15)->toDateString(),
+            'created_at' => $h->daysAgo(15),
+        ])->owedBy([$h->ravi->id => -100000, $h->meera->id => -100000])->create();
+        ExpenseActivity::log($coast->id, $h->ravi, 'refund.recorded', $refund->id, [
+            'title' => $refund->title,
+            'amount' => $refund->amount,
+            'spent_on' => $refund->spent_on->toDateString(),
+            'paid_by_id' => $h->ravi->id,
+            'split_mode' => Expense::SPLIT_EXACT,
+            'category' => ExpenseCategory::Stays->value,
+            'notes' => true,
+            'receipt' => false,
+            'shares' => $refund->shareMap(),
+            'weights' => [],
+        ]);
 
         $diwali->archived_at = $h->daysAgo(26);
         $diwali->save();

@@ -295,11 +295,12 @@
           "category": null,
           "created_at": "2035-06-12T18:30:00+00:00",
           "created_by_id": 3,
-          "id": 19,
+          "id": 20,
           "is_settlement": true,
           "notes": null,
           "paid_by_id": 3,
           "receipt": null,
+          "refund_of_id": null,
           "shares": [
             {
               "amount": 23334,
@@ -322,6 +323,7 @@
           "notes": null,
           "paid_by_id": 4,
           "receipt": null,
+          "refund_of_id": null,
           "shares": [
             {
               "amount": 60000,
@@ -344,6 +346,7 @@
           "notes": null,
           "paid_by_id": 1,
           "receipt": null,
+          "refund_of_id": null,
           "shares": [
             {
               "amount": 90000,
@@ -371,6 +374,7 @@
           "notes": null,
           "paid_by_id": 3,
           "receipt": null,
+          "refund_of_id": null,
           "shares": [
             {
               "amount": 3333,
@@ -403,6 +407,7 @@
           "notes": null,
           "paid_by_id": 1,
           "receipt": null,
+          "refund_of_id": null,
           "shares": [
             {
               "amount": 60000,
@@ -435,11 +440,12 @@
           "category": null,
           "created_at": "2035-05-30T18:30:00+00:00",
           "created_by_id": 6,
-          "id": 14,
+          "id": 15,
           "is_settlement": false,
           "notes": null,
           "paid_by_id": 6,
           "receipt": null,
+          "refund_of_id": null,
           "shares": [
             {
               "amount": 90000,
@@ -467,6 +473,7 @@
           "notes": null,
           "paid_by_id": 4,
           "receipt": null,
+          "refund_of_id": null,
           "shares": [
             {
               "amount": 250000,
@@ -489,6 +496,7 @@
           "notes": null,
           "paid_by_id": 2,
           "receipt": null,
+          "refund_of_id": null,
           "shares": [
             {
               "amount": 250000,

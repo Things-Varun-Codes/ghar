@@ -220,6 +220,11 @@
     "uri": "apps/our-exchange/expenses/{expense}"
   },
   {
+    "name": "apps.our-exchange.expenses.refunds.store",
+    "method": "POST",
+    "uri": "apps/our-exchange/expenses/{expense}/refunds"
+  },
+  {
     "name": "apps.our-exchange.expenses.restore",
     "method": "PATCH",
     "uri": "apps/our-exchange/expenses/{expense}/restore"

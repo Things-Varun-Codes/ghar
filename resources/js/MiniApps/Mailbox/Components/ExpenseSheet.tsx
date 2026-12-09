@@ -63,6 +63,8 @@ export type ExpensePayload = {
     /* Signed for an hour; is_pdf picks a link over a picture. */
     receipt: { url: string; is_pdf: boolean } | null;
     is_settlement: boolean;
+    /* Set on money that came back: its amount and shares are negative. */
+    refund_of_id: number | null;
     paid_by_id: number;
     /* weight: what was typed in a shares or percent split (percent in hundredths). */
     shares: { user_id: number; amount: number; weight: number | null }[];

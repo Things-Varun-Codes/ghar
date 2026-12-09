@@ -237,10 +237,12 @@ class DevDataSeederTest extends TestCase
         $this->assertSame([$ravi->id, $meera->id], $coast->memberIds());
         $this->assertSame(0, ExpenseGroup::visibleTo($kabir)->whereKey($coast->id)->count());
         $this->assertSame(0, ExpenseGroup::visibleTo($admin)->whereKey($coast->id)->count());
-        $this->assertEquals([$ravi->id => 540000, $meera->id => -540000], ExpenseBalances::netsIn($coast));
-        // Fuel is split by shares and Homestay has a receipt.
+        $this->assertEquals([$ravi->id => 440000, $meera->id => -440000], ExpenseBalances::netsIn($coast));
+        // Fuel is split by shares; Homestay has a receipt, and 2000 of it came back, half each.
         $this->assertSame([$ravi->id => 1, $meera->id => 2], Expense::where('title', 'Fuel')->sole()->weightMap());
-        $this->assertNotNull(Expense::where('title', 'Homestay')->sole()->receipt_key);
+        $homestay = Expense::where('title', 'Homestay')->sole();
+        $this->assertNotNull($homestay->receipt_key);
+        $this->assertSame([$ravi->id => 300000, $meera->id => 300000], $homestay->refundable());
 
         $general = ExpenseGroup::general();
         $this->assertSame(0, array_sum(ExpenseBalances::netsIn($general)));

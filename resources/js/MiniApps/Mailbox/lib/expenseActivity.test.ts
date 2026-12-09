@@ -40,6 +40,17 @@ describe('describeActivity', () => {
         }),
     );
 
+    it('names money that came back without a minus sign', () => {
+        const refund = { title: 'Refund for Homestay', amount: -300000 };
+
+        expect(line('refund.recorded', refund)).toBe(
+            'Ravi added “Refund for Homestay” (₹3,000.00)',
+        );
+        expect(line('expense.deleted', refund)).toBe(
+            'Ravi deleted “Refund for Homestay” (₹3,000.00)',
+        );
+    });
+
     it('says what changed on an expense, and only that', () => {
         expect(
             line('expense.updated', {

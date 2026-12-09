@@ -46,7 +46,8 @@
     },
     "can": {
       "delete": true,
-      "edit": true
+      "edit": true,
+      "refund": true
     },
     "categories": [
       {
@@ -327,6 +328,7 @@
       "notes": null,
       "paid_by_id": 1,
       "receipt": null,
+      "refund_of_id": null,
       "shares": [
         {
           "amount": 60000,
@@ -471,6 +473,26 @@
     ],
     "name": "Ghar",
     "passwordSignIn": true,
+    "refund_of": null,
+    "refundable": [
+      {
+        "amount": 60000,
+        "user_id": 1
+      },
+      {
+        "amount": 60000,
+        "user_id": 2
+      },
+      {
+        "amount": 60000,
+        "user_id": 3
+      },
+      {
+        "amount": 60000,
+        "user_id": 4
+      }
+    ],
+    "refunds": [],
     "region": {
       "currency": "GBP",
       "locale": "en-GB",

@@ -1,5 +1,5 @@
-import { usePage } from '@inertiajs/react';
-import { FileText, HandCoins, MoreHorizontal } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { FileText, HandCoins, MoreHorizontal, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import { useSheetSession } from '@/hooks/use-sheet-session';
 import { formatPlainDate } from '@/lib/dates';
 import ExpenseActivityList from '@/MiniApps/Mailbox/Components/ExpenseActivityList';
 import ExpenseDeleteDialog from '@/MiniApps/Mailbox/Components/ExpenseDeleteDialog';
+import ExpenseRefundSheet from '@/MiniApps/Mailbox/Components/ExpenseRefundSheet';
 import ExpenseSheet from '@/MiniApps/Mailbox/Components/ExpenseSheet';
 import type { ExpensePayload } from '@/MiniApps/Mailbox/Components/ExpenseSheet';
 import MailboxLayout, {
@@ -23,6 +24,7 @@ import { NO_CATEGORY_ICON } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import { categoryLabel as labelOf } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import type { ExpenseCategory } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import { formatMoney } from '@/MiniApps/Mailbox/lib/money';
+import { show as showExpense } from '@/routes/apps/our-exchange/expenses';
 import { show as showGroup } from '@/routes/apps/our-exchange/expenses/groups';
 import Page from '@/Shell/Components/Page';
 import PersonAvatar from '@/Shell/Components/PersonAvatar';
@@ -41,7 +43,13 @@ type Props = {
     categories: ExpenseCategory[];
     /* This expense's own history, newest first. */
     activity: ExpenseActivity[];
-    can: { edit: boolean; delete: boolean };
+    /* On money that came back: the expense it came back for. */
+    refund_of: { id: number; title: string } | null;
+    /* On an expense: the money that has come back for it, oldest first. */
+    refunds: ExpensePayload[];
+    /* What each person who shared it can still get back. */
+    refundable: { user_id: number; amount: number }[];
+    can: { edit: boolean; delete: boolean; refund: boolean };
 };
 
 /* One expense or repayment as its receipt: what it was, who shares it, and what happened to it. */
@@ -53,10 +61,14 @@ export default function ExpensesShow({
     household,
     categories,
     activity,
+    refund_of,
+    refunds,
+    refundable,
     can,
 }: Props) {
     const viewerId = usePage().props.auth.user?.id ?? 0;
     const editing = useSheetSession<true>();
+    const refunding = useSheetSession<true>();
     const [deleting, setDeleting] = useState(false);
 
     /* Mid-sentence: "you" for the viewer. */
@@ -68,13 +80,20 @@ export default function ExpensesShow({
     const categoryLabel = (key: string | null) => labelOf(categories, key);
 
     const category = categories.find((item) => item.key === expense.category);
-    const noun = expense.is_settlement ? 'payment' : 'expense';
+    const isRefund = refund_of !== null;
+    const noun = expense.is_settlement
+        ? 'payment'
+        : isRefund
+          ? 'refund'
+          : 'expense';
     const title = expense.is_settlement
         ? `${Who(expense.paid_by_id)} paid ${who(expense.shares[0]?.user_id ?? 0)}`
         : expense.title;
-    const own = expense.shares.find(
-        (share) => share.user_id === viewerId,
-    )?.amount;
+    // A refund's figures are stored negative; here they read as money back.
+    const own = Math.abs(
+        expense.shares.find((share) => share.user_id === viewerId)?.amount ?? 0,
+    );
+    const cameBack = refunds.reduce((sum, one) => sum - one.amount, 0);
 
     return (
         <MailboxLayout>
@@ -97,6 +116,11 @@ export default function ExpensesShow({
                                                 aria-hidden="true"
                                                 strokeWidth={1.5}
                                             />
+                                        ) : isRefund ? (
+                                            <Undo2
+                                                aria-hidden="true"
+                                                strokeWidth={1.5}
+                                            />
                                         ) : (
                                             <LinkableIcon
                                                 name={
@@ -111,8 +135,10 @@ export default function ExpensesShow({
                                     </span>
                                     {expense.is_settlement
                                         ? 'Repayment'
-                                        : (category?.label ??
-                                          'No category')}{' '}
+                                        : isRefund
+                                          ? 'Money back'
+                                          : (category?.label ??
+                                            'No category')}{' '}
                                     · {formatPlainDate(expense.spent_on)}
                                 </span>
                                 {(can.edit || can.delete) && (
@@ -165,14 +191,34 @@ export default function ExpensesShow({
                                     className="mailbox-expense-summary"
                                 >
                                     <span className="sr-only">{title}: </span>
-                                    <span className="mailbox-expense-amount">
-                                        {formatMoney(expense.amount)}
+                                    <span
+                                        className="mailbox-expense-amount"
+                                        data-direction={
+                                            isRefund ? 'in' : undefined
+                                        }
+                                    >
+                                        {formatMoney(Math.abs(expense.amount))}
                                     </span>
                                 </h2>
                                 <p className="mailbox-expense-quiet">
-                                    {expense.is_settlement
-                                        ? title
-                                        : `${Who(expense.paid_by_id)} paid`}
+                                    {expense.is_settlement ? (
+                                        title
+                                    ) : refund_of ? (
+                                        <>
+                                            Came back to{' '}
+                                            {who(expense.paid_by_id)}, for{' '}
+                                            <Link
+                                                href={showExpense.url(
+                                                    refund_of.id,
+                                                )}
+                                                className="mailbox-inline-link"
+                                            >
+                                                {refund_of.title}
+                                            </Link>
+                                        </>
+                                    ) : (
+                                        `${Who(expense.paid_by_id)} paid`
+                                    )}
                                 </p>
                             </div>
 
@@ -227,7 +273,11 @@ export default function ExpensesShow({
                             {!expense.is_settlement && (
                                 <ul
                                     className="mailbox-slip-lines"
-                                    aria-label="Who shares it"
+                                    aria-label={
+                                        isRefund
+                                            ? 'Who it goes back to'
+                                            : 'Who shares it'
+                                    }
                                 >
                                     {expense.shares.map((share) => {
                                         const person = household.find(
@@ -255,7 +305,9 @@ export default function ExpensesShow({
                                                     )}
                                                 </span>
                                                 <span className="mailbox-expense-amount">
-                                                    {formatMoney(share.amount)}
+                                                    {formatMoney(
+                                                        Math.abs(share.amount),
+                                                    )}
                                                 </span>
                                             </li>
                                         );
@@ -265,8 +317,18 @@ export default function ExpensesShow({
 
                             {!expense.is_settlement && (
                                 <dl className="mailbox-slip-totals">
+                                    {cameBack > 0 && (
+                                        <div>
+                                            <dt>Came back</dt>
+                                            <dd>{formatMoney(cameBack)}</dd>
+                                        </div>
+                                    )}
                                     <div>
-                                        <dt>Your share</dt>
+                                        <dt>
+                                            {isRefund
+                                                ? 'You get back'
+                                                : 'Your share'}
+                                        </dt>
                                         <dd>
                                             {own
                                                 ? formatMoney(own)
@@ -274,6 +336,47 @@ export default function ExpensesShow({
                                         </dd>
                                     </div>
                                 </dl>
+                            )}
+
+                            {refunds.length > 0 && (
+                                <ul
+                                    className="mailbox-slip-lines"
+                                    aria-label="Money that came back"
+                                >
+                                    {refunds.map((one) => (
+                                        <li key={one.id}>
+                                            <Undo2
+                                                aria-hidden="true"
+                                                size={18}
+                                                strokeWidth={1.5}
+                                            />
+                                            <Link
+                                                href={showExpense.url(one.id)}
+                                                className="mailbox-expense-row-main mailbox-inline-link"
+                                            >
+                                                {formatPlainDate(one.spent_on)}{' '}
+                                                · to {who(one.paid_by_id)}
+                                            </Link>
+                                            <span
+                                                className="mailbox-expense-amount"
+                                                data-direction="in"
+                                            >
+                                                {formatMoney(-one.amount)}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+
+                            {can.refund && (
+                                <Button
+                                    variant="outline"
+                                    className="self-start"
+                                    onClick={() => refunding.show(true)}
+                                >
+                                    <Undo2 aria-hidden="true" />
+                                    Money came back
+                                </Button>
                             )}
                         </div>
                     </section>
@@ -307,6 +410,19 @@ export default function ExpensesShow({
                     viewerId={viewerId}
                     categories={categories}
                     expense={expense}
+                />
+            )}
+
+            {refunding.value && (
+                <ExpenseRefundSheet
+                    key={refunding.key}
+                    open={refunding.open}
+                    onOpenChange={refunding.onOpenChange}
+                    expense={expense}
+                    members={members}
+                    household={household}
+                    refundable={refundable}
+                    viewerId={viewerId}
                 />
             )}
 

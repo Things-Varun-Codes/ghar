@@ -55,7 +55,7 @@
           3
         ],
         "name": "Coast trip",
-        "net": 540000
+        "net": 440000
       },
       {
         "archived": true,
@@ -144,7 +144,7 @@
       }
     ],
     "name": "Ghar",
-    "overall": 296667,
+    "overall": 196667,
     "passwordSignIn": true,
     "region": {
       "currency": "GBP",

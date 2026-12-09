@@ -108,7 +108,8 @@ export function describeActivity(
     categoryLabel: (key: string | null) => string,
 ): string {
     const data = (activity.data ?? {}) as Record<string, never>;
-    const expense = `“${data.title}” (${formatMoney(data.amount ?? 0)})`;
+    // A refund's amount is stored negative; its title already says what it is.
+    const expense = `“${data.title}” (${formatMoney(Math.abs(data.amount ?? 0))})`;
     const people = (ids: number[] = []) => list.format(ids.map(who));
 
     const did = ((): string => {
@@ -135,6 +136,7 @@ export function describeActivity(
             case 'group.unarchived':
                 return 'unarchived the group';
             case 'expense.created':
+            case 'refund.recorded':
                 return `added ${expense}`;
             case 'expense.deleted':
                 return `deleted ${expense}`;
