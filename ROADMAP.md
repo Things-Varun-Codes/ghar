@@ -13,7 +13,7 @@ when work lands, delete lines when they stop being true.
 - **Our Shelf** — lists the household makes itself (name, any lucide icon, done word), items
   with a name, notes, link, picture and place, generic link previews behind fetch guards, a picture
   proxy, Open in Maps, deferred-delete Undo, each person's own list order.
-- **Our Exchange** — messages, AI postcards (any image model), citations, coupons, shared expenses (groups, categories suggested from the title, equal, exact, shares or percentage splits, notes, receipts, repeating expenses, a Spending tab, CSV download, simplified debts, balances, settle up, an activity log).
+- **Our Exchange** — messages, AI postcards (any image model), citations, coupons, shared expenses (groups, categories suggested from the title, equal, exact, shares or percentage splits, notes, receipts, a Spending tab, CSV download, simplified debts, balances, settle up, an activity log).
 - **Rooms the admin chooses** — Admin → Rooms turns History, Shelf and Exchange on or off at runtime
   (data kept), and Exchange's five entry types individually. A fresh install starts with none on; an
   upgrade keeps what it had.

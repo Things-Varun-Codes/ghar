@@ -2227,10 +2227,3 @@
     text-decoration: underline;
     text-underline-offset: 3px;
 }
-
-.mailbox-expense-repeats {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--mailbox-ink-soft);
-}

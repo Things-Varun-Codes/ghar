@@ -3,7 +3,6 @@
 namespace App\MiniApps\Mailbox\Models;
 
 use App\MiniApps\Mailbox\Support\ExpenseCategory;
-use App\MiniApps\Mailbox\Support\ExpenseRepeat;
 use App\Shell\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Factories\ExpenseFactory;
@@ -34,15 +33,13 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $notes
  * @property string|null $receipt_key Object key on the media disk; set by the server only, never from input
  * @property bool $is_settlement
- * @property ExpenseRepeat|null $repeats Only on the latest expense of a series
- * @property CarbonImmutable|null $repeat_anchor
  * @property CarbonImmutable|null $deleted_at
  * @property int|null $deleted_by_id
  * @property CarbonImmutable $created_at
  * @property-read ExpenseGroup $group
  * @property-read Collection<int, ExpenseShare> $shares
  */
-#[Fillable(['title', 'amount', 'spent_on', 'split_mode', 'paid_by_id', 'category', 'notes', 'repeats'])]
+#[Fillable(['title', 'amount', 'spent_on', 'split_mode', 'paid_by_id', 'category', 'notes'])]
 class Expense extends Model
 {
     use HasFactory;
@@ -92,17 +89,9 @@ class Expense extends Model
             'spent_on' => 'immutable_date',
             'is_settlement' => 'boolean',
             'category' => ExpenseCategory::class,
-            'repeats' => ExpenseRepeat::class,
-            'repeat_anchor' => 'immutable_date',
             'deleted_at' => 'immutable_datetime',
             'created_at' => 'immutable_datetime',
         ];
-    }
-
-    /** When the series comes back next, or null if it doesn't repeat. */
-    public function nextRepeat(): ?CarbonImmutable
-    {
-        return $this->repeats?->next($this->repeat_anchor ?? $this->spent_on, $this->spent_on);
     }
 
     /** @return BelongsTo<ExpenseGroup, $this> */

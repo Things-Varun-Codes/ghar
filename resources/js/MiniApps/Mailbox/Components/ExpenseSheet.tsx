@@ -60,9 +60,6 @@ export type ExpensePayload = {
     notes: string | null;
     /* Signed for an hour; is_pdf picks a link over a picture. */
     receipt: { url: string; is_pdf: boolean } | null;
-    /* Set only on the latest of a series: weekly, monthly or yearly. */
-    repeats: string | null;
-    next_repeat_on: string | null;
     is_settlement: boolean;
     paid_by_id: number;
     /* weight: what was typed in a shares or percent split (percent in hundredths). */
@@ -101,7 +98,6 @@ type FormShape = {
     /* A new receipt to upload, replacing any there was. */
     receipt: File | null;
     remove_receipt: boolean;
-    repeats: string;
 };
 
 const TITLE_MAX = 120;
@@ -112,13 +108,6 @@ const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
 const NO_HISTORY: HistoryEntry[] = [];
 /* The Select's value for no category, which it can't hold as null. */
 const NONE = 'none';
-const NEVER = 'never';
-const REPEAT_CHOICES = [
-    { value: NEVER, label: 'Never' },
-    { value: 'weekly', label: 'Every week' },
-    { value: 'monthly', label: 'Every month' },
-    { value: 'yearly', label: 'Every year' },
-];
 
 function CategoryChoice({ category }: { category?: ExpenseCategory }) {
     return (
@@ -143,7 +132,6 @@ const SHOWN_FIELDS = [
     'shares',
     'weights',
     'receipt',
-    'repeats',
 ];
 
 function isWeighted(mode: SplitMode): mode is WeightedMode {
@@ -223,7 +211,6 @@ export default function ExpenseSheet({
         ),
         receipt: null,
         remove_receipt: false,
-        repeats: expense?.repeats ?? NEVER,
     });
     const { data, setData, processing, errors } = form;
 
@@ -332,7 +319,6 @@ export default function ExpenseSheet({
             split_mode: values.split_mode,
             category: categoryKey,
             notes: values.notes.trim() || null,
-            repeats: values.repeats === NEVER ? null : values.repeats,
             ...(values.receipt ? { receipt: values.receipt } : {}),
             ...(expense && values.remove_receipt && !values.receipt
                 ? { remove_receipt: true }
@@ -507,50 +493,6 @@ export default function ExpenseSheet({
                         className="mailbox-field"
                     />
                 </FormField>
-            </div>
-
-            <div>
-                <FormField
-                    label="Repeats"
-                    name="expense-repeats"
-                    error={errors.repeats}
-                    className="mailbox-form-field"
-                >
-                    <Select
-                        value={data.repeats}
-                        onValueChange={(value) =>
-                            setData('repeats', value ?? NEVER)
-                        }
-                    >
-                        <SelectTrigger
-                            id="expense-repeats"
-                            className="mailbox-field w-full"
-                        >
-                            {REPEAT_CHOICES.find(
-                                (choice) => choice.value === data.repeats,
-                            )?.label ?? 'Never'}
-                        </SelectTrigger>
-                        <SelectContent>
-                            {REPEAT_CHOICES.map((choice) => (
-                                <SelectItem
-                                    key={choice.value}
-                                    value={choice.value}
-                                >
-                                    {choice.label}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </FormField>
-                {data.repeats !== NEVER && (
-                    <p className="mailbox-field-helper">
-                        Added again{' '}
-                        {REPEAT_CHOICES.find(
-                            (choice) => choice.value === data.repeats,
-                        )?.label.toLowerCase()}{' '}
-                        from its date, split the same way.
-                    </p>
-                )}
             </div>
 
             <PersonChoice

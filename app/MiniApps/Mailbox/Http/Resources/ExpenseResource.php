@@ -26,8 +26,6 @@ class ExpenseResource
                 'url' => $this->signedUrls->forDiskObject(config('shell.media_disk'), $expense->receipt_key),
                 'is_pdf' => str_ends_with($expense->receipt_key, '.pdf'),
             ],
-            'repeats' => $expense->repeats?->value,
-            'next_repeat_on' => $expense->nextRepeat()?->toDateString(),
             'is_settlement' => $expense->is_settlement,
             'paid_by_id' => $expense->paid_by_id,
             'shares' => $expense->shares

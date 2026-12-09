@@ -85,22 +85,6 @@ describe('describeActivity', () => {
             }),
         ).toBe('Ravi replaced the receipt for “Lunch”');
 
-        expect(
-            line('expense.updated', {
-                title: 'Rent',
-                before: { repeats: null },
-                after: { repeats: 'monthly' },
-            }),
-        ).toBe('Ravi set “Rent” to repeat every month');
-
-        expect(
-            line('expense.updated', {
-                title: 'Rent',
-                before: { repeats: 'monthly' },
-                after: { repeats: null },
-            }),
-        ).toBe('Ravi stopped “Rent” repeating');
-
         // 2:1 to 4:2: the same amounts, but the shares were retyped.
         expect(
             line('expense.updated', {
@@ -145,20 +129,6 @@ describe('describeActivity', () => {
         expect(
             line('group.members_changed', { added: [3, 9], removed: [1] }),
         ).toBe('Ravi added Meera and someone and removed you');
-    });
-
-    it('tells a repeat apart from someone adding it', () => {
-        expect(
-            line('expense.repeated', { title: 'Rent', amount: 500000 }),
-        ).toBe('“Rent” (₹5,000.00) came round again, as Ravi set it to repeat');
-        expect(
-            line('expense.repeated', { title: 'Rent', amount: 500000 }, 1),
-        ).toBe('“Rent” (₹5,000.00) came round again, as you set it to repeat');
-        expect(
-            line('expense.repeat_stopped', { title: 'Rent', amount: 500000 }),
-        ).toBe(
-            '“Rent” (₹5,000.00) stopped repeating, because someone on it is no longer in the household',
-        );
     });
 
     it('reads the rest, and an action it does not know', () => {

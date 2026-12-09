@@ -12,7 +12,6 @@ use App\MiniApps\Mailbox\Models\Postcard;
 use App\MiniApps\Mailbox\Models\SavedPrompt;
 use App\MiniApps\Mailbox\Support\ExpenseBalances;
 use App\MiniApps\Mailbox\Support\ExpenseCategory;
-use App\MiniApps\Mailbox\Support\ExpenseRepeat;
 use App\Shell\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Filesystem\Filesystem;
@@ -167,8 +166,7 @@ final class MailboxData
      * Amounts are paise. General: equal and exact splits, one that leaves a remainder, a
      * repayment and a deleted duplicate. Coast trip: Meera owes Ravi. Diwali gifts: settled, then
      * archived. "School trip fee" has no category, so it reads as the receipt; "Homestay" has notes;
-     * "Fuel" is split by shares, Ravi one and Meera two; "Homestay" has a receipt; "Parking pass"
-     * repeats every month. Housewarming is
+     * "Fuel" is split by shares, Ravi one and Meera two; "Homestay" has a receipt. Housewarming is
      * seeded last, by settleUp().
      */
     private function expenses(Household $h): void
@@ -194,7 +192,6 @@ final class MailboxData
             [$coast, 'Homestay', 800000, $h->ravi, 20, [$h->ravi, $h->meera], false],
             [$coast, 'Fish lunch', 120000, $h->meera, 19, [$h->ravi, $h->meera], false],
             [$coast, 'Fuel', 300000, $h->ravi, 18, ['shares' => [$h->ravi->id => 1, $h->meera->id => 2]], false],
-            [$coast, 'Parking pass', 50000, $h->ravi, 5, [$h->ravi, $h->meera], false],
             [$diwali, 'Sweets and lamps', 90000, $h->admin, 30, [$h->admin, $h->ravi, $h->kabir], false],
             [$diwali, 'Payment', 30000, $h->ravi, 28, $h->admin, false],
             [$diwali, 'Payment', 30000, $h->kabir, 27, $h->admin, false],
@@ -206,7 +203,6 @@ final class MailboxData
             'Groceries (entered twice)' => ExpenseCategory::Groceries,
             'Homestay' => ExpenseCategory::Stays,
             'Fish lunch' => ExpenseCategory::EatingOut,
-            'Parking pass' => ExpenseCategory::Travel,
             'Fuel' => ExpenseCategory::Fuel,
             'Sweets and lamps' => ExpenseCategory::Gifts,
         ];
@@ -232,12 +228,6 @@ final class MailboxData
                 default => $factory->owedBy($split)->create(),
             };
 
-            if ($title === 'Parking pass') {
-                $expense->repeats = ExpenseRepeat::Monthly;
-                $expense->repeat_anchor = $expense->spent_on;
-                $expense->save();
-            }
-
             if ($title === 'Homestay') {
                 $expense->receipt_key = $h->storeImage('receipt-homestay.jpg', PlaceholderImage::jpeg('A receipt', 7, 640, 960));
                 $expense->save();
@@ -252,7 +242,6 @@ final class MailboxData
                 'category' => $expense->category?->value,
                 'notes' => $expense->notes !== null,
                 'receipt' => $expense->receipt_key !== null,
-                'repeats' => $expense->repeats?->value,
                 'shares' => $expense->shareMap(),
                 'weights' => $expense->weightMap(),
             ];
