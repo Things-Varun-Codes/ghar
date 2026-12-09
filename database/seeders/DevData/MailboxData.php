@@ -7,7 +7,6 @@ use App\MiniApps\Mailbox\Models\Coupon;
 use App\MiniApps\Mailbox\Models\Expense;
 use App\MiniApps\Mailbox\Models\ExpenseActivity;
 use App\MiniApps\Mailbox\Models\ExpenseGroup;
-use App\MiniApps\Mailbox\Models\MailboxMessage;
 use App\MiniApps\Mailbox\Models\Postcard;
 use App\MiniApps\Mailbox\Models\SavedPrompt;
 use App\MiniApps\Mailbox\Support\ExpenseBalances;
@@ -32,16 +31,17 @@ final class MailboxData
 
     public function seed(Household $h): void
     {
-        $this->notes($h);
+        $this->written($h);
         $this->postcards($h);
         $this->coupons($h);
         $this->citations($h);
         $this->expenses($h);
     }
 
-    private function notes(Household $h): void
+    /** Postcards with only a note, no picture. */
+    private function written(Household $h): void
     {
-        // [body, sender, days ago, [recipient, read days ago or null]...]
+        // [note, sender, days ago, [recipient, read days ago or null]...]
         $notes = [
             ['Don\'t tell Kabir: the cake is hidden behind the rice tin.', $h->ravi, 1, [[$h->meera, null]]],
             ['Thank you for sitting with me at the clinic.', $h->ravi, 3, [[$h->meera, 2]]],
@@ -53,16 +53,17 @@ final class MailboxData
             ['Left you the last samosa. You are welcome.', $h->kabir, 13, [[$h->meera, null]]],
             ['Found our old holiday photos in the loft.', $h->ravi, 20, [[$h->admin, 18], [$h->meera, 19], [$h->kabir, 19]]],
             ['Proud of you for today.', $h->meera, 26, [[$h->kabir, 25]]],
+            // Long enough that the card cuts it short and offers the rest.
+            ['The rain finally stopped this morning, so I walked the long way round past the old school and the tea stall that used to be a bookshop. Everything smelled of wet earth and frying onions. I kept thinking how we used to race each other to the gate and nobody ever let Kabir win. Anyway, I bought the good biscuits, the ones with the jam in the middle, and hid them in the blue tin. Save some for me this time.', $h->ravi, 30, [[$h->admin, 29], [$h->meera, 29], [$h->kabir, 29]]],
         ];
 
         foreach ($notes as [$body, $sender, $days, $recipients]) {
-            $note = MailboxMessage::factory()->create([
+            $postcard = Postcard::factory()->written($body)->create([
                 'sender_id' => $sender->id,
-                'body' => $body,
                 'posted_at' => $h->daysAgo($days),
             ]);
 
-            $this->attach($h, $note->recipients(), $recipients);
+            $this->attach($h, $postcard->recipients(), $recipients);
         }
     }
 

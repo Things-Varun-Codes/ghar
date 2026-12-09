@@ -10,7 +10,7 @@ use App\MiniApps\Mailbox\Models\Citation;
 use App\MiniApps\Mailbox\Models\Expense;
 use App\MiniApps\Mailbox\Models\ExpenseActivity;
 use App\MiniApps\Mailbox\Models\ExpenseGroup;
-use App\MiniApps\Mailbox\Models\MailboxMessage;
+use App\MiniApps\Mailbox\Models\Postcard;
 use App\Shell\Models\User;
 
 /**
@@ -23,9 +23,8 @@ final class FormerMemberData
 {
     public function seed(Household $h, User $nisha): void
     {
-        $note = MailboxMessage::factory()->create([
+        $note = Postcard::factory()->written('Moving out was the hard part. Water the money plant for me.')->create([
             'sender_id' => $nisha->id,
-            'body' => 'Moving out was the hard part. Water the money plant for me.',
             'posted_at' => $h->daysAgo(15),
         ]);
         $note->recipients()->attach($h->meera->id, ['read_at' => $h->daysAgo(14)]);

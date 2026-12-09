@@ -295,19 +295,9 @@
     "uri": "apps/our-exchange/flowers"
   },
   {
-    "name": "apps.our-exchange.messages.index",
+    "name": "apps.our-exchange.",
     "method": "GET|HEAD",
     "uri": "apps/our-exchange/messages"
-  },
-  {
-    "name": "apps.our-exchange.messages.store",
-    "method": "POST",
-    "uri": "apps/our-exchange/messages"
-  },
-  {
-    "name": "apps.our-exchange.messages.destroy",
-    "method": "DELETE",
-    "uri": "apps/our-exchange/messages/{message}"
   },
   {
     "name": "apps.our-exchange.postcards.index",

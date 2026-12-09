@@ -121,7 +121,8 @@ wrapper, never on an element with `.shell-press` or `.shell-lift`, or above a `F
 rows settle in once; later rows appear in place. The History timeline is the one exception: its
 rows rise in as they scroll into view (`SettleItem`'s `reveal`) and its rail fills with the scroll
 (`ScrollFill`). Small things that change (a tick, a stamp) scale
-in. Reduced motion is already handled; don't add a media query for it.
+in. Reduced motion is already handled; don't add a media query for it. The one exception is a
+postcard turning over, a CSS transition that carries its own.
 
 ## Rooms
 
@@ -131,7 +132,8 @@ in. Reduced motion is already handled; don't add a media query for it.
 - **Our Shelf:** a shelf of loved things, one look for every list. A done thing gets a sticker and
   keeps its full colour. A card's edge has two controls, done and "⋯". Icons are ink, never coral;
   with no picture, the list's icon sits on the accent wash.
-- **Our Exchange:** paper. Ruled notes with a red margin, the citation as an official form, the
+- **Our Exchange:** paper. The postcard, A6: a picture on the front with a paper border, and on the
+  back the note on plain paper, signed, with who it's to, a perforated stamp and a postmark; the citation as an official form, the
   coupon as a voucher, all in the house ink. The stamp is the only thing in capitals. Coral only
   for what you press. Expenses read as a till receipt: a slip (torn along its foot) says
   where you stand as one sentence with one coloured figure, and from 1024px sits beside what it

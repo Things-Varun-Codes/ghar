@@ -51,9 +51,8 @@ class PostcardSendControllerTest extends TestCase
         $response->assertRedirect('/apps/our-exchange/postcards?tab=sent');
         $this->assertSuccessToast($response, 'Postcard sent.');
 
-        // Exactly 1 postcard row, and it lives in mailbox_postcards (not mailbox_messages).
+        // Exactly 1 postcard row, and it lives in mailbox_postcards.
         $this->assertDatabaseCount('mailbox_postcards', 1);
-        $this->assertDatabaseCount('mailbox_messages', 0);
         $this->assertDatabaseHas('mailbox_postcards', [
             'sender_id' => $sender->id,
         ]);

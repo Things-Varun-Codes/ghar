@@ -3,7 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\MiniApps\Corner\Models\Item;
-use App\MiniApps\Mailbox\Models\MailboxMessage;
+use App\MiniApps\Mailbox\Models\Postcard;
 use App\Shell\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,7 +26,7 @@ class CannotDeleteUserWithSharedContentTest extends TestCase
         $other = User::factory()->create();
 
         $item = Item::factory()->create(['added_by_user_id' => $target->id]);
-        $message = MailboxMessage::factory()->to($other)->create(['sender_id' => $target->id]);
+        $message = Postcard::factory()->to($other)->create(['sender_id' => $target->id]);
 
         $response = $this->actingAs($admin)
             ->delete(route('admin.users.destroy', ['user' => $target->id]));
@@ -37,11 +37,11 @@ class CannotDeleteUserWithSharedContentTest extends TestCase
         // The refusal names what is in the way.
         $refusal = session('errors')->getBag('default')->first('delete');
         $this->assertStringContainsString('Shelf items', $refusal);
-        $this->assertStringContainsString('Exchange messages', $refusal);
+        $this->assertStringContainsString('Exchange postcards', $refusal);
 
         $this->assertDatabaseHas('users', ['id' => $target->id]);
         $this->assertDatabaseHas('corner_items', ['id' => $item->id]);
-        $this->assertDatabaseHas('mailbox_messages', ['id' => $message->id]);
+        $this->assertDatabaseHas('mailbox_postcards', ['id' => $message->id]);
     }
 
     public function test_recipient_side_content_also_blocks_the_delete(): void
@@ -51,7 +51,7 @@ class CannotDeleteUserWithSharedContentTest extends TestCase
         $sender = User::factory()->create();
 
         // target only ever RECEIVED a message — a sender-only guard would miss this.
-        $message = MailboxMessage::factory()->to($target)->create(['sender_id' => $sender->id]);
+        $message = Postcard::factory()->to($target)->create(['sender_id' => $sender->id]);
 
         $response = $this->actingAs($admin)
             ->delete(route('admin.users.destroy', ['user' => $target->id]));
@@ -60,7 +60,7 @@ class CannotDeleteUserWithSharedContentTest extends TestCase
         $response->assertSessionHasErrors('delete');
 
         $this->assertDatabaseHas('users', ['id' => $target->id]);
-        $this->assertDatabaseHas('mailbox_messages', ['id' => $message->id]);
+        $this->assertDatabaseHas('mailbox_postcards', ['id' => $message->id]);
     }
 
     public function test_database_refuses_the_delete_even_when_the_controller_is_bypassed(): void

@@ -27,6 +27,12 @@ class PostcardFactory extends Factory
         ];
     }
 
+    /** Only written on: no picture, so nothing it was made from. */
+    public function written(string $note): static
+    {
+        return $this->state(['note' => $note, 'image_key' => null, 'prompt' => null]);
+    }
+
     /** @param  User|iterable<User>  $recipients */
     public function to(User|iterable $recipients, bool $read = false): static
     {

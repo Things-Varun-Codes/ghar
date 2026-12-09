@@ -215,8 +215,10 @@
 }
 
 /* A note or postcard a notification pointed at: ringed, so the eye lands on it. */
-[data-app='our-exchange'] .mailbox-postcard.focused {
-    box-shadow: 0 0 0 2px var(--mailbox-accent-text);
+[data-app='our-exchange'] .mailbox-postcard.focused .mailbox-postcard-face {
+    box-shadow:
+        0 0 0 2px var(--mailbox-accent-text),
+        var(--mailbox-paper-shadow);
 }
 [data-app='our-exchange'] .mailbox-card.mailbox-note.focused {
     box-shadow:
@@ -471,25 +473,18 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
 }
 
-/* Postcards are pictures first, so they tile like History's gallery: 2, 3, 4, then 5 across. */
+/* Postcards are wider than tall: one across on a phone, then 2, then 3. */
 [data-app='our-exchange'] .mailbox-feed:has(> * > .mailbox-postcard) {
-    gap: 12px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
 }
 @media (min-width: 768px) {
     [data-app='our-exchange'] .mailbox-feed:has(> * > .mailbox-postcard) {
-        gap: 16px;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 @media (min-width: 1280px) {
     [data-app='our-exchange'] .mailbox-feed:has(> * > .mailbox-postcard) {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-}
-@media (min-width: 1536px) {
-    [data-app='our-exchange'] .mailbox-feed:has(> * > .mailbox-postcard) {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
@@ -527,32 +522,70 @@
 
 /* ── Postcards ────────────────────────────────────────────────────────── */
 
-[data-app='our-exchange'] .mailbox-postcard {
+/* The card is the postcard itself, so its frame goes and only the paper and the line under it stay. */
+[data-app='our-exchange'] .mailbox-card.mailbox-postcard {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 8px;
+    gap: 4px;
+    padding: 0;
+    border: none;
+    background: transparent;
 }
 
-[data-app='our-exchange'] .mailbox-postcard-image-button {
+[data-app='our-exchange'] .mailbox-postcard-footer {
+    min-height: 44px;
+    padding-inline: 4px;
+}
+
+[data-app='our-exchange'] .mailbox-postcard-turn {
+    height: 44px;
+    padding-inline: 12px;
+    font-size: var(--text-meta);
+    font-weight: 400;
+    color: var(--mailbox-ink-soft);
+}
+
+/* Both faces share one cell, so the card turns in place. The back sets the height: A6, 148 by 105. */
+[data-app='our-exchange'] .mailbox-postcard-flip {
+    --postcard-line: 26px;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    perspective: 1600px;
+}
+[data-app='our-exchange'] .mailbox-postcard-face {
+    grid-area: 1 / 1;
+    border-radius: var(--mailbox-paper-radius);
+    background-color: var(--mailbox-card);
+    box-shadow: var(--mailbox-paper-shadow);
+    backface-visibility: hidden;
+    transition: transform var(--dur-media) var(--ease-ui);
+}
+[data-app='our-exchange'] .mailbox-postcard-front {
     position: relative;
+}
+[data-app='our-exchange']
+    .mailbox-postcard-flip[data-side='back']
+    .mailbox-postcard-front {
+    transform: rotateY(-180deg);
+}
+[data-app='our-exchange']
+    .mailbox-postcard-flip[data-side='front']
+    .mailbox-postcard-back {
+    transform: rotateY(180deg);
+}
+
+/* A print with a paper border, as History shows a photo. */
+[data-app='our-exchange'] .mailbox-postcard-image-button {
+    position: absolute;
+    inset: 8px;
     display: block;
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    border-radius: var(--radius-inner);
+    border-radius: 2px;
     overflow: hidden;
     border: none;
     padding: 0;
     background: transparent;
     cursor: pointer;
-}
-[data-app='our-exchange'] .mailbox-postcard-image-button img {
-    transition: transform var(--dur-media) var(--ease-ui);
-}
-@media (hover: hover) and (pointer: fine) {
-    [data-app='our-exchange'] .mailbox-postcard-image-button:hover img {
-        transform: scale(1.03);
-    }
 }
 
 [data-app='our-exchange'] .mailbox-postcard-expand {
@@ -569,17 +602,225 @@
     color: var(--shell-paper-fixed);
 }
 
-/* The few words sent with a postcard are a note body. */
-[data-app='our-exchange'] .mailbox-postcard-note {
+/* Narrow: the address runs across the top, as the card comes out of the letterbox, and the message fills the rest. */
+[data-app='our-exchange'] .mailbox-postcard-back {
+    aspect-ratio: 148 / 105;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px 10px;
+    overflow: hidden;
+}
+[data-app='our-exchange'] .mailbox-postcard-back[data-expanded] {
+    aspect-ratio: auto;
+}
+[data-app='our-exchange']
+    .mailbox-postcard-flip[data-side='back']
+    .mailbox-postcard-front
+    ~ .mailbox-postcard-back {
+    cursor: pointer;
+}
+
+[data-app='our-exchange'] .mailbox-postcard-message {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     font-family: var(--mailbox-font-hand);
-    font-style: normal;
-    font-weight: 400;
     font-size: var(--mailbox-hand-size);
-    line-height: 28px;
-    margin: 0 0 8px;
+    line-height: var(--postcard-line);
     color: var(--mailbox-ink);
+}
+
+[data-app='our-exchange'] .mailbox-postcard-note {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
     white-space: pre-wrap;
     word-break: break-word;
+}
+[data-app='our-exchange'] .mailbox-postcard-note[data-clipped] {
+    mask-image: linear-gradient(
+        to bottom,
+        #000 calc(100% - var(--postcard-line)),
+        transparent
+    );
+}
+
+[data-app='our-exchange'] .mailbox-postcard-signoff {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 12px;
+    flex: none;
+}
+[data-app='our-exchange'] .mailbox-postcard-read-all {
+    margin-right: auto;
+    min-height: 44px;
+    margin-block: -9px;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: var(--mailbox-font-sans);
+    font-size: var(--text-meta);
+    color: var(--mailbox-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+[data-app='our-exchange'] .mailbox-postcard-address {
+    order: -1;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    flex: none;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--mailbox-border);
+}
+
+[data-app='our-exchange'] .mailbox-postcard-to {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-family: var(--mailbox-font-hand);
+    font-size: var(--mailbox-hand-size);
+    line-height: var(--postcard-line);
+    color: var(--mailbox-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The stamp and the postmark struck across it, on the right. */
+[data-app='our-exchange'] .mailbox-postcard-marks {
+    order: 1;
+    position: relative;
+    flex: none;
+    width: 96px;
+    height: 54px;
+}
+
+/* Perforated: holes punched along a 6px grid; the inner panel covers all but the ones on the edge. */
+[data-app='our-exchange'] .mailbox-postcard-stamp {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 48px;
+    height: 54px;
+}
+[data-app='our-exchange'] .mailbox-postcard-stamp::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: color-mix(
+        in oklab,
+        var(--mailbox-ink) 10%,
+        var(--mailbox-card)
+    );
+    mask: radial-gradient(
+            circle at 3px 3px,
+            transparent 1.6px,
+            #000 2px
+        ) -3px -3px /
+        6px 6px;
+}
+[data-app='our-exchange'] .mailbox-postcard-stamp-face {
+    position: absolute;
+    inset: 4px;
+    display: grid;
+    place-items: center;
+    background: color-mix(
+        in oklab,
+        var(--mailbox-ink) 16%,
+        var(--mailbox-card)
+    );
+    color: var(--mailbox-ink-soft);
+}
+
+[data-app='our-exchange'] .mailbox-postcard-postmark {
+    position: absolute;
+    top: 4px;
+    right: 26px;
+    color: var(--mailbox-ink-soft);
+    transform: rotate(-10deg);
+}
+[data-app='our-exchange'] .mailbox-postcard-postmark-ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    box-shadow:
+        inset 0 0 0 2px var(--mailbox-card),
+        inset 0 0 0 3px currentColor;
+    background: color-mix(in oklab, var(--mailbox-card) 55%, transparent);
+    font-family: var(--mailbox-font-sans);
+    font-size: var(--text-meta);
+    line-height: 1.05;
+    text-align: center;
+}
+/* Cancellation lines run out of the ring across the stamp. */
+[data-app='our-exchange'] .mailbox-postcard-cancel {
+    position: absolute;
+    top: 14px;
+    left: 42px;
+    width: 34px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+}
+
+/* Wide enough for a real back: the message left, a rule, the stamp top right and the address on lines below it. */
+@container (min-width: 420px) {
+    [data-app='our-exchange'] .mailbox-postcard-back {
+        flex-direction: row;
+        gap: 16px;
+        padding: 16px 18px;
+    }
+    [data-app='our-exchange'] .mailbox-postcard-message {
+        flex: 58 1 0;
+    }
+    [data-app='our-exchange'] .mailbox-postcard-address {
+        order: 1;
+        flex: 42 1 0;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: space-between;
+        gap: 0;
+        padding: 0 0 4px 16px;
+        border-bottom: none;
+        border-left: 1px solid var(--mailbox-border);
+    }
+    [data-app='our-exchange'] .mailbox-postcard-marks {
+        align-self: flex-end;
+        width: 104px;
+        height: 60px;
+    }
+    [data-app='our-exchange'] .mailbox-postcard-to {
+        flex: none;
+        white-space: normal;
+        line-height: var(--postcard-line);
+        /* The name on the first of three address rules. */
+        padding-bottom: calc(var(--postcard-line) * 2);
+        background-image: repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent calc(var(--postcard-line) - 1px),
+            var(--mailbox-rule-color) calc(var(--postcard-line) - 1px),
+            var(--mailbox-rule-color) var(--postcard-line)
+        );
+    }
+}
+
+/* Turning is the one movement here; without it the card just shows its other side. */
+@media (prefers-reduced-motion: reduce) {
+    [data-app='our-exchange'] .mailbox-postcard-face {
+        transition: none;
+    }
 }
 
 [data-app='our-exchange'] .mailbox-postcard-meta {
@@ -1411,6 +1652,23 @@
     line-height: 1.2;
     min-width: 2ch;
     text-align: center;
+    color: var(--mailbox-ink);
+}
+
+/* The optional picture, kept together so removing it plainly takes all of it. */
+[data-app='our-exchange'] .mailbox-postcard-picture {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid var(--mailbox-border);
+    border-radius: var(--radius-card);
+}
+[data-app='our-exchange'] .mailbox-postcard-picture-heading {
+    margin: 0;
+    font-family: var(--mailbox-font-sans);
+    font-size: var(--text-body);
+    font-weight: 600;
     color: var(--mailbox-ink);
 }
 

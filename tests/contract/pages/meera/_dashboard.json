@@ -27,38 +27,6 @@
     "errors": {},
     "feed": [
       {
-        "action": "Read",
-        "at": "2035-06-15T10:00:00+00:00",
-        "detail": "Not opened yet",
-        "href": "/apps/our-exchange/messages",
-        "image": null,
-        "kind": "needs",
-        "person": {
-          "avatar_url": null,
-          "id": 4,
-          "name": "Kabir"
-        },
-        "quoted": false,
-        "room": "our-exchange",
-        "title": "A note from Kabir"
-      },
-      {
-        "action": "Read",
-        "at": "2035-06-15T10:00:00+00:00",
-        "detail": "Not opened yet",
-        "href": "/apps/our-exchange/messages",
-        "image": null,
-        "kind": "needs",
-        "person": {
-          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
-          "id": 2,
-          "name": "Ravi"
-        },
-        "quoted": false,
-        "room": "our-exchange",
-        "title": "A note from Ravi"
-      },
-      {
         "action": "Open",
         "at": "2035-06-15T10:00:00+00:00",
         "detail": "Not opened yet",
@@ -73,6 +41,38 @@
         "quoted": false,
         "room": "our-exchange",
         "title": "A postcard from Asha"
+      },
+      {
+        "action": "Open",
+        "at": "2035-06-15T10:00:00+00:00",
+        "detail": "Not opened yet",
+        "href": "/apps/our-exchange/postcards",
+        "image": null,
+        "kind": "needs",
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi"
+        },
+        "quoted": false,
+        "room": "our-exchange",
+        "title": "A postcard from Ravi"
+      },
+      {
+        "action": "Open",
+        "at": "2035-06-15T10:00:00+00:00",
+        "detail": "Not opened yet",
+        "href": "/apps/our-exchange/postcards",
+        "image": null,
+        "kind": "needs",
+        "person": {
+          "avatar_url": null,
+          "id": 4,
+          "name": "Kabir"
+        },
+        "quoted": false,
+        "room": "our-exchange",
+        "title": "A postcard from Kabir"
       },
       {
         "action": "Open",

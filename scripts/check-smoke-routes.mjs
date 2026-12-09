@@ -16,6 +16,8 @@ const PLACEHOLDER = ':param';
 const SKIP = {
     'apps/our-exchange/flowers':
         'Redirects to /apps/our-exchange/postcards, which smoke visits — no page of its own.',
+    'apps/our-exchange/messages':
+        'Notes became postcards: redirects to /apps/our-exchange/postcards, which smoke visits — no page of its own.',
     'api/corner/link-preview':
         'JSON endpoint, no rendered page — smoke asserts a visible h1/h2, which does not apply.',
     'api/corner/picture-preview':

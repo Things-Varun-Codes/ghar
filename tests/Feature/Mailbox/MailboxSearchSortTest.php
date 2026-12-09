@@ -4,7 +4,6 @@ namespace Tests\Feature\Mailbox;
 
 use App\MiniApps\Mailbox\Models\Citation;
 use App\MiniApps\Mailbox\Models\Coupon;
-use App\MiniApps\Mailbox\Models\MailboxMessage;
 use App\MiniApps\Mailbox\Models\Postcard;
 use App\Shell\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,7 +27,6 @@ class MailboxSearchSortTest extends TestCase
     public static function surfaces(): array
     {
         return [
-            'messages' => ['/apps/our-exchange/messages?tab=received', 'messages'],
             'postcards' => ['/apps/our-exchange/postcards?tab=received', 'postcards'],
             'citations' => ['/apps/our-exchange/citations?tab=received', 'citations'],
             'coupons' => ['/apps/our-exchange/coupons?tab=received', 'coupons'],
@@ -36,12 +34,11 @@ class MailboxSearchSortTest extends TestCase
     }
 
     /** One row from $from to $to, with $text in the surface's first search column. */
-    private function row(User $from, User $to, string $text, ?Carbon $at = null): MailboxMessage|Postcard|Citation|Coupon
+    private function row(User $from, User $to, string $text, ?Carbon $at = null): Postcard|Citation|Coupon
     {
         $at ??= Carbon::now();
 
         return match ($this->dataName()) {
-            'messages' => MailboxMessage::factory()->to($to)->create(['sender_id' => $from->id, 'body' => $text, 'posted_at' => $at]),
             'postcards' => Postcard::factory()->to($to)->create(['sender_id' => $from->id, 'note' => $text, 'posted_at' => $at]),
             'citations' => Citation::factory()->create([
                 'issuer_id' => $from->id, 'recipient_id' => $to->id, 'issued_at' => $at,
@@ -103,7 +100,7 @@ class MailboxSearchSortTest extends TestCase
         $viewer = User::factory()->create();
         $partner = User::factory()->create();
         $stranger = User::factory()->create();
-        $other = $this->dataName() === 'messages' || $this->dataName() === 'postcards' ? 'sent' : 'issued';
+        $other = $this->dataName() === 'postcards' ? 'sent' : 'issued';
 
         $this->row($partner, $viewer, 'Picnic plans');
         $this->row($partner, $viewer, 'Just saying hi');

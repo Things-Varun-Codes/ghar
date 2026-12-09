@@ -47,13 +47,10 @@
         "status": "issued",
         "title": "Pick the movie"
       },
-      "notes": {
-        "body": "Family dinner on Saturday, phones in the basket.",
-        "from": "Asha"
-      },
       "postcards": {
         "from": "Asha",
-        "image_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/postcard-1.jpg?<signed>"
+        "image_url": null,
+        "note": "Family dinner on Saturday, phones in the basket."
       }
     },
     "mailboxSummary": {
@@ -61,8 +58,7 @@
       "counts": {
         "citations": 2,
         "coupons": 2,
-        "messages": 4,
-        "postcards": 2
+        "postcards": 7
       },
       "coupons_action_needed": 0,
       "expenses": {
@@ -70,8 +66,7 @@
         "owing": 0
       },
       "expenses_action_needed": 0,
-      "unread_messages": 1,
-      "unread_postcards": 1
+      "unread_postcards": 2
     },
     "miniApps": [
       {
@@ -112,10 +107,6 @@
     },
     "today": "2035-06-15",
     "types": [
-      {
-        "key": "messages",
-        "label": "Notes"
-      },
       {
         "key": "postcards",
         "label": "Postcards"
