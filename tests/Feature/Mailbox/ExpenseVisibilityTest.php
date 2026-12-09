@@ -81,7 +81,7 @@ class ExpenseVisibilityTest extends TestCase
     public function test_nobody_outside_a_group_gets_into_it_and_an_admin_is_no_exception(): void
     {
         $routes = $this->everyRoute();
-        $this->assertCount(16, $routes);
+        $this->assertCount(17, $routes);
         $before = [Expense::withTrashed()->count(), ExpenseActivity::query()->count(), ExpenseGroup::query()->count()];
 
         $this->actingAs($this->asha);
@@ -97,7 +97,7 @@ class ExpenseVisibilityTest extends TestCase
             $onAGroup++;
         }
 
-        $this->assertSame(11, $onAGroup);
+        $this->assertSame(12, $onAGroup);
         $this->hit('POST', "/apps/our-exchange/expenses/settle/{$this->ravi->id}", ['expected_net' => 3000])->assertStatus(422);
         // Naming a group you aren't in is refused like any other wrong set.
         $this->hit('PUT', '/apps/our-exchange/expenses/groups/order', ['ids' => [$this->trip->id, ExpenseGroup::general()->id]])->assertStatus(422);
