@@ -9,6 +9,59 @@ Minor and patch versions don't.
 Before any upgrade, back up the database and the media volume (DEPLOY.md, "Backups and restore").
 Migrations only run forward.
 
+## [2.5.0] - 2026-12-09
+
+### Added
+
+- A group's expenses can be downloaded as a spreadsheet file (CSV), from the group's options menu.
+  It lists every expense and repayment, oldest first, with what each person's share came to, so it
+  also works as a copy to keep.
+- In an expense group, the People filter can show only what involves you: what you paid, what was
+  split with you, repayments you made or got, and refunds of your share.
+    - The filter lists each payer as "You paid", "Ravi paid" and so on, and money that came back no
+      longer counts as paid by whoever received it.
+    - When nothing matches, a Clear filters button brings the whole list back.
+- An expense can have a receipt: a photo or a PDF of up to 10 MB, added when adding or editing the
+  expense. It shows on the expense's page, where tapping it opens it full size. Only people in the
+  group can see it.
+    - The group's activity says when a receipt was added, replaced or removed.
+- An expense can have money come back: a return, a cancelled booking, part of a deposit. Open the
+  expense and choose "Money came back".
+    - It can be all of it or part, and there can be several refunds until everything has come back.
+    - By default it goes back to everyone in the same proportions they shared it; it can go to only
+      some people instead, each up to their own share.
+    - It lowers what everyone owes, and Spending counts it against the original purchase, so a
+      returned item drops out of the month it was bought.
+    - Deleting an expense deletes its refunds, and restoring it brings them back.
+- A group has a Spending tab that shows where its money went over a period you choose: this month,
+  the last 3 or 12 months, this year, any earlier year, all time, or any dates you pick on a
+  calendar. Repayments aren't counted, because they move money rather than spend it.
+    - A chart shows spending over the period, by day for a month or less, by month for up to two
+      years, and by year beyond that.
+    - Categories show as one bar split by share, with each category's amount and percentage beneath
+      it.
+- A repayment can have notes too. Add them when recording a payment in a group; like an expense's
+  notes, they show on the payment's page and searching the group's list finds them.
+- An expense can be split by shares or by percentage, as well as equally or by exact amounts. Give
+  each person a number of shares, such as 2 for someone covering two people, or a percentage that
+  adds up to 100%.
+    - Shares have − and + buttons beside each person. The form shows what each person's part comes to
+      as you type, and the expense's page shows the shares or percentage beside each amount.
+
+### Changed
+
+- Notes and postcards are now one thing in Our Exchange: a postcard, with what you wrote on the back
+  and, if you like, a picture on the front.
+    - Every note already sent is now a postcard without a picture, and what was read stays read.
+    - Writing a postcard starts with the note; "Add a picture" is optional, and a picture can go
+      without a note.
+    - In the list, a postcard with a picture shows it first; "Turn over" shows the back with the note,
+      who it's to, the postmark and who it's from. A long note shows in full with "Read all".
+    - Postcards no longer need an image model: without one, the admin can still turn them on and
+      people write postcards without pictures.
+    - Admin → Rooms has one Postcards switch in place of Notes and Postcards. It's on if either was
+      on.
+
 ## [2.4.0] - 2026-12-09
 
 ### Added
