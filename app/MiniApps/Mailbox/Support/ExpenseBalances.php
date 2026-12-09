@@ -41,7 +41,10 @@ final class ExpenseBalances
         }
 
         // In user id order whatever plan Postgres picks for the grouping.
-        array_walk($nets, ksort(...));
+        foreach ($nets as &$group) {
+            ksort($group);
+        }
+        unset($group);
 
         return $nets;
     }

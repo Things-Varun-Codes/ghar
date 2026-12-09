@@ -509,44 +509,49 @@ export default function ExpenseSheet({
                 </FormField>
             </div>
 
-            <FormField
-                label="Repeats"
-                name="expense-repeats"
-                error={errors.repeats}
-                className="mailbox-form-field"
-            >
-                <Select
-                    value={data.repeats}
-                    onValueChange={(value) =>
-                        setData('repeats', value ?? NEVER)
-                    }
+            <div>
+                <FormField
+                    label="Repeats"
+                    name="expense-repeats"
+                    error={errors.repeats}
+                    className="mailbox-form-field"
                 >
-                    <SelectTrigger
-                        id="expense-repeats"
-                        className="mailbox-field w-full"
+                    <Select
+                        value={data.repeats}
+                        onValueChange={(value) =>
+                            setData('repeats', value ?? NEVER)
+                        }
                     >
+                        <SelectTrigger
+                            id="expense-repeats"
+                            className="mailbox-field w-full"
+                        >
+                            {REPEAT_CHOICES.find(
+                                (choice) => choice.value === data.repeats,
+                            )?.label ?? 'Never'}
+                        </SelectTrigger>
+                        <SelectContent>
+                            {REPEAT_CHOICES.map((choice) => (
+                                <SelectItem
+                                    key={choice.value}
+                                    value={choice.value}
+                                >
+                                    {choice.label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </FormField>
+                {data.repeats !== NEVER && (
+                    <p className="mailbox-field-helper">
+                        Added again{' '}
                         {REPEAT_CHOICES.find(
                             (choice) => choice.value === data.repeats,
-                        )?.label ?? 'Never'}
-                    </SelectTrigger>
-                    <SelectContent>
-                        {REPEAT_CHOICES.map((choice) => (
-                            <SelectItem key={choice.value} value={choice.value}>
-                                {choice.label}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </FormField>
-            {data.repeats !== NEVER && (
-                <p className="mailbox-field-helper -mt-2">
-                    Added again{' '}
-                    {REPEAT_CHOICES.find(
-                        (choice) => choice.value === data.repeats,
-                    )?.label.toLowerCase()}{' '}
-                    from its date, split the same way.
-                </p>
-            )}
+                        )?.label.toLowerCase()}{' '}
+                        from its date, split the same way.
+                    </p>
+                )}
+            </div>
 
             <PersonChoice
                 legend="Who paid"

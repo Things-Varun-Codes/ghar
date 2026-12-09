@@ -24,10 +24,11 @@ use Illuminate\Contracts\Filesystem\Filesystem;
  */
 final class MailboxData
 {
-    /** Postcards generated against the previous seed land here, outside the media library. */
+    /** Postcards and receipts added against the previous seed land here, outside the media library. */
     public static function clearFiles(Filesystem $disk): void
     {
         $disk->deleteDirectory('postcards');
+        $disk->deleteDirectory(Expense::RECEIPT_DIRECTORY);
     }
 
     public function seed(Household $h): void
