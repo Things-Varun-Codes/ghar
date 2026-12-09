@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Storage;
  * @property int $id
  * @property int $sender_id
  * @property string|null $note optional personal note
- * @property string $image_key Object key on the media disk (never a signed URL)
+ * @property string|null $image_key Object key on the media disk (never a signed URL); null when it has no picture
  * @property string|null $prompt what the picture was made from; null on the oldest ones
  * @property Carbon $posted_at
  * @property-read User $sender
@@ -43,7 +43,9 @@ class Postcard extends Model
     protected static function booted(): void
     {
         static::deleting(function (Postcard $postcard): void {
-            Storage::disk(config('services.image_ai.disk'))->delete($postcard->image_key);
+            if ($postcard->image_key !== null) {
+                Storage::disk(config('services.image_ai.disk'))->delete($postcard->image_key);
+            }
         });
     }
 

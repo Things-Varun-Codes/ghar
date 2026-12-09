@@ -27,10 +27,10 @@
     "errors": {},
     "feed": [
       {
-        "action": "Read",
+        "action": "Open",
         "at": "2035-06-15T10:00:00+00:00",
         "detail": "Not opened yet",
-        "href": "/apps/our-exchange/messages",
+        "href": "/apps/our-exchange/postcards",
         "image": null,
         "kind": "needs",
         "person": {
@@ -40,7 +40,7 @@
         },
         "quoted": false,
         "room": "our-exchange",
-        "title": "A note from Asha"
+        "title": "A postcard from Asha"
       },
       {
         "action": "Open",

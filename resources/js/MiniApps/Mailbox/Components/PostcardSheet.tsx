@@ -1,6 +1,6 @@
 import { HttpResponseError } from '@inertiajs/core';
 import { http, router } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { ImagePlus, X } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
 import { Fade } from '@/components/motion';
@@ -35,6 +35,8 @@ type Props = {
     presets: Preset[];
     savedPrompts: SavedPrompt[];
     members: HouseholdMember[];
+    /* False when the server has no image model: a postcard is then only written. */
+    canMakePictures: boolean;
 };
 
 export type Preset = { key: string; name: string; prompt: string };
@@ -67,7 +69,9 @@ export default function PostcardSheet({
     presets,
     savedPrompts,
     members,
+    canMakePictures,
 }: Props) {
+    const [pictureOpen, setPictureOpen] = useState(false);
     const [generating, setGenerating] = useState(false);
     const [genError, setGenError] = useState<string | null>(null);
     const [draft, setDraft] = useState('');
@@ -100,21 +104,37 @@ export default function PostcardSheet({
         },
         dirtyFields: ['note'],
         shownFields: ['note', 'prompt'],
-        missing: (data) =>
-            generating
-                ? null
-                : data.image === null || genError !== null
-                  ? draft.trim() === ''
-                      ? 'Say what the picture should show.'
-                      : 'Make the picture first.'
-                  : null,
+        missing: (data) => {
+            if (generating) {
+                return null;
+            }
+
+            // A prompt typed but not made yet would be sent without its picture.
+            if (pictureOpen && data.image === null && draft.trim() !== '') {
+                return 'Make the picture first.';
+            }
+
+            return data.image === null && data.note.trim() === ''
+                ? 'Write something, or add a picture.'
+                : null;
+        },
     });
     const { data, setData, processing, errors } = compose.form;
     const isDirty =
         compose.isDirty || data.image !== null || draft.trim() !== '';
 
+    const handleRemovePicture = () => {
+        setPictureOpen(false);
+        setDraft('');
+        setNaming(false);
+        setGenError(null);
+        setData((d) => ({ ...d, prompt: '', image: null, mime: '' }));
+        setPreviewUrl(null);
+    };
+
     const handleReset = () => {
         compose.reset();
+        setPictureOpen(false);
         setDraft('');
         setNaming(false);
         setName('');
@@ -257,11 +277,11 @@ export default function PostcardSheet({
 
                 onOpenChange(next);
             }}
-            title="Make a postcard"
-            description="Describe a picture, make it and choose who it goes to."
+            title="Write a postcard"
+            description="A note to one or more people, with a picture on the front if you like."
             isDirty={isDirty}
             discardTitle="Discard this postcard?"
-            discardDescription="Your prompt and picture will be lost."
+            discardDescription="What you wrote, and any picture, will be lost."
             onDiscard={handleReset}
             onSubmit={handleSend}
             hint={compose.sheetHint}
@@ -287,177 +307,7 @@ export default function PostcardSheet({
 
             <div>
                 <FormField
-                    label="What should the picture show?"
-                    name="postcard-prompt"
-                    error={errors.prompt}
-                    required
-                    className="mailbox-form-field"
-                >
-                    <Textarea
-                        id="postcard-prompt"
-                        className="mailbox-postcard-prompt-input"
-                        value={draft}
-                        onChange={(e) => setDraft(e.target.value)}
-                        rows={3}
-                        maxLength={PROMPT_MAX}
-                        disabled={busy}
-                        placeholder="e.g. our dog as an astronaut, in watercolour"
-                    />
-                </FormField>
-                <CharCount length={draft.length} max={PROMPT_MAX} />
-            </div>
-
-            <ul
-                aria-label="Start from a prompt"
-                className="m-0 flex list-none flex-wrap gap-2 p-0"
-            >
-                {presets.map((preset) => (
-                    <li key={preset.key}>
-                        <button
-                            type="button"
-                            className="mailbox-prompt-chip shell-press"
-                            disabled={busy}
-                            onClick={() => setDraft(preset.prompt)}
-                        >
-                            {preset.name}
-                        </button>
-                    </li>
-                ))}
-                {savedPrompts.map((saved) => (
-                    <li
-                        key={saved.id}
-                        className="mailbox-prompt-chip mailbox-prompt-chip-saved"
-                    >
-                        <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => setDraft(saved.prompt)}
-                        >
-                            {saved.name}
-                        </button>
-                        <button
-                            type="button"
-                            aria-label={`Remove your saved prompt ${saved.name}`}
-                            onClick={() => handleRemovePrompt(saved)}
-                        >
-                            <X size={16} aria-hidden="true" />
-                        </button>
-                    </li>
-                ))}
-            </ul>
-
-            {naming ? (
-                <FormField
-                    label="Name this prompt"
-                    name="postcard-prompt-name"
-                    error={nameError ?? undefined}
-                    className="mailbox-form-field"
-                >
-                    <div className="flex gap-2">
-                        <Input
-                            id="postcard-prompt-name"
-                            type="text"
-                            value={name}
-                            maxLength={NAME_MAX}
-                            onChange={(e) => setName(e.target.value)}
-                            onKeyDown={(e) => {
-                                // Enter here saves the prompt rather than sending the postcard.
-                                if (e.key === 'Enter') {
-                                    e.preventDefault();
-                                    handleSavePrompt();
-                                }
-                            }}
-                            className="mailbox-postcard-prompt-input"
-                        />
-                        <Button
-                            type="button"
-                            variant="outline"
-                            disabled={saving || name.trim() === ''}
-                            onClick={handleSavePrompt}
-                        >
-                            Save
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            onClick={() => setNaming(false)}
-                        >
-                            Cancel
-                        </Button>
-                    </div>
-                </FormField>
-            ) : (
-                <div className="flex flex-wrap gap-2">
-                    <SubmitButton
-                        type="button"
-                        processing={generating}
-                        disabled={generateDisabled}
-                        busyText="Making your picture…"
-                        onClick={handleGenerate}
-                        variant="outline"
-                    >
-                        {data.image ? 'Make another' : 'Make the picture'}
-                    </SubmitButton>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        disabled={draft.trim() === '' || busy}
-                        onClick={() => setNaming(true)}
-                    >
-                        Save this prompt
-                    </Button>
-                </div>
-            )}
-
-            {(generating || data.image || genError) && (
-                <div className="mailbox-postcard-stage">
-                    {generating && (
-                        <div
-                            role="status"
-                            aria-busy="true"
-                            aria-label="Making your picture…"
-                            className="h-full w-full"
-                        >
-                            <Skeleton className="h-full w-full" />
-                        </div>
-                    )}
-                    <Fade
-                        show={!generating && !genError && data.image !== null}
-                        media
-                        className="h-full w-full"
-                    >
-                        <img
-                            src={
-                                previewUrl ??
-                                `data:${data.mime};base64,${data.image}`
-                            }
-                            alt={`Preview: ${data.prompt}`}
-                            decoding="async"
-                            className="block h-full w-full object-cover"
-                        />
-                    </Fade>
-                    {!generating && genError && (
-                        <div role="alert" className="p-4 text-center">
-                            <p className="mx-0 mt-0 mb-2 text-(length:--text-small) text-(--mailbox-destructive)">
-                                {genError}
-                            </p>
-                            <Button
-                                type="button"
-                                variant="link"
-                                onClick={handleGenerate}
-                                disabled={generateDisabled}
-                                className="mailbox-link-retry"
-                            >
-                                Try again
-                            </Button>
-                        </div>
-                    )}
-                </div>
-            )}
-
-            <div>
-                <FormField
-                    label="Add a note (optional)"
+                    label="Your note"
                     name="postcard-note"
                     error={errors.note}
                     className="mailbox-form-field"
@@ -467,13 +317,232 @@ export default function PostcardSheet({
                         className="mailbox-hand mailbox-postcard-note-input"
                         value={data.note}
                         onChange={(e) => setData('note', e.target.value)}
-                        rows={4}
+                        rows={5}
                         maxLength={NOTE_MAX}
-                        placeholder="Say something nice…"
+                        placeholder="Dear…"
                     />
                 </FormField>
                 <CharCount length={data.note.length} max={NOTE_MAX} />
             </div>
+
+            {canMakePictures &&
+                (pictureOpen ? (
+                    <section
+                        aria-labelledby="postcard-picture-heading"
+                        className="mailbox-postcard-picture"
+                    >
+                        <div className="flex items-center justify-between gap-2">
+                            <h3
+                                id="postcard-picture-heading"
+                                className="mailbox-postcard-picture-heading"
+                            >
+                                The picture on the front
+                            </h3>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                disabled={busy}
+                                onClick={handleRemovePicture}
+                            >
+                                Remove picture
+                            </Button>
+                        </div>
+
+                        <div>
+                            <FormField
+                                label="What should the picture show?"
+                                name="postcard-prompt"
+                                error={errors.prompt}
+                                required
+                                className="mailbox-form-field"
+                            >
+                                <Textarea
+                                    id="postcard-prompt"
+                                    className="mailbox-postcard-prompt-input"
+                                    value={draft}
+                                    onChange={(e) => setDraft(e.target.value)}
+                                    rows={3}
+                                    maxLength={PROMPT_MAX}
+                                    disabled={busy}
+                                    placeholder="e.g. our dog as an astronaut, in watercolour"
+                                />
+                            </FormField>
+                            <CharCount length={draft.length} max={PROMPT_MAX} />
+                        </div>
+
+                        <ul
+                            aria-label="Start from a prompt"
+                            className="m-0 flex list-none flex-wrap gap-2 p-0"
+                        >
+                            {presets.map((preset) => (
+                                <li key={preset.key}>
+                                    <button
+                                        type="button"
+                                        className="mailbox-prompt-chip shell-press"
+                                        disabled={busy}
+                                        onClick={() => setDraft(preset.prompt)}
+                                    >
+                                        {preset.name}
+                                    </button>
+                                </li>
+                            ))}
+                            {savedPrompts.map((saved) => (
+                                <li
+                                    key={saved.id}
+                                    className="mailbox-prompt-chip mailbox-prompt-chip-saved"
+                                >
+                                    <button
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={() => setDraft(saved.prompt)}
+                                    >
+                                        {saved.name}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-label={`Remove your saved prompt ${saved.name}`}
+                                        onClick={() =>
+                                            handleRemovePrompt(saved)
+                                        }
+                                    >
+                                        <X size={16} aria-hidden="true" />
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+
+                        {naming ? (
+                            <FormField
+                                label="Name this prompt"
+                                name="postcard-prompt-name"
+                                error={nameError ?? undefined}
+                                className="mailbox-form-field"
+                            >
+                                <div className="flex gap-2">
+                                    <Input
+                                        id="postcard-prompt-name"
+                                        type="text"
+                                        value={name}
+                                        maxLength={NAME_MAX}
+                                        onChange={(e) =>
+                                            setName(e.target.value)
+                                        }
+                                        onKeyDown={(e) => {
+                                            // Enter here saves the prompt rather than sending the postcard.
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                handleSavePrompt();
+                                            }
+                                        }}
+                                        className="mailbox-postcard-prompt-input"
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        disabled={saving || name.trim() === ''}
+                                        onClick={handleSavePrompt}
+                                    >
+                                        Save
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        onClick={() => setNaming(false)}
+                                    >
+                                        Cancel
+                                    </Button>
+                                </div>
+                            </FormField>
+                        ) : (
+                            <div className="flex flex-wrap gap-2">
+                                <SubmitButton
+                                    type="button"
+                                    processing={generating}
+                                    disabled={generateDisabled}
+                                    busyText="Making your picture…"
+                                    onClick={handleGenerate}
+                                    variant="outline"
+                                >
+                                    {data.image
+                                        ? 'Make another'
+                                        : 'Make the picture'}
+                                </SubmitButton>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    disabled={draft.trim() === '' || busy}
+                                    onClick={() => setNaming(true)}
+                                >
+                                    Save this prompt
+                                </Button>
+                            </div>
+                        )}
+
+                        {(generating || data.image || genError) && (
+                            <div className="mailbox-postcard-stage">
+                                {generating && (
+                                    <div
+                                        role="status"
+                                        aria-busy="true"
+                                        aria-label="Making your picture…"
+                                        className="h-full w-full"
+                                    >
+                                        <Skeleton className="h-full w-full" />
+                                    </div>
+                                )}
+                                <Fade
+                                    show={
+                                        !generating &&
+                                        !genError &&
+                                        data.image !== null
+                                    }
+                                    media
+                                    className="h-full w-full"
+                                >
+                                    <img
+                                        src={
+                                            previewUrl ??
+                                            `data:${data.mime};base64,${data.image}`
+                                        }
+                                        alt={`Preview: ${data.prompt}`}
+                                        decoding="async"
+                                        className="block h-full w-full object-cover"
+                                    />
+                                </Fade>
+                                {!generating && genError && (
+                                    <div
+                                        role="alert"
+                                        className="p-4 text-center"
+                                    >
+                                        <p className="mx-0 mt-0 mb-2 text-(length:--text-small) text-(--mailbox-destructive)">
+                                            {genError}
+                                        </p>
+                                        <Button
+                                            type="button"
+                                            variant="link"
+                                            onClick={handleGenerate}
+                                            disabled={generateDisabled}
+                                            className="mailbox-link-retry"
+                                        >
+                                            Try again
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </section>
+                ) : (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="self-start"
+                        disabled={processing}
+                        onClick={() => setPictureOpen(true)}
+                    >
+                        <ImagePlus aria-hidden="true" />
+                        Add a picture
+                    </Button>
+                ))}
         </FormSheet>
     );
 }

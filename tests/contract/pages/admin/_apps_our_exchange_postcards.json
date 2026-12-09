@@ -13,6 +13,7 @@
         "theme": "system"
       }
     },
+    "canMakePictures": true,
     "errors": {},
     "flash": {
       "error": null,
@@ -85,13 +86,64 @@
     "passwordSignIn": true,
     "postcards": {
       "counts": {
-        "active": 1,
-        "all": 1,
+        "active": 6,
+        "all": 6,
         "done": 0
       },
       "data": [
         {
           "id": 3,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "Whoever finished the pickle owes the house a new jar.",
+          "posted_at": "2035-06-13T18:30:00+00:00",
+          "posted_at_human": "1 day ago",
+          "prompt": null,
+          "read_at": "2035-06-15T10:00:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 1,
+              "name": "Asha"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+              "id": 2,
+              "name": "Ravi"
+            }
+          ],
+          "sender": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+            "id": 3,
+            "name": "Meera"
+          }
+        },
+        {
+          "id": 5,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "Can I borrow the car on Friday? I will fill the tank.",
+          "posted_at": "2035-06-10T18:30:00+00:00",
+          "posted_at_human": "4 days ago",
+          "prompt": null,
+          "read_at": "2035-06-11T18:30:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 1,
+              "name": "Asha"
+            }
+          ],
+          "sender": {
+            "avatar_url": null,
+            "id": 4,
+            "name": "Kabir"
+          }
+        },
+        {
+          "id": 14,
           "image_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/postcard-2.jpg?<signed>",
           "is_mine": false,
           "is_unread": false,
@@ -111,6 +163,100 @@
             "avatar_url": null,
             "id": 4,
             "name": "Kabir"
+          }
+        },
+        {
+          "id": 7,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "The plumber is coming at 10, someone be home.",
+          "posted_at": "2035-06-05T18:30:00+00:00",
+          "posted_at_human": "1 week ago",
+          "prompt": null,
+          "read_at": "2035-06-06T18:30:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 1,
+              "name": "Asha"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+              "id": 2,
+              "name": "Ravi"
+            }
+          ],
+          "sender": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+            "id": 3,
+            "name": "Meera"
+          }
+        },
+        {
+          "id": 9,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "Found our old holiday photos in the loft.",
+          "posted_at": "2035-05-26T18:30:00+00:00",
+          "posted_at_human": "2 weeks ago",
+          "prompt": null,
+          "read_at": "2035-05-28T18:30:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 1,
+              "name": "Asha"
+            },
+            {
+              "avatar_url": null,
+              "id": 4,
+              "name": "Kabir"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            }
+          ],
+          "sender": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+            "id": 2,
+            "name": "Ravi"
+          }
+        },
+        {
+          "id": 11,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "The rain finally stopped this morning, so I walked the long way round past the old school and the tea stall that used to be a bookshop. Everything smelled of wet earth and frying onions. I kept thinking how we used to race each other to the gate and nobody ever let Kabir win. Anyway, I bought the good biscuits, the ones with the jam in the middle, and hid them in the blue tin. Save some for me this time.",
+          "posted_at": "2035-05-16T18:30:00+00:00",
+          "posted_at_human": "4 weeks ago",
+          "prompt": null,
+          "read_at": "2035-05-17T18:30:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 1,
+              "name": "Asha"
+            },
+            {
+              "avatar_url": null,
+              "id": 4,
+              "name": "Kabir"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            }
+          ],
+          "sender": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+            "id": 2,
+            "name": "Ravi"
           }
         }
       ],
@@ -158,8 +304,8 @@
     "sort": "recent",
     "tab": "received",
     "tabCounts": {
-      "received": 1,
-      "sent": 1
+      "received": 6,
+      "sent": 3
     },
     "today": "2035-06-15",
     "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",

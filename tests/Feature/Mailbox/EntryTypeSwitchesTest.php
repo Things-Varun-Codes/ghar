@@ -3,7 +3,7 @@
 namespace Tests\Feature\Mailbox;
 
 use App\MiniApps\Mailbox\Models\Citation;
-use App\MiniApps\Mailbox\Models\MailboxMessage;
+use App\MiniApps\Mailbox\Models\Postcard;
 use App\Shell\Models\User;
 use App\Shell\Notifications\GenericPushNotification;
 use App\Shell\Services\Rooms;
@@ -34,7 +34,7 @@ class EntryTypeSwitchesTest extends TestCase
     /** @return array<string, array{string}> */
     public static function types(): array
     {
-        return ['notes' => ['messages'], 'postcards' => ['postcards'], 'citations' => ['citations'], 'coupons' => ['coupons'], 'expenses' => ['expenses']];
+        return ['postcards' => ['postcards'], 'citations' => ['citations'], 'coupons' => ['coupons'], 'expenses' => ['expenses']];
     }
 
     #[DataProvider('types')]
@@ -46,7 +46,7 @@ class EntryTypeSwitchesTest extends TestCase
         $this->actingAs($user)->get("/apps/our-exchange/{$type}")->assertNotFound();
 
         $this->get('/apps/our-exchange')->assertOk()->assertInertia(fn ($page) => $page
-            ->where('types', fn ($types) => ! collect($types)->contains('key', $type) && count($types) === 4)
+            ->where('types', fn ($types) => ! collect($types)->contains('key', $type) && count($types) === 3)
         );
 
         foreach (array_diff(array_column(self::types(), 0), [$type]) as $other) {
@@ -58,7 +58,6 @@ class EntryTypeSwitchesTest extends TestCase
     {
         $this->actingAs(User::factory()->create())->get('/apps/our-exchange')->assertInertia(fn ($page) => $page
             ->where('types', [
-                ['key' => 'messages', 'label' => 'Notes'],
                 ['key' => 'postcards', 'label' => 'Postcards'],
                 ['key' => 'citations', 'label' => 'Citations'],
                 ['key' => 'coupons', 'label' => 'Coupons'],
@@ -106,7 +105,7 @@ class EntryTypeSwitchesTest extends TestCase
         $user = User::factory()->create();
         $other = User::factory()->create();
         Citation::factory()->create(['issuer_id' => $other->id, 'recipient_id' => $user->id]);
-        MailboxMessage::factory()->create(['sender_id' => $other->id]);
+        Postcard::factory()->written('Hello')->to($user)->create(['sender_id' => $other->id]);
         $this->turnOff('citations');
 
         $this->actingAs($user)->get('/apps/our-exchange')->assertInertia(fn ($page) => $page
@@ -136,27 +135,25 @@ class EntryTypeSwitchesTest extends TestCase
         $this->assertSame('OC/2025/000007', Citation::findOrFail($citation->id)->ref_no);
     }
 
-    public function test_postcards_stay_off_and_say_why_until_the_server_has_an_image_model(): void
+    public function test_postcards_work_without_an_image_model_and_only_the_picture_goes(): void
     {
         config(['services.image_ai' => ['provider' => 'openai', 'url' => null, 'key' => null, 'model' => 'a-model']]);
         $admin = User::factory()->create()->assignRole('admin');
+        User::factory()->create();
 
-        $this->actingAs($admin)->get('/apps/our-exchange/postcards')->assertNotFound();
+        $this->actingAs($admin)->get('/apps/our-exchange/postcards')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('canMakePictures', false));
 
         $this->get('/admin/rooms')->assertInertia(function ($page) {
             $option = collect(collect($page->toArray()['props']['rooms'])->firstWhere('slug', 'our-exchange')['options'])
                 ->firstWhere('key', 'postcards');
 
-            $this->assertFalse($option['enabled']);
-            $this->assertSame('Needs an image model. Still to set on the server: IMAGE_AI_URL.', $option['unavailable']);
+            $this->assertTrue($option['enabled']);
+            $this->assertNull($option['unavailable']);
         });
 
-        $this->patch('/admin/rooms/our-exchange', ['enabled' => true, 'option' => 'postcards'])->assertStatus(422);
-
-        config(['services.image_ai.url' => 'https://images.test/v1']);
-        app()->forgetScopedInstances();
-
-        $this->get('/apps/our-exchange/postcards')->assertOk();
+        $this->postJson('/apps/our-exchange/postcards/generate', ['prompt' => 'A boat'])->assertNotFound();
     }
 
     public function test_sent_bouquets_and_their_switch_survive_becoming_postcards(): void

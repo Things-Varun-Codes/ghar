@@ -5,7 +5,6 @@ use App\MiniApps\Mailbox\Controllers\CouponsController;
 use App\MiniApps\Mailbox\Controllers\ExpenseGroupsController;
 use App\MiniApps\Mailbox\Controllers\ExpensesController;
 use App\MiniApps\Mailbox\Controllers\MailboxController;
-use App\MiniApps\Mailbox\Controllers\MessagesController;
 use App\MiniApps\Mailbox\Controllers\PostcardsController;
 use App\MiniApps\Mailbox\Controllers\SavedPromptsController;
 use App\MiniApps\Mailbox\Support\EntryTypes;
@@ -17,15 +16,6 @@ $type = fn (string $type): string => 'room:'.EntryTypes::ROOM.','.$type;
 Route::prefix('apps/our-exchange')->name('apps.our-exchange.')->group(function () use ($type) {
     Route::get('/', [MailboxController::class, 'index'])->name('landing');
 
-    Route::middleware($type(EntryTypes::MESSAGES))->group(function () {
-        Route::get('/messages', [MessagesController::class, 'index'])->name('messages.index');
-
-        Route::middleware('throttle:mailbox-mutations')->group(function () {
-            Route::post('/messages', [MessagesController::class, 'store'])->name('messages.store');
-            Route::delete('/messages/{message}', [MessagesController::class, 'destroy'])->name('messages.destroy');
-        });
-    });
-
     Route::middleware($type(EntryTypes::POSTCARDS))->group(function () {
         Route::post('/postcards/generate', [PostcardsController::class, 'generate'])
             ->middleware('throttle:postcard-generate')
@@ -34,6 +24,8 @@ Route::prefix('apps/our-exchange')->name('apps.our-exchange.')->group(function (
         Route::get('/postcards', [PostcardsController::class, 'index'])->name('postcards.index');
         // Pushes and bookmarks from when postcards were flowers.
         Route::get('/flowers', [PostcardsController::class, 'fromFlowers']);
+        // Notes became postcards with new ids, so an old link can't point at one.
+        Route::get('/messages', [PostcardsController::class, 'fromNotes']);
 
         Route::middleware('throttle:mailbox-mutations')->group(function () {
             Route::post('/postcards', [PostcardsController::class, 'store'])->name('postcards.store');

@@ -5,7 +5,6 @@ namespace App\MiniApps\Mailbox\Support;
 use App\MiniApps\Mailbox\Models\Citation;
 use App\MiniApps\Mailbox\Models\Coupon;
 use App\MiniApps\Mailbox\Models\Expense;
-use App\MiniApps\Mailbox\Models\MailboxMessage;
 use App\MiniApps\Mailbox\Models\Postcard;
 use App\Shell\Models\User;
 use App\Shell\Services\Household;
@@ -51,20 +50,6 @@ final class DashboardFeed
                     'Answer',
                     $coupon->recipient,
                     quoted: true,
-                );
-            }
-        }
-
-        if (EntryTypes::on(EntryTypes::MESSAGES)) {
-            foreach (MailboxMessage::query()->unreadBy($user)->with('sender')->latest('id')->limit(self::LIMIT)->get() as $message) {
-                $entries[] = self::needs(
-                    'A note from '.app(Household::class)->shortName($message->sender),
-                    // Says nothing of what it holds: a note stays a surprise until it is opened.
-                    'Not opened yet',
-                    $message->created_at->toIso8601String(),
-                    route('apps.our-exchange.messages.index', absolute: false),
-                    'Read',
-                    $message->sender,
                 );
             }
         }

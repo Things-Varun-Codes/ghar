@@ -13,6 +13,7 @@
         "theme": "system"
       }
     },
+    "canMakePictures": true,
     "errors": {},
     "flash": {
       "error": null,
@@ -85,13 +86,46 @@
     "passwordSignIn": true,
     "postcards": {
       "counts": {
-        "active": 2,
-        "all": 2,
+        "active": 7,
+        "all": 7,
         "done": 0
       },
       "data": [
         {
-          "id": 2,
+          "id": 4,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "Family dinner on Saturday, phones in the basket.",
+          "posted_at": "2035-06-11T18:30:00+00:00",
+          "posted_at_human": "3 days ago",
+          "prompt": null,
+          "read_at": "2035-06-15T10:00:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 4,
+              "name": "Kabir"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+              "id": 2,
+              "name": "Ravi"
+            }
+          ],
+          "sender": {
+            "avatar_url": null,
+            "id": 1,
+            "name": "Asha"
+          }
+        },
+        {
+          "id": 13,
           "image_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/postcard-1.jpg?<signed>",
           "is_mine": false,
           "is_unread": false,
@@ -124,7 +158,30 @@
           }
         },
         {
-          "id": 4,
+          "id": 6,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "Your exam went better than you think. Go to sleep.",
+          "posted_at": "2035-06-07T18:30:00+00:00",
+          "posted_at_human": "1 week ago",
+          "prompt": null,
+          "read_at": "2035-06-08T18:30:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 4,
+              "name": "Kabir"
+            }
+          ],
+          "sender": {
+            "avatar_url": null,
+            "id": 1,
+            "name": "Asha"
+          }
+        },
+        {
+          "id": 15,
           "image_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/postcard-3.jpg?<signed>",
           "is_mine": false,
           "is_unread": false,
@@ -144,6 +201,95 @@
             "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
             "id": 3,
             "name": "Meera"
+          }
+        },
+        {
+          "id": 9,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "Found our old holiday photos in the loft.",
+          "posted_at": "2035-05-26T18:30:00+00:00",
+          "posted_at_human": "2 weeks ago",
+          "prompt": null,
+          "read_at": "2035-05-27T18:30:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 1,
+              "name": "Asha"
+            },
+            {
+              "avatar_url": null,
+              "id": 4,
+              "name": "Kabir"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            }
+          ],
+          "sender": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+            "id": 2,
+            "name": "Ravi"
+          }
+        },
+        {
+          "id": 10,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "Proud of you for today.",
+          "posted_at": "2035-05-20T18:30:00+00:00",
+          "posted_at_human": "3 weeks ago",
+          "prompt": null,
+          "read_at": "2035-05-21T18:30:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 4,
+              "name": "Kabir"
+            }
+          ],
+          "sender": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+            "id": 3,
+            "name": "Meera"
+          }
+        },
+        {
+          "id": 11,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "The rain finally stopped this morning, so I walked the long way round past the old school and the tea stall that used to be a bookshop. Everything smelled of wet earth and frying onions. I kept thinking how we used to race each other to the gate and nobody ever let Kabir win. Anyway, I bought the good biscuits, the ones with the jam in the middle, and hid them in the blue tin. Save some for me this time.",
+          "posted_at": "2035-05-16T18:30:00+00:00",
+          "posted_at_human": "4 weeks ago",
+          "prompt": null,
+          "read_at": "2035-05-17T18:30:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 1,
+              "name": "Asha"
+            },
+            {
+              "avatar_url": null,
+              "id": 4,
+              "name": "Kabir"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            }
+          ],
+          "sender": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+            "id": 2,
+            "name": "Ravi"
           }
         }
       ],
@@ -191,8 +337,8 @@
     "sort": "recent",
     "tab": "received",
     "tabCounts": {
-      "received": 2,
-      "sent": 1
+      "received": 7,
+      "sent": 3
     },
     "today": "2035-06-15",
     "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",

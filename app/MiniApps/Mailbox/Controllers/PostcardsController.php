@@ -11,6 +11,7 @@ use App\MiniApps\Mailbox\Http\Requests\StorePostcardRequest;
 use App\MiniApps\Mailbox\Http\Resources\PostcardResource;
 use App\MiniApps\Mailbox\Models\Postcard;
 use App\MiniApps\Mailbox\Models\SavedPrompt;
+use App\MiniApps\Mailbox\Support\ImageAi;
 use App\Shell\Services\Household;
 use App\Shell\Support\FlashToast;
 use Illuminate\Http\JsonResponse;
@@ -32,6 +33,7 @@ class PostcardsController
             fn (Postcard $b) => app(PostcardResource::class)($b, $viewer),
         )->with([
             'presets' => config('mailbox-postcards'),
+            'canMakePictures' => ImageAi::missing() === null,
             'savedPrompts' => SavedPrompt::query()->where('user_id', $viewer->id)->orderBy('name')->get(['id', 'name', 'prompt']),
         ]);
     }
@@ -41,12 +43,19 @@ class PostcardsController
         return redirect()->route('apps.our-exchange.postcards.index', $request->query());
     }
 
+    public function fromNotes(Request $request): RedirectResponse
+    {
+        return redirect()->route('apps.our-exchange.postcards.index', $request->only('tab'));
+    }
+
     /**
      * Resolved via app(), not injected, so a misconfigured provider fails this one route
      * rather than the whole controller.
      */
     public function generate(GeneratePostcardRequest $request): JsonResponse
     {
+        abort_if(ImageAi::missing() !== null, 404);
+
         /** @var ImageGenerator $generator */
         $generator = app(ImageGenerator::class);
         try {

@@ -68,9 +68,9 @@ class PushDispatcherTest extends TestCase
         app(PushDispatcher::class)->toUsers(
             [$recipient],
             'our-exchange',
-            'our-exchange:messages',
-            'You got a note from Alice',
-            '/apps/our-exchange/messages?focus=1',
+            'our-exchange:postcards',
+            'You got a postcard from Alice',
+            '/apps/our-exchange/postcards?focus=1',
         );
 
         Notification::assertSentTo($recipient, GenericPushNotification::class);

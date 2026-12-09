@@ -88,14 +88,7 @@
         "name": "Our Exchange",
         "options": [
           {
-            "description": "Short handwritten notes to one or more people.",
-            "enabled": true,
-            "key": "messages",
-            "label": "Notes",
-            "unavailable": null
-          },
-          {
-            "description": "A picture made from a prompt, with a line to go with it.",
+            "description": "A written note to one or more people, with a picture on the front if you like.",
             "enabled": true,
             "key": "postcards",
             "label": "Postcards",

@@ -3,7 +3,7 @@
 **Ghar** is a private, auth-gated, self-hosted web platform for a family or household. A secure
 shell (dashboard + OS chrome) hosts self-contained mini apps.
 Installed today: **Our History** (timeline, gallery, calendar, map), **Our Shelf** (lists the household
-defines: songs, films, places, books…) and **Our Exchange** (messages, postcards, citations, coupons, shared expenses). **The admin
+defines: songs, films, places, books…) and **Our Exchange** (postcards, citations, coupons, shared expenses). **The admin
 chooses which rooms a home has** at Admin → Rooms (`/admin/rooms`); a fresh install starts with none on.
 
 **Core value:** new mini apps can be added — and existing ones updated — without touching the
@@ -17,9 +17,9 @@ What's shipped, what's next and what's still open: **`ROADMAP.md`**. Deploy and 
 
 Design: **`DESIGN.md`**. Everything else below guards against a real bug; the code shows the rest.
 
-- **Privacy.** Notes, postcards, coupons and citations are seen only by sender and recipients, not
+- **Privacy.** Postcards, coupons and citations are seen only by sender and recipients, not
   admins: viewer queries start with `visibleTo`, `receivedBy` or `issuedBy`. A push or Home row
-  never carries a note's text, a comment's text, a postcard's prompt or a citation's details (lock
+  never carries a postcard's note, a comment's text, a postcard's prompt or a citation's details (lock
   screens show them). A saved postcard prompt is its owner's alone.
   An expense group is seen only by its members, not admins, and a push or Home row never carries
   an amount, an expense's title or notes, or a group's name.
@@ -82,14 +82,14 @@ composer dev          # or: server + queue + logs + Vite, on the same port
 
 Password for every account: `ghar-local-dev`. Mail lands in Mailpit at `http://127.0.0.1:8025`.
 
-| Account              | Who                          | Use it to check                                                                                                                                                                                                                                                                                                                                           |
-| -------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `admin@example.test` | Asha, the only admin         | Admin pages; editing anyone's moment or Corner item; last-admin guards. Has no special access to other people's mail. Must 403 on the "Coast trip" expense group.                                                                                                                                                                                         |
-| `ravi@example.test`  | Ravi, adult, has a picture   | **Non-admin creator**: can edit "Monsoon drive to the coast" (his), can't edit "Meera's first pottery class". Sender of the fixtures; has one saved postcard prompt ("Our street"); can't delete Kabir's comment 2 on Monsoon. In "Coast trip" with Meera, who owes him there.                                                                            |
-| `meera@example.test` | Meera, adult, has a picture  | **Recipient**: note 1, postcard 1, coupon 1 and citation 1 are Ravi's to her alone. Can request the coupon and pay the citation. Owes Ravi in "Coast trip": settle up from Expenses. Settled with Asha: in "Housewarming" she recorded a payment from the group, then settled up from Expenses, which paid into Housewarming and General on the same day. |
-| `kabir@example.test` | Kabir, younger, no push, 2FA | **Non-recipient**: `/apps/our-exchange/citations/1` and `coupons/1` must 403; note 1 and postcard 1 must not be listed. Signing in asks for a code. "Coast trip" must 403 and not be listed; settled in the archived "Diwali gifts".                                                                                                                      |
-| `leela@example.test` | Leela, adult, 2FA on         | **Two-step sign-in**: the password leads to the code page; recovery code `ghar-recovery-one` works once (`npm run dev-reset` restores it).                                                                                                                                                                                                                |
-| `nisha@example.test` | Nisha, a **former member**   | **Removed from the household**: signing in fails. Everywhere else she reads "Nisha (deleted)": Meera keeps her note and can't pay her citation; she paid for Ravi in General, where the simplified payments have Meera owing her: Meera can settle up, and Ravi can't put her on a new expense. Admin → Users can restore her.                            |
+| Account              | Who                          | Use it to check                                                                                                                                                                                                                                                                                                                                                                              |
+| -------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `admin@example.test` | Asha, the only admin         | Admin pages; editing anyone's moment or Corner item; last-admin guards. Has no special access to other people's mail. Must 403 on the "Coast trip" expense group.                                                                                                                                                                                                                            |
+| `ravi@example.test`  | Ravi, adult, has a picture   | **Non-admin creator**: can edit "Monsoon drive to the coast" (his), can't edit "Meera's first pottery class". Sender of the fixtures; has one saved postcard prompt ("Our street"); can't delete Kabir's comment 2 on Monsoon. In "Coast trip" with Meera, who owes him there.                                                                                                               |
+| `meera@example.test` | Meera, adult, has a picture  | **Recipient**: postcard 1 (written) and postcard 12 (with a picture), coupon 1 and citation 1 are Ravi's to her alone. Can request the coupon and pay the citation. Owes Ravi in "Coast trip": settle up from Expenses. Settled with Asha: in "Housewarming" she recorded a payment from the group, then settled up from Expenses, which paid into Housewarming and General on the same day. |
+| `kabir@example.test` | Kabir, younger, no push, 2FA | **Non-recipient**: `/apps/our-exchange/citations/1` and `coupons/1` must 403; postcards 1 and 12 must not be listed. Signing in asks for a code. "Coast trip" must 403 and not be listed; settled in the archived "Diwali gifts".                                                                                                                                                            |
+| `leela@example.test` | Leela, adult, 2FA on         | **Two-step sign-in**: the password leads to the code page; recovery code `ghar-recovery-one` works once (`npm run dev-reset` restores it).                                                                                                                                                                                                                                                   |
+| `nisha@example.test` | Nisha, a **former member**   | **Removed from the household**: signing in fails. Everywhere else she reads "Nisha (deleted)": Meera keeps her postcard and can't pay her citation; she paid for Ravi in General, where the simplified payments have Meera owing her: Meera can settle up, and Ravi can't put her on a new expense. Admin → Users can restore her.                                                           |
 
 Kabir's and Leela's code: `php artisan tinker --execute="echo app(PragmaRX\Google2FA\Google2FA::class)->getCurrentOtp('GHARLOCALDEVCODE');"`.
 

@@ -4,7 +4,7 @@ namespace Tests\Feature\Mailbox;
 
 use App\MiniApps\Mailbox\Models\Citation;
 use App\MiniApps\Mailbox\Models\Coupon;
-use App\MiniApps\Mailbox\Models\MailboxMessage;
+use App\MiniApps\Mailbox\Models\Postcard;
 use App\MiniApps\Mailbox\Support\DashboardFeed;
 use App\MiniApps\Mailbox\Support\MailboxSummary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,11 +21,11 @@ class MailWithFormerMemberTest extends TestCase
     public function test_their_note_stays_and_names_them_as_deleted(): void
     {
         [$alice, $bob] = $this->seedPair();
-        MailboxMessage::factory()->to($bob)->create(['sender_id' => $alice->id]);
+        Postcard::factory()->written('Water the plant')->to($bob)->create(['sender_id' => $alice->id]);
         $alice->forceFill(['removed_at' => now()])->save();
 
-        $this->actingAs($bob)->get('/apps/our-exchange/messages')->assertOk()
-            ->assertInertia(fn ($page) => $page->where('messages.data.0.sender.name', 'Alice (deleted)'));
+        $this->actingAs($bob)->get('/apps/our-exchange/postcards')->assertOk()
+            ->assertInertia(fn ($page) => $page->where('postcards.data.0.sender.name', 'Alice (deleted)'));
     }
 
     public function test_a_coupon_from_them_can_no_longer_be_requested(): void

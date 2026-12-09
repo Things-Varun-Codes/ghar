@@ -13,6 +13,7 @@
         "theme": "system"
       }
     },
+    "canMakePictures": true,
     "errors": {},
     "flash": {
       "error": null,
@@ -85,13 +86,36 @@
     "passwordSignIn": true,
     "postcards": {
       "counts": {
-        "active": 2,
-        "all": 2,
+        "active": 9,
+        "all": 9,
         "done": 0
       },
       "data": [
         {
           "id": 1,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "Don't tell Kabir: the cake is hidden behind the rice tin.",
+          "posted_at": "2035-06-14T18:30:00+00:00",
+          "posted_at_human": "15 hours ago",
+          "prompt": null,
+          "read_at": "2035-06-15T10:00:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            }
+          ],
+          "sender": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+            "id": 2,
+            "name": "Ravi"
+          }
+        },
+        {
+          "id": 12,
           "image_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/postcard-0.jpg?<signed>",
           "is_mine": false,
           "is_unread": false,
@@ -115,6 +139,62 @@
         },
         {
           "id": 2,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "Thank you for sitting with me at the clinic.",
+          "posted_at": "2035-06-12T18:30:00+00:00",
+          "posted_at_human": "2 days ago",
+          "prompt": null,
+          "read_at": "2035-06-13T18:30:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            }
+          ],
+          "sender": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+            "id": 2,
+            "name": "Ravi"
+          }
+        },
+        {
+          "id": 4,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "Family dinner on Saturday, phones in the basket.",
+          "posted_at": "2035-06-11T18:30:00+00:00",
+          "posted_at_human": "3 days ago",
+          "prompt": null,
+          "read_at": "2035-06-12T18:30:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 4,
+              "name": "Kabir"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+              "id": 2,
+              "name": "Ravi"
+            }
+          ],
+          "sender": {
+            "avatar_url": null,
+            "id": 1,
+            "name": "Asha"
+          }
+        },
+        {
+          "id": 13,
           "image_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/postcard-1.jpg?<signed>",
           "is_mine": false,
           "is_unread": false,
@@ -144,6 +224,119 @@
             "avatar_url": null,
             "id": 1,
             "name": "Asha"
+          }
+        },
+        {
+          "id": 8,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "Left you the last samosa. You are welcome.",
+          "posted_at": "2035-06-02T18:30:00+00:00",
+          "posted_at_human": "1 week ago",
+          "prompt": null,
+          "read_at": "2035-06-15T10:00:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            }
+          ],
+          "sender": {
+            "avatar_url": null,
+            "id": 4,
+            "name": "Kabir"
+          }
+        },
+        {
+          "id": 16,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "Moving out was the hard part. Water the money plant for me.",
+          "posted_at": "2035-05-31T18:30:00+00:00",
+          "posted_at_human": "2 weeks ago",
+          "prompt": null,
+          "read_at": "2035-06-01T18:30:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            }
+          ],
+          "sender": {
+            "avatar_url": null,
+            "former": true,
+            "id": 6,
+            "name": "Nisha (deleted)"
+          }
+        },
+        {
+          "id": 9,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "Found our old holiday photos in the loft.",
+          "posted_at": "2035-05-26T18:30:00+00:00",
+          "posted_at_human": "2 weeks ago",
+          "prompt": null,
+          "read_at": "2035-05-27T18:30:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 1,
+              "name": "Asha"
+            },
+            {
+              "avatar_url": null,
+              "id": 4,
+              "name": "Kabir"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            }
+          ],
+          "sender": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+            "id": 2,
+            "name": "Ravi"
+          }
+        },
+        {
+          "id": 11,
+          "image_url": null,
+          "is_mine": false,
+          "is_unread": false,
+          "note": "The rain finally stopped this morning, so I walked the long way round past the old school and the tea stall that used to be a bookshop. Everything smelled of wet earth and frying onions. I kept thinking how we used to race each other to the gate and nobody ever let Kabir win. Anyway, I bought the good biscuits, the ones with the jam in the middle, and hid them in the blue tin. Save some for me this time.",
+          "posted_at": "2035-05-16T18:30:00+00:00",
+          "posted_at_human": "4 weeks ago",
+          "prompt": null,
+          "read_at": "2035-05-17T18:30:00+00:00",
+          "recipients": [
+            {
+              "avatar_url": null,
+              "id": 1,
+              "name": "Asha"
+            },
+            {
+              "avatar_url": null,
+              "id": 4,
+              "name": "Kabir"
+            },
+            {
+              "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
+              "id": 3,
+              "name": "Meera"
+            }
+          ],
+          "sender": {
+            "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+            "id": 2,
+            "name": "Ravi"
           }
         }
       ],
@@ -191,8 +384,8 @@
     "sort": "recent",
     "tab": "received",
     "tabCounts": {
-      "received": 2,
-      "sent": 1
+      "received": 9,
+      "sent": 4
     },
     "today": "2035-06-15",
     "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",

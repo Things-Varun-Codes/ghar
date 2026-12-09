@@ -1,4 +1,4 @@
-import { Image } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Settle } from '@/components/motion';
 import { count } from '@/lib/plural';
@@ -13,20 +13,17 @@ import { monogram } from '@/MiniApps/Mailbox/lib/monogram';
 import { index as citationsIndex } from '@/routes/apps/our-exchange/citations';
 import { index as couponsIndex } from '@/routes/apps/our-exchange/coupons';
 import { index as expensesIndex } from '@/routes/apps/our-exchange/expenses';
-import { index as messagesIndex } from '@/routes/apps/our-exchange/messages';
 import { index as postcardsIndex } from '@/routes/apps/our-exchange/postcards';
 import EmptyState from '@/Shell/Components/EmptyState';
 import Page from '@/Shell/Components/Page';
 import RoomDoor from '@/Shell/Components/RoomDoor';
 
-type EntryType =
-    'messages' | 'postcards' | 'citations' | 'coupons' | 'expenses';
+type EntryType = 'postcards' | 'citations' | 'coupons' | 'expenses';
 
 type Counts = Record<Exclude<EntryType, 'expenses'>, number>;
 
 type MailboxSummary = {
     counts: Counts;
-    unread_messages: number;
     unread_postcards: number;
     citations_action_needed: number;
     coupons_action_needed: number;
@@ -35,8 +32,11 @@ type MailboxSummary = {
     expenses_action_needed: number;
 };
 
-type NotePeek = { body: string; from: string };
-type PostcardPeek = { image_url: string; from: string };
+type PostcardPeek = {
+    image_url: string | null;
+    note: string | null;
+    from: string;
+};
 type CitationPeek = {
     ref_no: string | null;
     status: 'issued' | 'paid';
@@ -55,7 +55,6 @@ type CouponPeek = {
 };
 /* `net` is minor units: positive when they owe the viewer, negative when the viewer owes them. */
 type MailboxPeeks = {
-    notes: NotePeek | null;
     postcards: PostcardPeek | null;
     citations: CitationPeek | null;
     coupons: CouponPeek | null;
@@ -98,7 +97,7 @@ function MailboxDoor({
     return (
         <RoomDoor
             href={href}
-            // Notes and postcards mark themselves read when fetched: never prefetched.
+            // Postcards mark themselves read when fetched: never prefetched.
             prefetch={prefetch ? 'hover' : false}
             name={title}
             settleIndex={index}
@@ -110,38 +109,33 @@ function MailboxDoor({
     );
 }
 
-function NoteScrap({ note }: { note: NotePeek | null }) {
-    return (
-        <div className="mailbox-door-note">
-            {note ? (
-                <>
-                    <p className="mailbox-door-note-body">{note.body}</p>
-                    <p className="mailbox-door-note-from">From {note.from}</p>
-                </>
-            ) : (
-                <p className="mailbox-door-note-from">Nothing to read yet</p>
-            )}
-        </div>
-    );
-}
-
+/* The newest postcard: its picture, or with none, the start of what was written. */
 function PostcardGlimpse({ postcard }: { postcard: PostcardPeek | null }) {
-    if (!postcard) {
+    if (postcard?.image_url) {
         return (
-            <span className="mailbox-door-empty">
-                <Image size={28} strokeWidth={1.5} />
-            </span>
+            <img
+                src={postcard.image_url}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="mailbox-door-postcard"
+            />
+        );
+    }
+
+    if (postcard?.note) {
+        return (
+            <div className="mailbox-door-note">
+                <p className="mailbox-door-note-body">{postcard.note}</p>
+                <p className="mailbox-door-note-from">From {postcard.from}</p>
+            </div>
         );
     }
 
     return (
-        <img
-            src={postcard.image_url}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="mailbox-door-postcard"
-        />
+        <span className="mailbox-door-empty">
+            <Mail size={28} strokeWidth={1.5} />
+        </span>
     );
 }
 
@@ -259,19 +253,6 @@ const DOORS: Record<
     EntryType,
     (summary: MailboxSummary, peeks: MailboxPeeks) => Door
 > = {
-    messages: (summary, peeks) => ({
-        href: messagesIndex.url(),
-        prefetch: false,
-        live:
-            waiting(summary.unread_messages, 'unread') ??
-            tally(
-                summary.counts.messages,
-                'note',
-                'notes',
-                'None yet. Write one?',
-            ),
-        peek: <NoteScrap note={peeks.notes} />,
-    }),
     postcards: (summary, peeks) => ({
         href: postcardsIndex.url(),
         prefetch: false,
@@ -281,7 +262,7 @@ const DOORS: Record<
                 summary.counts.postcards,
                 'postcard received',
                 'postcards received',
-                'No postcards yet',
+                'None yet. Write one?',
             ),
         peek: <PostcardGlimpse postcard={peeks.postcards} />,
     }),

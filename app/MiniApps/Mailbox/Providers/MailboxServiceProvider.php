@@ -7,7 +7,6 @@ use App\MiniApps\Mailbox\Models\Citation;
 use App\MiniApps\Mailbox\Models\Coupon;
 use App\MiniApps\Mailbox\Models\Expense;
 use App\MiniApps\Mailbox\Models\ExpenseGroup;
-use App\MiniApps\Mailbox\Models\MailboxMessage;
 use App\MiniApps\Mailbox\Models\Postcard;
 use App\MiniApps\Mailbox\Policies\CitationPolicy;
 use App\MiniApps\Mailbox\Policies\CouponPolicy;
@@ -52,8 +51,6 @@ class MailboxServiceProvider extends ServiceProvider
     {
         EntryTypes::register($rooms);
 
-        $ownedContent->register('mailbox_messages', ['sender_id'], 'Exchange messages');
-        $ownedContent->register('mailbox_message_recipients', ['user_id'], 'Exchange messages received');
         $ownedContent->register('mailbox_citations', ['issuer_id', 'recipient_id'], 'Exchange citations');
         $ownedContent->register('mailbox_coupons', ['issuer_id', 'recipient_id'], 'Exchange coupons');
         $ownedContent->register('mailbox_postcards', ['sender_id'], 'Exchange postcards');
@@ -78,7 +75,6 @@ class MailboxServiceProvider extends ServiceProvider
         Gate::policy(ExpenseGroup::class, ExpenseGroupPolicy::class);
         Gate::policy(Expense::class, ExpensePolicy::class);
 
-        Gate::policy(MailboxMessage::class, RecipientMailPolicy::class);
         Gate::policy(Postcard::class, RecipientMailPolicy::class);
     }
 }

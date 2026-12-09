@@ -47,13 +47,10 @@
         "status": "issued",
         "title": "Long drive, you choose the music"
       },
-      "notes": {
-        "body": "Whoever finished the pickle owes the house a new jar.",
-        "from": "Meera"
-      },
       "postcards": {
-        "from": "Kabir",
-        "image_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/postcard-2.jpg?<signed>"
+        "from": "Meera",
+        "image_url": null,
+        "note": "Whoever finished the pickle owes the house a new jar."
       }
     },
     "mailboxSummary": {
@@ -61,8 +58,7 @@
       "counts": {
         "citations": 1,
         "coupons": 2,
-        "messages": 4,
-        "postcards": 1
+        "postcards": 6
       },
       "coupons_action_needed": 0,
       "expenses": {
@@ -70,8 +66,7 @@
         "owing": 0
       },
       "expenses_action_needed": 0,
-      "unread_messages": 1,
-      "unread_postcards": 0
+      "unread_postcards": 1
     },
     "miniApps": [
       {
@@ -112,10 +107,6 @@
     },
     "today": "2035-06-15",
     "types": [
-      {
-        "key": "messages",
-        "label": "Notes"
-      },
       {
         "key": "postcards",
         "label": "Postcards"

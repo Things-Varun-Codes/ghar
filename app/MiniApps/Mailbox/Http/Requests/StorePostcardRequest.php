@@ -46,10 +46,11 @@ class StorePostcardRequest extends FormRequest
 
         return [
             ...$this->recipientRules(),
-            'prompt' => GeneratePostcardRequest::PROMPT_RULES,
-            'note' => ['nullable', 'string', 'max:600'],
+            // A postcard is a note, a picture, or both; a picture keeps what it was made from.
+            'prompt' => ['required_with:image', 'nullable', 'string', 'max:'.GeneratePostcardRequest::PROMPT_MAX],
+            'note' => ['required_without:image', 'nullable', 'string', 'max:600'],
             'image' => [
-                'required',
+                'nullable',
                 'string',
                 'max:'.(int) ceil(self::MAX_BYTES / 3) * 4,
                 function (string $attribute, mixed $value, Closure $fail): void {
@@ -58,7 +59,7 @@ class StorePostcardRequest extends FormRequest
                     }
                 },
             ],
-            'mime' => ['required', 'string', Rule::in($allowedMimes)],
+            'mime' => ['required_with:image', 'nullable', 'string', Rule::in($allowedMimes)],
         ];
     }
 
@@ -68,9 +69,11 @@ class StorePostcardRequest extends FormRequest
         return [
             ...$this->recipientMessages(),
             ...GeneratePostcardRequest::PROMPT_MESSAGES,
-            'image.required' => 'Make the picture before you send it.',
+            'prompt.required_with' => 'Say what the picture should show.',
+            'note.required_without' => 'Write something, or add a picture.',
+            'note.max' => "Postcards can't hold more than 600 characters.",
             'image.max' => 'The postcard image is too large (max 10 MB).',
-            'mime.required' => 'Image type is required.',
+            'mime.required_with' => 'Image type is required.',
             'mime.in' => 'Unsupported image type.',
         ];
     }
