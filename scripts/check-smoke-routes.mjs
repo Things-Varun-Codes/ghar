@@ -28,6 +28,8 @@ const SKIP = {
         "The map's tiles and style, fetched from the tile host — not a page, and smoke must not reach the network.",
     'api/places/search':
         'JSON endpoint that asks an outside place search — no h1/h2 to assert, and smoke must not reach the network.',
+    'api/places/reverse':
+        'JSON endpoint that asks an outside place search — no h1/h2 to assert, and smoke must not reach the network.',
     'user/confirmed-password-status':
         'Fortify JSON status endpoint, no view — nothing to page-mount.',
     'user/two-factor-qr-code':

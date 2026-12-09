@@ -57,6 +57,25 @@ class HistoryEventCrudTest extends TestCase
                 ->missing('flash.created_event_id'));
     }
 
+    public function test_create_stays_on_the_page_it_was_added_from(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+
+        // Leaving the Gallery would unmount the sheet before its staged photos upload.
+        $this->actingAs($user)
+            ->from('/apps/our-history/gallery')
+            ->post('/apps/our-history/events', ['occurred_on' => '2024-06-01'])
+            ->assertRedirect('/apps/our-history/gallery');
+    }
+
+    public function test_create_with_no_page_to_go_back_to_lands_on_the_timeline(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->post('/apps/our-history/events', ['occurred_on' => '2024-06-02'])
+            ->assertRedirect('/apps/our-history');
+    }
+
     public function test_user_can_create_event_with_only_date(): void
     {
         /** @var User $user */

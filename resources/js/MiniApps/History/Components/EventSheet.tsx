@@ -27,7 +27,7 @@ import DiscardDraftDialog from '@/Shell/Components/DiscardDraftDialog';
 import { SOMEONE } from './CommentsSection';
 import DeleteEventDialog from './DeleteEventDialog';
 import EventForm from './EventForm';
-import type { EventFormHandle } from './EventForm';
+import type { EventFormHandle, FormData } from './EventForm';
 import EventReadView from './EventReadView';
 
 type EventSheetProps = {
@@ -38,6 +38,9 @@ type EventSheetProps = {
     /* Gets focus back on close when it isn't what had focus on open (a calendar day's menu row). */
     triggerRef?: React.RefObject<HTMLElement | null>;
     birthdays?: MemberBirthday[];
+    /* A new moment from picked photos: its worked-out details, and the photos staged to upload. */
+    prefill?: Partial<FormData>;
+    initialFiles?: File[];
 };
 
 export default function EventSheet({
@@ -47,6 +50,8 @@ export default function EventSheet({
     editingEvent,
     triggerRef,
     birthdays,
+    prefill,
+    initialFiles,
 }: EventSheetProps) {
     const [formDirty, setFormDirty] = useState(false);
     // An unsent comment is a draft too: closing asks before throwing it away.
@@ -231,6 +236,10 @@ export default function EventSheet({
                                 }
                                 initialMedia={editingEvent?.media}
                                 birthdays={birthdays}
+                                prefill={editingEvent ? undefined : prefill}
+                                initialFiles={
+                                    editingEvent ? undefined : initialFiles
+                                }
                                 onDismiss={gate.requestClose}
                                 onSaved={() => onOpenChange(false)}
                                 onDirtyChange={setFormDirty}

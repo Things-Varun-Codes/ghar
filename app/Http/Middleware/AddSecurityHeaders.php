@@ -85,7 +85,7 @@ class AddSecurityHeaders
 
         $response->headers->set(
             'Permissions-Policy',
-            'camera=(), microphone=(), geolocation=(), payment=(), accelerometer=(), gyroscope=(), magnetometer=(), usb=(), midi=(), interest-cohort=()'
+            'camera=(), microphone=(), geolocation=(self), payment=(), accelerometer=(), gyroscope=(), magnetometer=(), usb=(), midi=(), interest-cohort=()'
         );
 
         // Cloudflare's edge returns 502 when total response header bytes pass an undocumented
