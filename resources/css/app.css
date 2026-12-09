@@ -227,6 +227,7 @@
         --shell-main-pb: calc(96px + var(--shell-bottombar-h));
         --shell-float-bottom: calc(var(--shell-bottombar-h) + 16px);
         --shell-toast-bottom: calc(var(--shell-bottombar-h) + 88px);
+        --shell-toast-right: 24px;
 
         /* The type scale. Nothing is set below 13px; reading text is 16px. */
         --text-page: clamp(30px, 1.4vw + 24px, 36px); /* page title */
@@ -276,6 +277,13 @@
             --shell-main-pt: 32px;
             --shell-float-bottom: max(24px, env(safe-area-inset-bottom));
             --shell-toast-bottom: 24px;
+        }
+
+        /* Beside the Fab, level with it, rather than over it: 56px and a 16px gap. */
+        :root:has(.shell-fab) {
+            --shell-toast-right: calc(
+                max(24px, env(safe-area-inset-right)) + 72px
+            );
         }
     }
 
