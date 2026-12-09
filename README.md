@@ -15,9 +15,9 @@ spell, so change whatever you like.
 [![License: MIT](https://img.shields.io/github/license/Things-Varun-Codes/ghar)](./LICENSE)
 
 <p>
-  <img src="docs/screenshots/dashboard.webp" alt="Home on a phone: a note waiting to be read under Needs you, and the things the household added this week" width="24%">
+  <img src="docs/screenshots/dashboard.webp" alt="Home on a phone: a postcard waiting to be opened and a debt to settle under Needs you, and the things the household added this week" width="24%">
   <img src="docs/screenshots/timeline.webp" alt="The Our History timeline: each moment with its date, place, title and a small print of its photo" width="24%">
-  <img src="docs/screenshots/mailbox.webp" alt="Notes received in Our Exchange, handwritten on ruled paper" width="24%">
+  <img src="docs/screenshots/mailbox.webp" alt="Postcards received in Our Exchange: a handwritten note on the back of one, stamped and postmarked, and the picture on the front of the next" width="24%">
   <img src="docs/screenshots/citation.webp" alt="A citation, a joke traffic ticket for leaving wet towels on the bed, with laundry to fold as the penalty" width="24%">
 </p>
 
