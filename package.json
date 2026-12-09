@@ -87,6 +87,7 @@
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "cmdk": "^1.1.1",
+        "exifreader": "^4.57.0",
         "lucide-react": "^1.74.0",
         "maplibre-gl": "^6.19.0",
         "motion": "^14.14.0",

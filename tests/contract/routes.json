@@ -125,6 +125,11 @@
     "uri": "api/map/{path}"
   },
   {
+    "name": "places.reverse",
+    "method": "GET|HEAD",
+    "uri": "api/places/reverse"
+  },
+  {
     "name": "places.search",
     "method": "GET|HEAD",
     "uri": "api/places/search"

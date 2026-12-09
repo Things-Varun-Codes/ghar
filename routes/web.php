@@ -67,6 +67,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/api/places/search', [PlaceSearchController::class, 'search'])
         ->middleware('throttle:place-search')
         ->name('places.search');
+    Route::get('/api/places/reverse', [PlaceSearchController::class, 'reverse'])
+        ->middleware('throttle:place-search')
+        ->name('places.reverse');
 
     Route::get('/api/map/{path}', [MapTilesController::class, 'show'])
         ->where('path', '[A-Za-z0-9 _.,@/-]+')

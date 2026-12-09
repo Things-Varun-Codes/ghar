@@ -114,7 +114,8 @@ class EventsController
         // The client needs the new id to drain uploads staged before the save.
         Inertia::flash('created_event_id', $event->id);
 
-        return redirect()->route('apps.our-history.timeline');
+        // Back to the page it was added from: leaving it would drop the photos it has yet to upload.
+        return redirect()->back(fallback: route('apps.our-history.timeline'));
     }
 
     public function update(Event $event, UpdateEventRequest $request, UpdateEvent $action): RedirectResponse
