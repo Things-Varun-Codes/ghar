@@ -1,8 +1,9 @@
 import { useForm, usePage } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { HistoryEntry } from 'whatcategory';
 
+import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -57,6 +58,8 @@ export type ExpensePayload = {
     /* An ExpenseCategory key; null has none and reads as the receipt. */
     category: string | null;
     notes: string | null;
+    /* Signed for an hour; is_pdf picks a link over a picture. */
+    receipt: { url: string; is_pdf: boolean } | null;
     is_settlement: boolean;
     paid_by_id: number;
     /* weight: what was typed in a shares or percent split (percent in hundredths). */
@@ -92,10 +95,16 @@ type FormShape = {
     shares: Record<string, string>;
     /* Each person's shares or percent in a weighted split, as typed, by user id. */
     weights: Record<string, string>;
+    /* A new receipt to upload, replacing any there was. */
+    receipt: File | null;
+    remove_receipt: boolean;
 };
 
 const TITLE_MAX = 120;
 const NOTES_MAX = 1000;
+/* Matches Expense::RECEIPT_TYPES and RECEIPT_MAX_KB. A phone turns a HEIC photo into JPEG for these. */
+const RECEIPT_ACCEPT = 'image/jpeg,image/png,image/webp,application/pdf';
+const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
 const NO_HISTORY: HistoryEntry[] = [];
 /* The Select's value for no category, which it can't hold as null. */
 const NONE = 'none';
@@ -122,6 +131,7 @@ const SHOWN_FIELDS = [
     'participant_ids',
     'shares',
     'weights',
+    'receipt',
 ];
 
 function isWeighted(mode: SplitMode): mode is WeightedMode {
@@ -159,6 +169,7 @@ export default function ExpenseSheet({
             expense?.shares.some((share) => share.user_id === member.id),
     );
     const hintId = useId();
+    const receiptInput = useRef<HTMLInputElement>(null);
     const splitLabelId = useId();
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
@@ -198,6 +209,8 @@ export default function ExpenseSheet({
                     : [],
             ),
         ),
+        receipt: null,
+        remove_receipt: false,
     });
     const { data, setData, processing, errors } = form;
 
@@ -258,29 +271,36 @@ export default function ExpenseSheet({
                 ? `${formatMoney(left)} left to assign.`
                 : `${formatMoney(-left)} over the total.`;
 
-    const hint = !total
-        ? 'Enter the amount.'
-        : data.title.trim() === ''
-          ? 'Say what it was for.'
-          : weighted
-            ? badWeight
-                ? data.split_mode === 'percent'
-                    ? 'Check each percentage.'
-                    : 'Use whole shares, up to 1000.'
-                : weightSum === 0
-                  ? 'Give at least one person a share.'
-                  : percentLeft !== null && percentLeft !== 0
-                    ? 'Make the percentages add up to 100%.'
+    const receiptTooBig = (data.receipt?.size ?? 0) > RECEIPT_MAX_BYTES;
+    const hasReceipt =
+        data.receipt !== null ||
+        (Boolean(expense?.receipt) && !data.remove_receipt);
+
+    const hint = receiptTooBig
+        ? 'That receipt is too big. Keep it under 10 MB.'
+        : !total
+          ? 'Enter the amount.'
+          : data.title.trim() === ''
+            ? 'Say what it was for.'
+            : weighted
+              ? badWeight
+                  ? data.split_mode === 'percent'
+                      ? 'Check each percentage.'
+                      : 'Use whole shares, up to 1000.'
+                  : weightSum === 0
+                    ? 'Give at least one person a share.'
+                    : percentLeft !== null && percentLeft !== 0
+                      ? 'Make the percentages add up to 100%.'
+                      : null
+              : !exact
+                ? data.participant_ids.length === 0
+                    ? 'Choose who shares it.'
                     : null
-            : !exact
-              ? data.participant_ids.length === 0
-                  ? 'Choose who shares it.'
-                  : null
-              : unreadable
-                ? 'Check what each person owes.'
-                : left !== 0
-                  ? 'Make the amounts add up to the total.'
-                  : null;
+                : unreadable
+                  ? 'Check what each person owes.'
+                  : left !== 0
+                    ? 'Make the amounts add up to the total.'
+                    : null;
     const busy = processing || deleting;
     const disabled = busy || hint !== null;
 
@@ -299,6 +319,12 @@ export default function ExpenseSheet({
             split_mode: values.split_mode,
             category: categoryKey,
             notes: values.notes.trim() || null,
+            ...(values.receipt ? { receipt: values.receipt } : {}),
+            ...(expense && values.remove_receipt && !values.receipt
+                ? { remove_receipt: true }
+                : {}),
+            // A file can't travel in a PATCH, so an edit with one is a POST that says it's a PATCH.
+            ...(expense && values.receipt ? { _method: 'patch' } : {}),
             ...(weighted
                 ? {
                       weights: members.flatMap((member, index) =>
@@ -336,7 +362,9 @@ export default function ExpenseSheet({
             }),
         };
 
-        if (expense) {
+        if (expense && data.receipt) {
+            form.post(update.url(expense.id), options);
+        } else if (expense) {
             form.patch(update.url(expense.id), options);
         } else {
             form.post(store.url(groupId), options);
@@ -667,6 +695,70 @@ export default function ExpenseSheet({
                     />
                 </FormField>
                 <CharCount length={data.notes.length} max={NOTES_MAX} />
+            </div>
+
+            <div className="mailbox-form-field">
+                <p className="mailbox-field-label">Receipt</p>
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="mailbox-btn-neutral"
+                        onClick={() => receiptInput.current?.click()}
+                    >
+                        {hasReceipt ? 'Replace receipt' : 'Add a receipt'}
+                    </Button>
+                    {hasReceipt && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                                setData({
+                                    ...data,
+                                    receipt: null,
+                                    remove_receipt: Boolean(expense?.receipt),
+                                })
+                            }
+                        >
+                            Remove
+                        </Button>
+                    )}
+                </div>
+                <p className="mailbox-field-helper" aria-live="polite">
+                    {data.receipt
+                        ? data.receipt.name
+                        : hasReceipt
+                          ? 'This expense has a receipt.'
+                          : 'A photo or a PDF, up to 10 MB.'}
+                </p>
+                {errors.receipt && (
+                    <FieldError className="mailbox-field-error">
+                        {errors.receipt}
+                    </FieldError>
+                )}
+                <input
+                    ref={receiptInput}
+                    type="file"
+                    accept={RECEIPT_ACCEPT}
+                    className="sr-only"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+
+                        if (file) {
+                            setData({
+                                ...data,
+                                receipt: file,
+                                remove_receipt: false,
+                            });
+                        }
+                    }}
+                    data-test="expense-receipt-input"
+                />
             </div>
 
             {expense && (

@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { HandCoins, MoreHorizontal } from 'lucide-react';
+import { FileText, HandCoins, MoreHorizontal } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -184,6 +184,37 @@ export default function ExpensesShow({
                                     {expense.notes}
                                 </p>
                             )}
+
+                            {expense.receipt &&
+                                (expense.receipt.is_pdf ? (
+                                    <a
+                                        href={expense.receipt.url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="mailbox-receipt-link"
+                                    >
+                                        <FileText
+                                            size={18}
+                                            strokeWidth={1.5}
+                                            aria-hidden="true"
+                                        />
+                                        Open the receipt (PDF)
+                                    </a>
+                                ) : (
+                                    <a
+                                        href={expense.receipt.url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        aria-label="Open the receipt"
+                                        className="mailbox-receipt"
+                                    >
+                                        <img
+                                            src={expense.receipt.url}
+                                            alt="The receipt"
+                                            loading="lazy"
+                                        />
+                                    </a>
+                                ))}
 
                             {deleted && (
                                 <p className="mailbox-expense-quiet">

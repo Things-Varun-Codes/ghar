@@ -165,7 +165,7 @@ final class MailboxData
      * Amounts are paise. General: equal and exact splits, one that leaves a remainder, a
      * repayment and a deleted duplicate. Coast trip: Meera owes Ravi. Diwali gifts: settled, then
      * archived. "School trip fee" has no category, so it reads as the receipt; "Homestay" has notes;
-     * "Fuel" is split by shares, Ravi one and Meera two. Housewarming is
+     * "Fuel" is split by shares, Ravi one and Meera two; "Homestay" has a receipt. Housewarming is
      * seeded last, by settleUp().
      */
     private function expenses(Household $h): void
@@ -227,6 +227,11 @@ final class MailboxData
                 default => $factory->owedBy($split)->create(),
             };
 
+            if ($title === 'Homestay') {
+                $expense->receipt_key = $h->storeImage('receipt-homestay.jpg', PlaceholderImage::jpeg('A receipt', 7, 640, 960));
+                $expense->save();
+            }
+
             $summary = [
                 'title' => $title,
                 'amount' => $amount,
@@ -235,6 +240,7 @@ final class MailboxData
                 'split_mode' => $expense->split_mode,
                 'category' => $expense->category?->value,
                 'notes' => $expense->notes !== null,
+                'receipt' => $expense->receipt_key !== null,
                 'shares' => $expense->shareMap(),
                 'weights' => $expense->weightMap(),
             ];

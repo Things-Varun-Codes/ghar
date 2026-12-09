@@ -2202,3 +2202,28 @@
     border-radius: 0 4px 4px 0;
     background: var(--mailbox-accent);
 }
+
+/* An expense's receipt: a picture opens full size, a PDF is a link. */
+.mailbox-receipt {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--mailbox-border);
+    border-radius: var(--mailbox-paper-radius);
+}
+
+.mailbox-receipt img {
+    display: block;
+    max-height: 20rem;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.mailbox-receipt-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}

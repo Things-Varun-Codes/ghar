@@ -21,13 +21,16 @@ use App\Shell\Support\PersonalOrder;
 use App\Shell\Support\Region;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class ExpensesController
 {
@@ -193,7 +196,16 @@ class ExpensesController
     {
         Gate::authorize('view', $group);
 
-        $ledger->create($group, $request->user(), self::input($request));
+        $input = self::input($request);
+        $input['receipt_key'] = self::storeReceipt($request);
+
+        try {
+            $ledger->create($group, $request->user(), $input);
+        } catch (Throwable $e) {
+            self::deleteReceipt($input['receipt_key']);
+
+            throw $e;
+        }
 
         FlashToast::success('Expense added.');
 
@@ -204,7 +216,22 @@ class ExpensesController
     {
         Gate::authorize('update', $expense);
 
-        $ledger->update($expense, $request->user(), self::input($request));
+        $input = self::input($request);
+        $input['receipt_key'] = self::storeReceipt($request);
+        $before = $expense->receipt_key;
+
+        try {
+            $ledger->update($expense, $request->user(), $input);
+        } catch (Throwable $e) {
+            self::deleteReceipt($input['receipt_key']);
+
+            throw $e;
+        }
+
+        // After the commit: a replaced or removed receipt's file is no longer anyone's.
+        if ($before !== null && $before !== $expense->fresh()?->receipt_key) {
+            self::deleteReceipt($before);
+        }
 
         FlashToast::success('Expense updated.');
 
@@ -388,7 +415,7 @@ class ExpensesController
         ];
     }
 
-    /** @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>} */
+    /** @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool} */
     private static function input(Request $request): array
     {
         $data = $request->validate([
@@ -399,6 +426,8 @@ class ExpensesController
             'split_mode' => ['required', Rule::in([Expense::SPLIT_EQUAL, Expense::SPLIT_EXACT, ...Expense::WEIGHTED])],
             'category' => ['nullable', Rule::enum(ExpenseCategory::class)],
             'notes' => ['nullable', 'string', 'max:'.Expense::NOTES_MAX],
+            'receipt' => ['nullable', 'file', 'mimes:'.implode(',', Expense::RECEIPT_TYPES), 'max:'.Expense::RECEIPT_MAX_KB],
+            'remove_receipt' => ['sometimes', 'boolean'],
             'participant_ids' => ['required_if:split_mode,'.Expense::SPLIT_EQUAL, 'nullable', 'array', 'min:1'],
             'participant_ids.*' => ['integer', 'distinct'],
             'shares' => ['required_if:split_mode,'.Expense::SPLIT_EXACT, 'nullable', 'array', 'min:1'],
@@ -412,6 +441,8 @@ class ExpensesController
             'participant_ids.required_if' => 'Choose who shares it.',
             'shares.required_if' => 'Enter what each person owes.',
             'weights.required_if' => 'Give at least one person a share.',
+            'receipt.mimes' => 'Choose a photo (JPEG, PNG or WebP) or a PDF.',
+            'receipt.max' => 'That file is too big. Keep receipts under 10 MB.',
         ]);
 
         $exact = $data['split_mode'] === Expense::SPLIT_EXACT;
@@ -440,6 +471,29 @@ class ExpensesController
             'participant_ids' => $data['split_mode'] === Expense::SPLIT_EQUAL ? array_values(array_map(intval(...), $data['participant_ids'])) : [],
             'shares' => $shares,
             'weights' => $weights,
+            'receipt_key' => null,
+            'remove_receipt' => (bool) ($data['remove_receipt'] ?? false),
         ];
+    }
+
+    /** The uploaded receipt, stored under a name of the server's choosing; null when none came. */
+    private static function storeReceipt(Request $request): ?string
+    {
+        $file = $request->file('receipt');
+
+        if (! $file instanceof UploadedFile) {
+            return null;
+        }
+
+        $key = $file->storeAs(Expense::RECEIPT_DIRECTORY, Str::uuid7().'.'.strtolower($file->extension()), config('shell.media_disk'));
+
+        return $key === false ? throw new \RuntimeException('The receipt could not be stored.') : $key;
+    }
+
+    private static function deleteReceipt(?string $key): void
+    {
+        if ($key !== null) {
+            Storage::disk(config('shell.media_disk'))->delete($key);
+        }
     }
 }

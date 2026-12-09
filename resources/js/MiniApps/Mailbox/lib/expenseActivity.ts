@@ -22,6 +22,8 @@ type Snapshot = {
     category: string | null;
     /* Whether it had a note: the activity never keeps what one says. */
     notes: boolean;
+    /* Whether it had a receipt: never where it is. */
+    receipt: boolean;
 };
 
 const list = new Intl.ListFormat('en', { type: 'conjunction' });
@@ -71,6 +73,16 @@ function changes(
                 : after.notes
                   ? `edited the notes on ${named}`
                   : `removed the notes from ${named}`,
+        );
+    }
+
+    if (after.receipt !== undefined) {
+        parts.push(
+            !before.receipt
+                ? `added a receipt to ${named}`
+                : after.receipt
+                  ? `replaced the receipt for ${named}`
+                  : `removed the receipt from ${named}`,
         );
     }
 

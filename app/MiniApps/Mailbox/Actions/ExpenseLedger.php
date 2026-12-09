@@ -44,7 +44,7 @@ class ExpenseLedger
         });
     }
 
-    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>}  $input */
+    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool}  $input */
     public function create(ExpenseGroup $group, User $actor, array $input): Expense
     {
         [$expense, $shares] = $this->locked($group->id, function (ExpenseGroup $group) use ($actor, $input): array {
@@ -55,6 +55,7 @@ class ExpenseLedger
             $expense = new Expense(self::fields($input));
             $expense->group_id = $group->id;
             $expense->created_by_id = $actor->id;
+            $expense->receipt_key = $input['receipt_key'];
             $expense->save();
 
             $shares = self::split($input, $expense->id);
@@ -70,7 +71,7 @@ class ExpenseLedger
         return $expense;
     }
 
-    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>}  $input */
+    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool}  $input */
     public function update(Expense $expense, User $actor, array $input): void
     {
         $this->locked($expense->group_id, function (ExpenseGroup $group) use ($expense, $actor, $input): void {
@@ -87,6 +88,7 @@ class ExpenseLedger
             $before = self::snapshot($expense, $expense->shareMap(), $expense->weightMap());
             $shares = self::split($input, $expense->id);
             $expense->fill(self::fields($input));
+            $expense->receipt_key = $input['receipt_key'] ?? ($input['remove_receipt'] ? null : $expense->receipt_key);
             $after = self::snapshot($expense, $shares, $input['weights']);
 
             if ($after === $before) {
@@ -245,7 +247,7 @@ class ExpenseLedger
     }
 
     /**
-     * @param  array{amount: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>}  $input
+     * @param  array{amount: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool}  $input
      * @return array<int, int>
      */
     private static function split(array $input, int $expenseId): array
@@ -268,7 +270,7 @@ class ExpenseLedger
      * Checked under the lock: the members may have changed since the form was opened. A former
      * member can't be put on anything new, but an expense they were already on stays editable.
      *
-     * @param  array{paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>}  $input
+     * @param  array{paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool}  $input
      */
     private static function assertMembers(ExpenseGroup $group, array $input, ?Expense $existing = null): void
     {
@@ -299,7 +301,7 @@ class ExpenseLedger
     /**
      * @param  array<int, int>  $shares
      * @param  array<int, int>  $weights
-     * @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, shares: array<int, int>, weights: array<int, int>}
+     * @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, shares: array<int, int>, weights: array<int, int>, receipt: string|null}
      */
     private static function snapshot(Expense $expense, array $shares, array $weights = []): array
     {
@@ -313,20 +315,23 @@ class ExpenseLedger
             'notes' => $expense->notes,
             'shares' => $shares,
             'weights' => $weights,
+            'receipt' => $expense->receipt_key,
         ];
     }
 
     /**
-     * What the activity keeps of a snapshot: whether there is a note, not what it says, so a
-     * note taken out is gone.
+     * What the activity keeps of a snapshot: whether there is a note or a receipt, not what it
+     * says or where it is, so one taken out is gone.
      *
      * @param  array<string, mixed>  $snapshot
      * @return array<string, mixed>
      */
     private static function logged(array $snapshot): array
     {
-        if (array_key_exists('notes', $snapshot)) {
-            $snapshot['notes'] = $snapshot['notes'] !== null;
+        foreach (['notes', 'receipt'] as $private) {
+            if (array_key_exists($private, $snapshot)) {
+                $snapshot[$private] = $snapshot[$private] !== null;
+            }
         }
 
         return $snapshot;

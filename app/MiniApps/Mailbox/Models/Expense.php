@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\DB;
  * @property string $split_mode
  * @property ExpenseCategory|null $category
  * @property string|null $notes
+ * @property string|null $receipt_key Object key on the media disk; set by the server only, never from input
  * @property bool $is_settlement
  * @property CarbonImmutable|null $deleted_at
  * @property int|null $deleted_by_id
@@ -64,6 +65,14 @@ class Expense extends Model
     public const MAX_AMOUNT = 99_999_999_999;
 
     public const NOTES_MAX = 1000;
+
+    /** Kilobytes. A phone photo of a long receipt fits well under it. */
+    public const RECEIPT_MAX_KB = 10_240;
+
+    /** Pictures every browser shows, and PDFs. Never SVG or HTML: they could run script. */
+    public const RECEIPT_TYPES = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
+
+    public const RECEIPT_DIRECTORY = 'expense-receipts';
 
     protected $table = 'mailbox_expenses';
 

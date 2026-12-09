@@ -4,10 +4,13 @@ namespace App\MiniApps\Mailbox\Http\Resources;
 
 use App\MiniApps\Mailbox\Models\Expense;
 use App\MiniApps\Mailbox\Models\ExpenseShare;
+use App\Shell\Support\SignedUrls;
 
 /** People are ids here; the page names them from its `people` prop. Needs `shares` loaded. */
 class ExpenseResource
 {
+    public function __construct(private readonly SignedUrls $signedUrls) {}
+
     /** @return array<string, mixed> */
     public function __invoke(Expense $expense): array
     {
@@ -19,6 +22,10 @@ class ExpenseResource
             'split_mode' => $expense->split_mode,
             'category' => $expense->category?->value,
             'notes' => $expense->notes,
+            'receipt' => $expense->receipt_key === null ? null : [
+                'url' => $this->signedUrls->forDiskObject(config('shell.media_disk'), $expense->receipt_key),
+                'is_pdf' => str_ends_with($expense->receipt_key, '.pdf'),
+            ],
             'is_settlement' => $expense->is_settlement,
             'paid_by_id' => $expense->paid_by_id,
             'shares' => $expense->shares
