@@ -10,6 +10,7 @@ use App\MiniApps\Mailbox\Support\ExpenseMath;
 use App\MiniApps\Mailbox\Support\MailboxPush;
 use App\Shell\Models\User;
 use App\Shell\Support\Region;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -44,7 +45,7 @@ class ExpenseLedger
         });
     }
 
-    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool}  $input */
+    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool, repeats: string|null}  $input */
     public function create(ExpenseGroup $group, User $actor, array $input): Expense
     {
         [$expense, $shares] = $this->locked($group->id, function (ExpenseGroup $group) use ($actor, $input): array {
@@ -56,6 +57,7 @@ class ExpenseLedger
             $expense->group_id = $group->id;
             $expense->created_by_id = $actor->id;
             $expense->receipt_key = $input['receipt_key'];
+            $expense->repeat_anchor = $expense->repeats === null ? null : $expense->spent_on;
             $expense->save();
 
             $shares = self::split($input, $expense->id);
@@ -71,7 +73,7 @@ class ExpenseLedger
         return $expense;
     }
 
-    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool}  $input */
+    /** @param  array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool, repeats: string|null}  $input */
     public function update(Expense $expense, User $actor, array $input): void
     {
         $this->locked($expense->group_id, function (ExpenseGroup $group) use ($expense, $actor, $input): void {
@@ -89,6 +91,12 @@ class ExpenseLedger
             $shares = self::split($input, $expense->id);
             $expense->fill(self::fields($input));
             $expense->receipt_key = $input['receipt_key'] ?? ($input['remove_receipt'] ? null : $expense->receipt_key);
+            // A new date or a new period starts the series again from that date.
+            $expense->repeat_anchor = match (true) {
+                $expense->repeats === null => null,
+                $expense->repeat_anchor === null || $expense->isDirty(['repeats', 'spent_on']) => $expense->spent_on,
+                default => $expense->repeat_anchor,
+            };
             $after = self::snapshot($expense, $shares, $input['weights']);
 
             if ($after === $before) {
@@ -145,6 +153,81 @@ class ExpenseLedger
 
             ExpenseActivity::log($group->id, $actor, 'expense.restored', $expense->id, self::logged(self::snapshot($expense, $shares, $expense->weightMap())));
         });
+    }
+
+    /**
+     * Adds every copy of a repeating expense that has come due by $today, each dated its own day,
+     * and hands the series on to the newest. Under the group's lock and checked again there, so
+     * two runs at once, or a run after days of downtime, add each date exactly once. If someone
+     * on it has left the group, the series stops instead. An archived group refuses, and its
+     * series waits.
+     *
+     * @return int how many were added
+     */
+    public function repeatDue(int $expenseId, CarbonImmutable $today): int
+    {
+        $groupId = Expense::query()->whereKey($expenseId)->value('group_id');
+
+        if ($groupId === null) {
+            return 0;
+        }
+
+        $made = $this->locked($groupId, function (ExpenseGroup $group) use ($expenseId, $today): array {
+            $made = [];
+            $source = Expense::query()->whereKey($expenseId)->lockForUpdate()->first();
+
+            while ($source !== null && ! $source->is_settlement && ($next = $source->nextRepeat()) !== null && $next->lte($today)) {
+                $creator = User::query()->findOrFail($source->created_by_id);
+                $shares = $source->shareMap();
+                $weights = $source->weightMap();
+                $input = [
+                    ...$source->only(['title', 'amount', 'paid_by_id', 'split_mode', 'notes']),
+                    'category' => $source->category?->value,
+                    'repeats' => $source->repeats?->value,
+                    'spent_on' => $next->toDateString(),
+                    'participant_ids' => array_keys($shares),
+                    'shares' => $shares,
+                    'weights' => $weights,
+                    'receipt_key' => null,
+                    'remove_receipt' => false,
+                ];
+
+                $anchor = $source->repeat_anchor ?? $source->spent_on;
+                $source->repeats = null;
+                $source->repeat_anchor = null;
+                $source->save();
+
+                try {
+                    self::assertMembers($group, $input);
+                } catch (ValidationException) {
+                    ExpenseActivity::log($group->id, $creator, 'expense.repeat_stopped', $source->id, ['title' => $source->title, 'amount' => $source->amount]);
+
+                    break;
+                }
+
+                $copy = new Expense(self::fields($input));
+                $copy->group_id = $group->id;
+                $copy->created_by_id = $creator->id;
+                $copy->repeat_anchor = $anchor;
+                $copy->save();
+
+                $copyShares = self::split($input, $copy->id);
+                $copy->writeShares($copyShares, $weights);
+
+                ExpenseActivity::log($group->id, $creator, 'expense.repeated', $copy->id, self::logged(self::snapshot($copy, $copyShares, $weights)));
+
+                $made[] = [$copy, $copyShares, $creator];
+                $source = $copy;
+            }
+
+            return $made;
+        });
+
+        foreach ($made as [$copy, $shares, $creator]) {
+            $this->tell([$copy->paid_by_id, ...array_keys($shares)], $creator, $copy, 'A repeating expense was added');
+        }
+
+        return count($made);
     }
 
     /** A repayment recorded inside one group. */
@@ -243,11 +326,11 @@ class ExpenseLedger
      */
     private static function fields(array $input): array
     {
-        return array_intersect_key($input, array_flip(['title', 'amount', 'spent_on', 'split_mode', 'paid_by_id', 'category', 'notes']));
+        return array_intersect_key($input, array_flip(['title', 'amount', 'spent_on', 'split_mode', 'paid_by_id', 'category', 'notes', 'repeats']));
     }
 
     /**
-     * @param  array{amount: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool}  $input
+     * @param  array{amount: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool, repeats: string|null}  $input
      * @return array<int, int>
      */
     private static function split(array $input, int $expenseId): array
@@ -270,7 +353,7 @@ class ExpenseLedger
      * Checked under the lock: the members may have changed since the form was opened. A former
      * member can't be put on anything new, but an expense they were already on stays editable.
      *
-     * @param  array{paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool}  $input
+     * @param  array{paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool, repeats: string|null}  $input
      */
     private static function assertMembers(ExpenseGroup $group, array $input, ?Expense $existing = null): void
     {
@@ -301,7 +384,7 @@ class ExpenseLedger
     /**
      * @param  array<int, int>  $shares
      * @param  array<int, int>  $weights
-     * @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, shares: array<int, int>, weights: array<int, int>, receipt: string|null}
+     * @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, shares: array<int, int>, weights: array<int, int>, receipt: string|null, repeats: string|null}
      */
     private static function snapshot(Expense $expense, array $shares, array $weights = []): array
     {
@@ -316,6 +399,7 @@ class ExpenseLedger
             'shares' => $shares,
             'weights' => $weights,
             'receipt' => $expense->receipt_key,
+            'repeats' => $expense->repeats?->value,
         ];
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\MiniApps\Mailbox\Providers;
 
+use App\MiniApps\Mailbox\Console\RepeatExpenses;
 use App\MiniApps\Mailbox\Contracts\ImageGenerator;
 use App\MiniApps\Mailbox\Models\Citation;
 use App\MiniApps\Mailbox\Models\Coupon;
@@ -25,6 +26,8 @@ use App\Shell\Services\DashboardSummaries;
 use App\Shell\Services\Rooms;
 use App\Shell\Services\UserOwnedContent;
 use App\Shell\Support\Limits;
+use App\Shell\Support\Region;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -51,6 +54,19 @@ class MailboxServiceProvider extends ServiceProvider
     public function boot(DashboardSummaries $summaries, UserOwnedContent $ownedContent, Rooms $rooms): void
     {
         EntryTypes::register($rooms);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([RepeatExpenses::class]);
+        }
+
+        // Hourly, so a server that was down at midnight still catches up; a run with nothing due
+        // adds nothing.
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('mailbox:repeat-expenses')
+                ->hourly()
+                ->timezone(Region::timezone())
+                ->onOneServer();
+        });
 
         $ownedContent->register('mailbox_messages', ['sender_id'], 'Exchange messages');
         $ownedContent->register('mailbox_message_recipients', ['user_id'], 'Exchange messages received');

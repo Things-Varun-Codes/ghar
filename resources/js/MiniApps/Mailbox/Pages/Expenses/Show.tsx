@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { FileText, HandCoins, MoreHorizontal } from 'lucide-react';
+import { FileText, HandCoins, MoreHorizontal, Repeat } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ import type { ExpensePayload } from '@/MiniApps/Mailbox/Components/ExpenseSheet'
 import MailboxLayout, {
     MAILBOX_ROOM,
 } from '@/MiniApps/Mailbox/Layouts/MailboxLayout';
+import { REPEAT_LABELS } from '@/MiniApps/Mailbox/lib/expenseActivity';
 import type { ExpenseActivity } from '@/MiniApps/Mailbox/lib/expenseActivity';
 import { NO_CATEGORY_ICON } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import { categoryLabel as labelOf } from '@/MiniApps/Mailbox/lib/expenseCategories';
@@ -175,6 +176,24 @@ export default function ExpensesShow({
                                         : `${Who(expense.paid_by_id)} paid`}
                                 </p>
                             </div>
+
+                            {expense.repeats &&
+                                expense.next_repeat_on &&
+                                !deleted && (
+                                    <p className="mailbox-expense-repeats">
+                                        <Repeat
+                                            size={16}
+                                            strokeWidth={1.5}
+                                            aria-hidden="true"
+                                        />
+                                        Repeats {REPEAT_LABELS[expense.repeats]}
+                                        . Next on{' '}
+                                        {formatPlainDate(
+                                            expense.next_repeat_on,
+                                        )}
+                                        .
+                                    </p>
+                                )}
 
                             {expense.notes && (
                                 <p

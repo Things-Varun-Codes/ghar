@@ -24,6 +24,14 @@ type Snapshot = {
     notes: boolean;
     /* Whether it had a receipt: never where it is. */
     receipt: boolean;
+    repeats: string | null;
+};
+
+/* Matches ExpenseRepeat. */
+export const REPEAT_LABELS: Record<string, string> = {
+    weekly: 'every week',
+    monthly: 'every month',
+    yearly: 'every year',
 };
 
 const list = new Intl.ListFormat('en', { type: 'conjunction' });
@@ -83,6 +91,14 @@ function changes(
                 : after.receipt
                   ? `replaced the receipt for ${named}`
                   : `removed the receipt from ${named}`,
+        );
+    }
+
+    if (after.repeats !== undefined) {
+        parts.push(
+            after.repeats
+                ? `set ${named} to repeat ${REPEAT_LABELS[after.repeats] ?? ''}`.trim()
+                : `stopped ${named} repeating`,
         );
     }
 
@@ -158,6 +174,15 @@ export function describeActivity(
     })();
 
     const actor = who(activity.actor.id);
+
+    // Nobody did these just now: the series did, as its maker set it up.
+    if (activity.action === 'expense.repeated') {
+        return `${expense} came round again, as ${actor} set it to repeat`;
+    }
+
+    if (activity.action === 'expense.repeat_stopped') {
+        return `${expense} stopped repeating, because someone on it is no longer in the household`;
+    }
 
     return `${actor.charAt(0).toUpperCase()}${actor.slice(1)} ${did}`;
 }

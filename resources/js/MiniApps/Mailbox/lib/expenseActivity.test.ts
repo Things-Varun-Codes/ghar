@@ -85,6 +85,22 @@ describe('describeActivity', () => {
             }),
         ).toBe('Ravi replaced the receipt for “Lunch”');
 
+        expect(
+            line('expense.updated', {
+                title: 'Rent',
+                before: { repeats: null },
+                after: { repeats: 'monthly' },
+            }),
+        ).toBe('Ravi set “Rent” to repeat every month');
+
+        expect(
+            line('expense.updated', {
+                title: 'Rent',
+                before: { repeats: 'monthly' },
+                after: { repeats: null },
+            }),
+        ).toBe('Ravi stopped “Rent” repeating');
+
         // 2:1 to 4:2: the same amounts, but the shares were retyped.
         expect(
             line('expense.updated', {

@@ -12,6 +12,7 @@ use App\MiniApps\Mailbox\Support\ExpenseBalances;
 use App\MiniApps\Mailbox\Support\ExpenseCategory;
 use App\MiniApps\Mailbox\Support\ExpenseExport;
 use App\MiniApps\Mailbox\Support\ExpenseMath;
+use App\MiniApps\Mailbox\Support\ExpenseRepeat;
 use App\Shell\Models\User;
 use App\Shell\Services\Household;
 use App\Shell\Support\FlashToast;
@@ -415,7 +416,7 @@ class ExpensesController
         ];
     }
 
-    /** @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool} */
+    /** @return array{title: string, amount: int, spent_on: string, paid_by_id: int, split_mode: string, category: string|null, notes: string|null, participant_ids: list<int>, shares: array<int, int>, weights: array<int, int>, receipt_key: string|null, remove_receipt: bool, repeats: string|null} */
     private static function input(Request $request): array
     {
         $data = $request->validate([
@@ -428,6 +429,7 @@ class ExpensesController
             'notes' => ['nullable', 'string', 'max:'.Expense::NOTES_MAX],
             'receipt' => ['nullable', 'file', 'mimes:'.implode(',', Expense::RECEIPT_TYPES), 'max:'.Expense::RECEIPT_MAX_KB],
             'remove_receipt' => ['sometimes', 'boolean'],
+            'repeats' => ['nullable', Rule::enum(ExpenseRepeat::class)],
             'participant_ids' => ['required_if:split_mode,'.Expense::SPLIT_EQUAL, 'nullable', 'array', 'min:1'],
             'participant_ids.*' => ['integer', 'distinct'],
             'shares' => ['required_if:split_mode,'.Expense::SPLIT_EXACT, 'nullable', 'array', 'min:1'],
@@ -473,6 +475,7 @@ class ExpensesController
             'weights' => $weights,
             'receipt_key' => null,
             'remove_receipt' => (bool) ($data['remove_receipt'] ?? false),
+            'repeats' => $data['repeats'] ?? null,
         ];
     }
 
