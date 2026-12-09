@@ -16,6 +16,8 @@
           "category": "groceries",
           "notes": false,
           "paid_by_id": 1,
+          "receipt": false,
+          "repeats": null,
           "shares": {
             "1": 60000,
             "2": 60000,
@@ -24,7 +26,8 @@
           },
           "spent_on": "2035-06-03",
           "split_mode": "equal",
-          "title": "Groceries"
+          "title": "Groceries",
+          "weights": []
         },
         "expense_id": 1,
         "id": 3
@@ -322,24 +325,31 @@
       "created_by_id": 1,
       "id": 1,
       "is_settlement": false,
+      "next_repeat_on": null,
       "notes": null,
       "paid_by_id": 1,
+      "receipt": null,
+      "repeats": null,
       "shares": [
         {
           "amount": 60000,
-          "user_id": 1
+          "user_id": 1,
+          "weight": null
         },
         {
           "amount": 60000,
-          "user_id": 2
+          "user_id": 2,
+          "weight": null
         },
         {
           "amount": 60000,
-          "user_id": 3
+          "user_id": 3,
+          "weight": null
         },
         {
           "amount": 60000,
-          "user_id": 4
+          "user_id": 4,
+          "weight": null
         }
       ],
       "spent_on": "2035-06-03",

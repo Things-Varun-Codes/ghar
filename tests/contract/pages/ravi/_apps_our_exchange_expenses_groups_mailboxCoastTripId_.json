@@ -285,11 +285,69 @@
     "errors": {},
     "expenses": {
       "counts": {
-        "active": 2,
-        "all": 2,
+        "active": 4,
+        "all": 4,
         "done": 0
       },
       "data": [
+        {
+          "amount": 50000,
+          "category": "travel",
+          "created_at": "2035-06-10T18:30:00+00:00",
+          "created_by_id": 2,
+          "id": 9,
+          "is_settlement": false,
+          "next_repeat_on": "2035-07-10",
+          "notes": null,
+          "paid_by_id": 2,
+          "receipt": null,
+          "repeats": "monthly",
+          "shares": [
+            {
+              "amount": 25000,
+              "user_id": 2,
+              "weight": null
+            },
+            {
+              "amount": 25000,
+              "user_id": 3,
+              "weight": null
+            }
+          ],
+          "spent_on": "2035-06-10",
+          "split_mode": "equal",
+          "title": "Parking pass",
+          "updated_by_id": null
+        },
+        {
+          "amount": 300000,
+          "category": "fuel",
+          "created_at": "2035-05-28T18:30:00+00:00",
+          "created_by_id": 2,
+          "id": 8,
+          "is_settlement": false,
+          "next_repeat_on": null,
+          "notes": null,
+          "paid_by_id": 2,
+          "receipt": null,
+          "repeats": null,
+          "shares": [
+            {
+              "amount": 100000,
+              "user_id": 2,
+              "weight": 1
+            },
+            {
+              "amount": 200000,
+              "user_id": 3,
+              "weight": 2
+            }
+          ],
+          "spent_on": "2035-05-28",
+          "split_mode": "shares",
+          "title": "Fuel",
+          "updated_by_id": null
+        },
         {
           "amount": 120000,
           "category": "eating-out",
@@ -297,16 +355,21 @@
           "created_by_id": 3,
           "id": 7,
           "is_settlement": false,
+          "next_repeat_on": null,
           "notes": null,
           "paid_by_id": 3,
+          "receipt": null,
+          "repeats": null,
           "shares": [
             {
               "amount": 60000,
-              "user_id": 2
+              "user_id": 2,
+              "weight": null
             },
             {
               "amount": 60000,
-              "user_id": 3
+              "user_id": 3,
+              "weight": null
             }
           ],
           "spent_on": "2035-05-27",
@@ -321,16 +384,24 @@
           "created_by_id": 2,
           "id": 6,
           "is_settlement": false,
+          "next_repeat_on": null,
           "notes": "Two nights, breakfast included.\nRavi has the booking email.",
           "paid_by_id": 2,
+          "receipt": {
+            "is_pdf": false,
+            "url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/receipt-homestay.jpg?<signed>"
+          },
+          "repeats": null,
           "shares": [
             {
               "amount": 400000,
-              "user_id": 2
+              "user_id": 2,
+              "weight": null
             },
             {
               "amount": 400000,
-              "user_id": 3
+              "user_id": 3,
+              "weight": null
             }
           ],
           "spent_on": "2035-05-26",
@@ -449,11 +520,11 @@
     "name": "Ghar",
     "nets": [
       {
-        "net": 340000,
+        "net": 565000,
         "user_id": 2
       },
       {
-        "net": -340000,
+        "net": -565000,
         "user_id": 3
       }
     ],
@@ -471,9 +542,10 @@
       "week_start": 1
     },
     "sort": "recent",
+    "spending": null,
     "suggestions": [
       {
-        "amount": 340000,
+        "amount": 565000,
         "from_id": 3,
         "to_id": 2
       }
@@ -481,12 +553,14 @@
     "tab": "expenses",
     "today": "2035-06-15",
     "totals": {
-      "spent": 920000,
-      "yours": 460000
+      "spent": 1270000,
+      "yours": 585000
     },
     "used_categories": [
       "eating-out",
-      "stays"
+      "fuel",
+      "stays",
+      "travel"
     ],
     "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
     "version": "<build>"

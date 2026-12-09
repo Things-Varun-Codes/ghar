@@ -231,6 +231,22 @@
         "title": "Asha added to Weekend ideas"
       },
       {
+        "action": "Settle",
+        "at": "2035-06-10T18:30:00+00:00",
+        "detail": "Shared expenses",
+        "href": "/apps/our-exchange/expenses",
+        "image": null,
+        "kind": "needs",
+        "person": {
+          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
+          "id": 2,
+          "name": "Ravi"
+        },
+        "quoted": false,
+        "room": "our-exchange",
+        "title": "You owe Ravi"
+      },
+      {
         "action": null,
         "at": "2035-06-09T18:30:00+00:00",
         "count": 2,
@@ -245,22 +261,6 @@
         },
         "room": "our-history",
         "title": "Kabir added a moment"
-      },
-      {
-        "action": "Settle",
-        "at": "2035-05-27T18:30:00+00:00",
-        "detail": "Shared expenses",
-        "href": "/apps/our-exchange/expenses",
-        "image": null,
-        "kind": "needs",
-        "person": {
-          "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-2.jpg?<signed>",
-          "id": 2,
-          "name": "Ravi"
-        },
-        "quoted": false,
-        "room": "our-exchange",
-        "title": "You owe Ravi"
       }
     ],
     "flash": {

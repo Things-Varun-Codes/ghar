@@ -96,6 +96,9 @@ Kabir's and Leela's code: `php artisan tinker --execute="echo app(PragmaRX\Googl
 Every state the seed covers is in `database/seeders/DevDataSeeder.php` and `DevData/`; row ids are
 stable after a reset. On Shelf, **Songs** is the per-person list ("Everyone marks their own"):
 "Kitchen Radio" is loved by Asha, Meera and Kabir but not Ravi; every other list is shared.
+In "Coast trip", "Fuel" is split by shares (Ravi one, Meera two), "Homestay" has notes and a
+receipt, and "Parking pass" repeats every month (`php artisan mailbox:repeat-expenses` adds it
+when due; the scheduler runs it hourly).
 On History's map, "Sunday at the lake" and "Kabir's first bike" share Ulsoor Lake (a place menu),
 three more moments are elsewhere, and the moments with a typed place make the "not on the map"
 count.
