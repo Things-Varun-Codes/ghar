@@ -21,6 +21,7 @@ import MailboxLayout, {
 } from '@/MiniApps/Mailbox/Layouts/MailboxLayout';
 import type { ExpenseActivity } from '@/MiniApps/Mailbox/lib/expenseActivity';
 import { NO_CATEGORY_ICON } from '@/MiniApps/Mailbox/lib/expenseCategories';
+import { categoryLabel as labelOf } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import type { ExpenseCategory } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import { formatMoney } from '@/MiniApps/Mailbox/lib/money';
 import {
@@ -169,8 +170,7 @@ export default function ExpensesGroup({
             ? 'you'
             : (household.find((person) => person.id === id)?.name ?? 'someone');
     const Who = (id: number) => (id === viewerId ? 'You' : who(id));
-    const categoryLabel = (key: string | null) =>
-        categories.find((item) => item.key === key)?.label ?? 'none';
+    const categoryLabel = (key: string | null) => labelOf(categories, key);
 
     useEffect(() => {
         if (focus === null) {

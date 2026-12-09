@@ -196,7 +196,7 @@ final class MailboxData
 
         $categories = [
             'Groceries' => ExpenseCategory::Groceries,
-            'Auto to the station' => ExpenseCategory::Taxis,
+            'Auto to the station' => ExpenseCategory::Travel,
             'Groceries (entered twice)' => ExpenseCategory::Groceries,
             'Homestay' => ExpenseCategory::Stays,
             'Fish lunch' => ExpenseCategory::EatingOut,
@@ -259,7 +259,7 @@ final class MailboxData
         $house = ExpenseGroup::factory()->of($h->admin, $h->meera)->create(['name' => 'Housewarming', 'created_at' => $h->daysAgo(10)]);
         ExpenseActivity::log($house->id, $h->admin, 'group.created', data: ['name' => $house->name, 'member_ids' => $house->memberIds()]);
 
-        foreach ([['Sofa covers', 360000, ExpenseCategory::Furniture, 10], ['Wifi router', 240000, ExpenseCategory::Internet, 9], ['Gas cylinder', 110000, ExpenseCategory::Gas, 8]] as [$title, $amount, $category, $days]) {
+        foreach ([['Sofa covers', 360000, ExpenseCategory::Home, 10], ['Wifi router', 240000, ExpenseCategory::Bills, 9], ['Gas cylinder', 110000, ExpenseCategory::Bills, 8]] as [$title, $amount, $category, $days]) {
             $expense = Expense::factory()->state([
                 'group_id' => $house->id,
                 'paid_by_id' => $h->admin->id,

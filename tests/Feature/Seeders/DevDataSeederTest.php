@@ -260,7 +260,7 @@ class DevDataSeederTest extends TestCase
         $this->assertContains($repayments[1]->amount, [23333, 23334]);
         $this->assertSame(1, $repayments->skip(1)->pluck('spent_on')->map->toDateString()->unique()->count(), 'one settle-up, one day');
         $this->assertEqualsCanonicalizing(
-            ['groceries', 'taxis', 'stays', 'eating-out', 'gifts', 'furniture', 'internet', 'gas'],
+            ['groceries', 'travel', 'stays', 'eating-out', 'gifts', 'home', 'bills'],
             Expense::withTrashed()->whereNotNull('category')->distinct()->pluck('category')->map->value->all(),
         );
 

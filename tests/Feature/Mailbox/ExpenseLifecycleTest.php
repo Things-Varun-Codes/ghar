@@ -329,16 +329,16 @@ class ExpenseLifecycleTest extends TestCase
         $this->get(self::BASE."/groups/{$this->trip->id}")
             ->assertInertia(fn ($page) => $page
                 ->where('expenses.data.0.category', 'eating-out')
-                ->where('categories.0', ['key' => 'eating-out', 'label' => 'Eating out', 'icon' => 'utensils-crossed', 'emoji' => '🍴', 'words' => ['Restaurant', 'Cafe']]));
+                ->where('categories.0', ['key' => 'eating-out', 'label' => 'Eating out', 'icon' => 'utensils-crossed', 'matchers' => [['emoji' => '🍴', 'words' => ['Restaurant', 'Cafe']]]]));
 
         $this->post(self::BASE."/groups/{$this->trip->id}/expenses", $this->dinner(['category' => 'utensils-crossed']))
             ->assertSessionHasErrors('category');
 
-        $this->patch(self::BASE."/{$expense->id}", $this->dinner(['category' => 'cinema']))->assertSessionHasNoErrors();
-        $this->assertSame(ExpenseCategory::Cinema, $expense->fresh()?->category);
+        $this->patch(self::BASE."/{$expense->id}", $this->dinner(['category' => 'experiences']))->assertSessionHasNoErrors();
+        $this->assertSame(ExpenseCategory::Experiences, $expense->fresh()?->category);
         $logged = ExpenseActivity::query()->where('action', 'expense.updated')->latest('id')->firstOrFail();
         $this->assertSame(['category' => 'eating-out'], $logged->data['before']);
-        $this->assertSame(['category' => 'cinema'], $logged->data['after']);
+        $this->assertSame(['category' => 'experiences'], $logged->data['after']);
     }
 
     public function test_the_list_filters_by_category_and_offers_only_the_ones_in_use(): void
