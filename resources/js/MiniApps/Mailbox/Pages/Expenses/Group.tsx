@@ -66,9 +66,11 @@ type Props = {
     used_categories: string[];
     /* A key, "none" or null for all. */
     category: string | null;
-    /* Who paid for anything here, by user id: what the paid-by filter offers. */
+    /* Who paid for anything here, refunds aside, by user id: what the people filter offers. */
     payers: number[];
     paid_by: number | null;
+    /* Only the rows that move the viewer's balance. */
+    involving: boolean;
     /* Minor units: what the group spent, repayments aside, and the viewer's share of it. */
     totals: { spent: number; yours: number };
     /* Each person's balance in the group: positive when they are owed. */
@@ -82,6 +84,7 @@ type Props = {
 };
 
 const ALL = 'all';
+const INVOLVING = 'involving';
 
 const SORT_ITEMS = [
     { key: 'recent', label: 'Newest first' },
@@ -144,6 +147,7 @@ export default function ExpensesGroup({
     category: categoryFilter,
     payers,
     paid_by: paidBy,
+    involving,
     nets,
     totals,
     suggestions,
@@ -200,6 +204,13 @@ export default function ExpensesGroup({
             : (household.find((person) => person.id === id)?.name ?? 'someone');
     const Who = (id: number) => (id === viewerId ? 'You' : who(id));
     const categoryLabel = (key: string | null) => labelOf(categories, key);
+    const filtered = categoryFilter !== null || paidBy !== null || involving;
+    const clearFilters = () =>
+        navigation.navigate({
+            category: undefined,
+            paid_by: undefined,
+            involving: undefined,
+        });
 
     useEffect(() => {
         if (focus === null) {
@@ -512,10 +523,7 @@ export default function ExpensesGroup({
                     <div className="mailbox-expense-main">
                         {/* Nothing to search or sort in a group with nothing in it. */}
                         {tab === 'expenses' &&
-                        (expenses.data.length > 0 ||
-                            q ||
-                            categoryFilter !== null ||
-                            paidBy !== null) ? (
+                        (expenses.data.length > 0 || q || filtered) ? (
                             <ListNavBand
                                 navigating={navigation.navigating}
                                 sort={sort}
@@ -569,35 +577,47 @@ export default function ExpensesGroup({
                                               },
                                           ]
                                         : []),
-                                    ...(payers.length > 1 || paidBy !== null
-                                        ? [
-                                              {
-                                                  label: 'Paid by',
-                                                  icon: UserRound,
-                                                  value:
-                                                      paidBy === null
-                                                          ? ALL
-                                                          : String(paidBy),
-                                                  items: [
-                                                      {
-                                                          key: ALL,
-                                                          label: 'Anyone',
-                                                      },
-                                                      ...payers.map((id) => ({
-                                                          key: String(id),
-                                                          label: Who(id),
-                                                      })),
-                                                  ],
-                                                  onSelect: (key: string) =>
-                                                      navigation.navigate({
-                                                          paid_by:
-                                                              key === ALL
-                                                                  ? undefined
-                                                                  : key,
-                                                      }),
-                                              },
-                                          ]
-                                        : []),
+                                    {
+                                        label: 'People',
+                                        icon: UserRound,
+                                        value: involving
+                                            ? INVOLVING
+                                            : paidBy === null
+                                              ? ALL
+                                              : String(paidBy),
+                                        items: [
+                                            { key: ALL, label: 'Anyone' },
+                                            {
+                                                key: INVOLVING,
+                                                label: 'Involving you',
+                                                hint: 'Paid by you or split with you',
+                                            },
+                                            // "You paid" sits with "Involving you".
+                                            ...[
+                                                ...payers.filter(
+                                                    (id) => id === viewerId,
+                                                ),
+                                                ...payers.filter(
+                                                    (id) => id !== viewerId,
+                                                ),
+                                            ].map((id) => ({
+                                                key: String(id),
+                                                label: `${Who(id)} paid`,
+                                            })),
+                                        ],
+                                        onSelect: (key: string) =>
+                                            navigation.navigate({
+                                                involving:
+                                                    key === INVOLVING
+                                                        ? 'me'
+                                                        : undefined,
+                                                paid_by:
+                                                    key === ALL ||
+                                                    key === INVOLVING
+                                                        ? undefined
+                                                        : key,
+                                            }),
+                                    },
                                 ]}
                             />
                         ) : null}
@@ -613,14 +633,26 @@ export default function ExpensesGroup({
                                 navigation={navigation}
                                 query={q ?? ''}
                                 noMatchesNoun="expenses"
-                                noMatchesBody="Try another word, or clear the search to see everything."
+                                noMatchesBody={
+                                    filtered
+                                        ? 'Try another word, or clear the search and filters to see everything.'
+                                        : 'Try another word, or clear the search to see everything.'
+                                }
                                 empty={
-                                    categoryFilter !== null ||
-                                    paidBy !== null ? (
+                                    filtered ? (
                                         <EmptyState
                                             icon={ReceiptText}
                                             title="Nothing matches these filters."
-                                            body="Choose All categories or Anyone to see more."
+                                            action={
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    className="shell-press"
+                                                    onClick={clearFilters}
+                                                >
+                                                    Clear filters
+                                                </Button>
+                                            }
                                         />
                                     ) : (
                                         <EmptyState
