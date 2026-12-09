@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Where a group's money went over one period: in total, over time, by category and by person.
+ * Where a group's money went over one period: in total, over time and by category.
  * Repayments move money, they don't spend it, so they are left out. Over time is counted by day
  * for six weeks or less, by month up to two years, and by year beyond, so even years of General
  * stay a readable handful of bars.
@@ -40,7 +40,6 @@ final class ExpenseSpending
      *     yours: int,
      *     over_time: list<array{period: string, amount: int}>,
      *     categories: list<array{key: string|null, amount: int}>,
-     *     people: list<array{user_id: int, paid: int, share: int}>,
      * }
      */
     public static function for(ExpenseGroup $group, User $viewer, mixed $period, mixed $from = null, mixed $to = null, mixed $whose = null): array
@@ -81,29 +80,19 @@ final class ExpenseSpending
             $overTime[] = ['period' => $key, 'amount' => (int) ($sums[$key] ?? 0)];
         }
 
-        // A refund's payer got money back, so its negative amount nets out of what they paid.
-        $paid = $inRange()->toBase()->groupBy('paid_by_id')->selectRaw('paid_by_id, sum(amount)::bigint as amount')->pluck('amount', 'paid_by_id');
-        $shares = ExpenseShare::query()->whereIn('expense_id', $inRange()->select('id'))->toBase()
-            ->groupBy('user_id')->selectRaw('user_id, sum(amount)::bigint as amount')->pluck('amount', 'user_id');
-        $people = [];
-        foreach (array_unique([...$paid->keys()->all(), ...$shares->keys()->all()]) as $userId) {
-            $people[] = ['user_id' => (int) $userId, 'paid' => (int) ($paid[$userId] ?? 0), 'share' => (int) ($shares[$userId] ?? 0)];
-        }
-        $people = array_values(array_filter($people, fn (array $row): bool => $row['paid'] !== 0 || $row['share'] !== 0));
-        usort($people, fn (array $a, array $b): int => [$b['paid'], $b['share'], $a['user_id']] <=> [$a['paid'], $a['share'], $b['user_id']]);
+        $yours = ExpenseShare::query()->whereIn('expense_id', $inRange()->select('id'))->where('user_id', $viewer->id)->sum('amount');
 
         return [
             ...$dates,
             'whose' => $mine ? 'me' : 'everyone',
             'bucket' => $bucket,
             'total' => (int) $inRange()->sum('amount'),
-            'yours' => (int) $shares->get($viewer->id, 0),
+            'yours' => (int) $yours,
             'over_time' => $overTime,
             // A category whose spending all came back drops out rather than showing 0%.
             'categories' => $counted()->toBase()->groupBy('category')->selectRaw("category, {$sum} as amount")->havingRaw("{$sum} <> 0")
                 ->orderByDesc('amount')->orderBy('category')->get()
                 ->map(fn (object $row): array => ['key' => $row->category, 'amount' => (int) $row->amount])->all(),
-            'people' => $people,
         ];
     }
 

@@ -22,9 +22,7 @@ import type { ExpenseCategory } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import { formatMoney, formatMoneyShort } from '@/MiniApps/Mailbox/lib/money';
 import { show } from '@/routes/apps/our-exchange/expenses/groups';
 import EmptyState from '@/Shell/Components/EmptyState';
-import PersonAvatar from '@/Shell/Components/PersonAvatar';
 import LinkableIcon from '@/Shell/linkables/LinkableIcon';
-import type { Person } from '@/types/person';
 
 /* Minor units, repayments left out. Shaped by ExpenseSpending on the server. */
 export type ExpenseSpendingData = ExpensePeriod & {
@@ -35,8 +33,6 @@ export type ExpenseSpendingData = ExpensePeriod & {
     yours: number;
     over_time: { period: string; amount: number }[];
     categories: { key: string | null; amount: number }[];
-    /* What each person paid, refunds netted, against their share of the same expenses. */
-    people: { user_id: number; paid: number; share: number }[];
 };
 
 const overTimeConfig = {
@@ -81,14 +77,10 @@ export default function ExpenseSpending({
     groupId,
     spending,
     categories,
-    household,
-    viewerId,
 }: {
     groupId: number;
     spending: ExpenseSpendingData;
     categories: ExpenseCategory[];
-    household: Person[];
-    viewerId: number;
 }) {
     const [loading, setLoading] = useState(false);
     const mine = spending.whose === 'me';
@@ -124,14 +116,6 @@ export default function ExpenseSpending({
         0,
         ...spending.categories.map((row) => row.amount),
     );
-    const largestPaid = Math.max(
-        0,
-        ...spending.people.map((row) => Math.max(row.paid, row.share)),
-    );
-    const nameOf = (id: number) =>
-        id === viewerId
-            ? 'You'
-            : (household.find((person) => person.id === id)?.name ?? 'Someone');
 
     return (
         <div className="mailbox-spending-stack">
@@ -274,70 +258,6 @@ export default function ExpenseSpending({
                                 </BarChart>
                             </ChartContainer>
                         </section>
-
-                        {spending.people.length > 0 && (
-                            <section className="mailbox-card mailbox-spending">
-                                <h3 className="mailbox-spending-title">
-                                    Who paid
-                                </h3>
-                                <ul className="mailbox-spending-list">
-                                    {spending.people.map((row) => {
-                                        const person = household.find(
-                                            (one) => one.id === row.user_id,
-                                        );
-
-                                        return (
-                                            <li
-                                                key={row.user_id}
-                                                className="mailbox-spending-person"
-                                            >
-                                                {person && (
-                                                    <PersonAvatar
-                                                        person={person}
-                                                        size={32}
-                                                    />
-                                                )}
-                                                <span className="mailbox-spending-label">
-                                                    {nameOf(row.user_id)}
-                                                </span>
-                                                <span className="mailbox-spending-paid">
-                                                    paid{' '}
-                                                    <strong className="mailbox-expense-amount">
-                                                        {formatMoney(row.paid)}
-                                                    </strong>
-                                                </span>
-                                                <span
-                                                    className="mailbox-spending-meter mailbox-spending-meter--pair"
-                                                    aria-hidden="true"
-                                                >
-                                                    <span
-                                                        style={{
-                                                            width: barWidth(
-                                                                row.paid,
-                                                                largestPaid,
-                                                            ),
-                                                        }}
-                                                    />
-                                                    <span
-                                                        data-share
-                                                        style={{
-                                                            width: barWidth(
-                                                                row.share,
-                                                                largestPaid,
-                                                            ),
-                                                        }}
-                                                    />
-                                                </span>
-                                                <span className="mailbox-spending-share">
-                                                    share{' '}
-                                                    {formatMoney(row.share)}
-                                                </span>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
-                            </section>
-                        )}
 
                         <section className="mailbox-card mailbox-spending">
                             <h3 className="mailbox-spending-title">

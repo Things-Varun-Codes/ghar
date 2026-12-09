@@ -2587,54 +2587,6 @@
     background: var(--mailbox-chart-1);
 }
 
-/* Paid above, share below in a lighter wash, so fronting more than your part shows at a glance. */
-.mailbox-spending-meter--pair {
-    height: auto;
-    gap: 3px;
-    background: none;
-}
-
-.mailbox-spending-meter--pair > span {
-    height: 0.375rem;
-}
-
-.mailbox-spending-meter--pair > [data-share] {
-    background: color-mix(in oklab, var(--mailbox-chart-1) 35%, transparent);
-}
-
-.mailbox-spending-person {
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.375rem 0.75rem;
-    padding-block: 0.375rem;
-}
-
-.mailbox-spending-person > :first-child:not(.mailbox-spending-label) {
-    grid-row: span 3;
-    align-self: start;
-}
-
-.mailbox-spending-person .mailbox-spending-label {
-    grid-column: 2;
-}
-
-.mailbox-spending-person .mailbox-spending-meter,
-.mailbox-spending-person .mailbox-spending-share {
-    grid-column: 2 / -1;
-}
-
-.mailbox-spending-paid,
-.mailbox-spending-share {
-    color: var(--mailbox-ink-soft);
-    font-size: var(--text-small);
-    font-variant-numeric: tabular-nums;
-}
-
-.mailbox-spending-paid strong {
-    color: var(--mailbox-ink);
-}
-
 /* A link inside a sentence or a slip line: underlined, so it reads as one without colour. */
 .mailbox-inline-link {
     text-decoration: underline;

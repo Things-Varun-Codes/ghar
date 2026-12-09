@@ -118,15 +118,6 @@ class ExpenseSpendingTest extends TestCase
         $this->assertSame('12m', $general['period']);
     }
 
-    public function test_what_each_person_paid_against_their_share(): void
-    {
-        $this->assertSame([
-            ['user_id' => $this->ravi->id, 'paid' => 9000, 'share' => 3000],
-            ['user_id' => $this->meera->id, 'paid' => 3000, 'share' => 4500],
-            ['user_id' => $this->kabir->id, 'paid' => 0, 'share' => 4500],
-        ], $this->spending('12m')['people']);
-    }
-
     public function test_just_you_counts_the_viewers_share(): void
     {
         $spending = $this->spending('12m&whose=me');
