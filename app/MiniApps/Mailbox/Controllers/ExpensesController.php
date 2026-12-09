@@ -132,14 +132,20 @@ class ExpensesController
         // A category, or "none" for the expenses with none: either way, repayments drop out.
         $category = $request->query('category');
         $category = $category === 'none' || in_array($category, $used, true) ? $category : null;
-        // Whoever paid for something here, repayments included.
-        $payers = Expense::query()->where('group_id', $group->id)->distinct()->orderBy('paid_by_id')->pluck('paid_by_id')->all();
+        // Whoever paid for something here, repayments included. A refund's paid_by got money back.
+        $payers = Expense::query()->where('group_id', $group->id)->whereNull('refund_of_id')->distinct()->orderBy('paid_by_id')->pluck('paid_by_id')->all();
         $paidBy = $request->query('paid_by');
         $paidBy = is_string($paidBy) && ctype_digit($paidBy) && in_array((int) $paidBy, $payers, true) ? (int) $paidBy : null;
+        // Every row that moves the viewer's balance: paid, shared, repaid, refunded.
+        $involving = $request->query('involving') === 'me';
+        $viewerId = $request->user()->id;
         $expenses = Expense::query()->where('group_id', $group->id)->with('shares')
             ->when($category === 'none', fn ($query) => $query->whereNull('category')->where('is_settlement', false))
             ->when($category !== null && $category !== 'none', fn ($query) => $query->where('category', $category))
-            ->when($paidBy !== null, fn ($query) => $query->where('paid_by_id', $paidBy));
+            ->when($paidBy !== null, fn ($query) => $query->where('paid_by_id', $paidBy)->whereNull('refund_of_id'))
+            ->when($involving, fn ($query) => $query->where(fn ($query) => $query->where('paid_by_id', $viewerId)
+                // A refund's shares are negative; only a zero share leaves someone out.
+                ->orWhereHas('shares', fn ($share) => $share->where('user_id', $viewerId)->where('amount', '<>', 0))));
 
         return Inertia::render('MiniApps/Mailbox/Pages/Expenses/Group', [
             ...ListPage::make($request, $expenses, [
@@ -154,6 +160,7 @@ class ExpensesController
             'category' => $category,
             'payers' => $payers,
             'paid_by' => $paidBy,
+            'involving' => $involving,
             'group' => [
                 ...self::group($group),
                 'can' => self::abilities($group, $nets, $group->expenses()->withTrashed()->exists()),

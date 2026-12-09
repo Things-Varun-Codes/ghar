@@ -194,4 +194,34 @@ class ExpenseRefundTest extends TestCase
                 ->where('can.edit', false)
                 ->where('can.refund', false));
     }
+
+    public function test_the_list_finds_what_involves_the_viewer_and_a_refund_is_not_paid_by_who_got_it(): void
+    {
+        $taxi = $this->addDinner(['title' => 'Taxi', 'participant_ids' => [$this->ravi->id, $this->meera->id]]);
+        $chai = $this->addDinner(['title' => 'Chai', 'paid_by_id' => $this->meera->id, 'participant_ids' => [$this->meera->id]]);
+        $this->refund()->assertSessionHasNoErrors();
+        $refund = $this->latest();
+        $this->actingAs($this->kabir)->post(self::BASE."/groups/{$this->trip->id}/settlements", [
+            'from_id' => $this->kabir->id, 'to_id' => $this->ravi->id, 'amount' => 1000,
+        ])->assertSessionHasNoErrors();
+        $repayment = $this->latest();
+        $ids = fn (string $as, string $query) => $this->actingAs($this->{$as})->get(self::BASE."/groups/{$this->trip->id}{$query}");
+        $listed = fn (array $want) => fn ($rows) => collect($rows)->pluck('id')->sort()->values()->all() === collect($want)->sort()->values()->all();
+
+        // Kabir is in the dinner, gets his share of its refund back, and repaid Ravi.
+        $ids('kabir', '?involving=me')->assertInertia(fn ($page) => $page
+            ->where('involving', true)
+            ->where('expenses.data', $listed([$this->dinner->id, $refund->id, $repayment->id])));
+        // A refund keeps its expense's category.
+        $ids('meera', '?involving=me&category=groceries')->assertInertia(fn ($page) => $page
+            ->where('expenses.data', $listed([$this->dinner->id, $refund->id])));
+        // Meera paid the chai for herself alone; Kabir's repayment went to Ravi.
+        $ids('meera', '?involving=me')->assertInertia(fn ($page) => $page
+            ->where('expenses.data', $listed([$this->dinner->id, $taxi->id, $chai->id, $refund->id])));
+
+        // The refund came back to Ravi; he didn't pay it.
+        $ids('kabir', "?paid_by={$this->ravi->id}")->assertInertia(fn ($page) => $page
+            ->where('involving', false)
+            ->where('expenses.data', $listed([$this->dinner->id, $taxi->id])));
+    }
 }
