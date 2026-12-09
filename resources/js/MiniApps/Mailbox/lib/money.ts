@@ -21,6 +21,16 @@ export function formatMoney(minor: number): string {
     return currencyFormat().format(minor / 10 ** fractionDigits());
 }
 
+/* A chart axis's short form: 1250000 is "£12.5k", 0 is "₹0". */
+export function formatMoneyShort(minor: number): string {
+    return new Intl.NumberFormat(region().locale, {
+        style: 'currency',
+        currency: region().currency,
+        notation: 'compact',
+        maximumFractionDigits: 1,
+    }).format(minor / 10 ** fractionDigits());
+}
+
 /*
  * The household's currency mark, for the front of an amount field.
  *

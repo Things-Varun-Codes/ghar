@@ -617,19 +617,13 @@ export default function ExpensesGroup({
                                 renderItem={renderExpense}
                                 listClassName="mailbox-card mailbox-expense-rows mailbox-expense-feed"
                             />
-                        ) : tab === 'spending' ? (
+                        ) : tab === 'spending' && spending ? (
                             <ExpenseSpending
-                                spending={
-                                    spending ?? {
-                                        categories: [],
-                                        people: [],
-                                        months: [],
-                                    }
-                                }
+                                groupId={group.id}
+                                spending={spending}
                                 categories={categories}
                                 household={household}
                                 viewerId={viewerId}
-                                today={today}
                             />
                         ) : (
                             <ExpenseActivityList

@@ -189,6 +189,9 @@ final class MailboxData
             [$general, 'School trip fee', 150000, $h->admin, 7, [$h->ravi->id => 90000, $h->meera->id => 60000], false],
             [$general, 'Payment', 60000, $h->kabir, 5, $h->admin, false],
             [$general, 'Groceries (entered twice)', 240000, $h->admin, 12, $h->members(), true],
+            // Over a year back, so Spending offers earlier years; one cancels the other, so no balance moves.
+            [$general, 'Birthday present for Kabir', 250000, $h->ravi, 500, [$h->kabir->id => 250000], false],
+            [$general, 'Concert tickets', 250000, $h->kabir, 420, [$h->ravi->id => 250000], false],
             [$coast, 'Homestay', 800000, $h->ravi, 20, [$h->ravi, $h->meera], false],
             [$coast, 'Fish lunch', 120000, $h->meera, 19, [$h->ravi, $h->meera], false],
             [$coast, 'Fuel', 300000, $h->ravi, 18, ['shares' => [$h->ravi->id => 1, $h->meera->id => 2]], false],
@@ -205,6 +208,7 @@ final class MailboxData
             'Fish lunch' => ExpenseCategory::EatingOut,
             'Fuel' => ExpenseCategory::Fuel,
             'Sweets and lamps' => ExpenseCategory::Gifts,
+            'Birthday present for Kabir' => ExpenseCategory::Gifts,
         ];
 
         $notes = ['Homestay' => "Two nights, breakfast included.\nRavi has the booking email."];

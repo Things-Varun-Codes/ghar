@@ -132,6 +132,15 @@
        "you lent", "you owe" say it in words too. Both hold 4.5:1 on the surface. */
     --shell-money-in: light-dark(oklch(0.5 0.09 155), oklch(0.78 0.1 155));
     --shell-money-out: light-dark(oklch(0.53 0.12 65), oklch(0.8 0.12 72));
+    /* Chart series, in this order and never cycled: each pair is stepped for its surface and
+       checked for colour-blind separation between neighbours. A seventh series folds into "Other". */
+    --shell-chart-1: light-dark(#c4572e, #d8724a);
+    --shell-chart-2: light-dark(#008f80, #1fa596);
+    --shell-chart-3: light-dark(#b8800c, #c28c18);
+    --shell-chart-4: light-dark(#9b4f8f, #b86aac);
+    --shell-chart-5: light-dark(#4a72c4, #5f86e0);
+    --shell-chart-6: light-dark(#5f8a2e, #79a83c);
+    --shell-chart-other: var(--shell-text-muted);
     /* A map's water and green: the palette's only cool and green hues, dusty so a coral pin
        still leads. A theme sets its own pair. */
     --shell-map-water: light-dark(oklch(0.86 0.032 225), oklch(0.33 0.035 235));

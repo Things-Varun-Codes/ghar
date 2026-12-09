@@ -72,7 +72,7 @@
           3
         ],
         "name": "Coast trip",
-        "net": -565000
+        "net": -540000
       }
     ],
     "linking": {
@@ -143,7 +143,7 @@
       }
     ],
     "name": "Ghar",
-    "overall": -655000,
+    "overall": -630000,
     "passwordSignIn": true,
     "region": {
       "currency": "GBP",

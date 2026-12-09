@@ -1,4 +1,5 @@
 import { useForm, usePage } from '@inertiajs/react';
+import { Minus, Plus } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useId, useRef, useState } from 'react';
 import type { HistoryEntry } from 'whatcategory';
@@ -26,6 +27,7 @@ import {
 } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import type { ExpenseCategory } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import {
+    MAX_SHARES,
     parseWeight,
     weightedPreview,
     weightInput,
@@ -249,6 +251,14 @@ export default function ExpenseSheet({
               weights.map((weight) => weight ?? 0),
           )
         : null;
+    // An unreadable share steps from 0.
+    const step = (userId: number, current: number | null, by: 1 | -1) =>
+        setData('weights', {
+            ...data.weights,
+            [userId]: String(
+                Math.min(MAX_SHARES, Math.max(0, (current ?? 0) + by)),
+            ),
+        });
     const percentLeft =
         data.split_mode === 'percent' ? WHOLE_PERCENT - weightSum : null;
     const unreadable = typed.some(
@@ -560,7 +570,8 @@ export default function ExpenseSheet({
                     </legend>
                     <div className="mailbox-expense-shares">
                         {members.map((member, index) => (
-                            <label
+                            // A div, not a label: a label would lend its name to the − button.
+                            <div
                                 key={member.id}
                                 className="mailbox-expense-share"
                             >
@@ -575,26 +586,93 @@ export default function ExpenseSheet({
                                         </span>
                                     ) : null}
                                 </span>
-                                <Input
-                                    type="text"
-                                    inputMode={
-                                        data.split_mode === 'percent'
-                                            ? 'decimal'
-                                            : 'numeric'
-                                    }
-                                    autoComplete="off"
-                                    aria-label={`${member.id === viewerId ? 'Your' : `${member.name}'s`} ${data.split_mode === 'percent' ? 'percentage' : 'shares'}`}
-                                    value={data.weights[member.id] ?? ''}
-                                    onChange={(e) =>
-                                        setData('weights', {
-                                            ...data.weights,
-                                            [member.id]: e.target.value,
-                                        })
-                                    }
-                                    placeholder="0"
-                                    className="mailbox-field tabular-nums"
-                                />
-                            </label>
+                                {data.split_mode === 'shares' ? (
+                                    <div className="mailbox-expense-stepper">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="icon"
+                                            className="mailbox-btn-neutral"
+                                            aria-label={`One share fewer for ${member.id === viewerId ? 'you' : member.name}`}
+                                            disabled={
+                                                (weights[index] ?? 0) <= 0
+                                            }
+                                            onClick={() =>
+                                                step(
+                                                    member.id,
+                                                    weights[index],
+                                                    -1,
+                                                )
+                                            }
+                                        >
+                                            <Minus
+                                                size={16}
+                                                aria-hidden="true"
+                                            />
+                                        </Button>
+                                        <Input
+                                            type="text"
+                                            inputMode="numeric"
+                                            autoComplete="off"
+                                            aria-label={`${member.id === viewerId ? 'Your' : `${member.name}'s`} shares`}
+                                            value={
+                                                data.weights[member.id] ?? ''
+                                            }
+                                            onChange={(e) =>
+                                                setData('weights', {
+                                                    ...data.weights,
+                                                    [member.id]: e.target.value,
+                                                })
+                                            }
+                                            placeholder="0"
+                                            className="mailbox-field tabular-nums"
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="icon"
+                                            className="mailbox-btn-neutral"
+                                            aria-label={`One share more for ${member.id === viewerId ? 'you' : member.name}`}
+                                            disabled={
+                                                (weights[index] ?? 0) >=
+                                                MAX_SHARES
+                                            }
+                                            onClick={() =>
+                                                step(
+                                                    member.id,
+                                                    weights[index],
+                                                    1,
+                                                )
+                                            }
+                                        >
+                                            <Plus
+                                                size={16}
+                                                aria-hidden="true"
+                                            />
+                                        </Button>
+                                    </div>
+                                ) : (
+                                    <Input
+                                        type="text"
+                                        inputMode={
+                                            data.split_mode === 'percent'
+                                                ? 'decimal'
+                                                : 'numeric'
+                                        }
+                                        autoComplete="off"
+                                        aria-label={`${member.id === viewerId ? 'Your' : `${member.name}'s`} ${data.split_mode === 'percent' ? 'percentage' : 'shares'}`}
+                                        value={data.weights[member.id] ?? ''}
+                                        onChange={(e) =>
+                                            setData('weights', {
+                                                ...data.weights,
+                                                [member.id]: e.target.value,
+                                            })
+                                        }
+                                        placeholder="0"
+                                        className="mailbox-field tabular-nums"
+                                    />
+                                )}
+                            </div>
                         ))}
                     </div>
                     {percentLeft !== null && !badWeight && (

@@ -285,52 +285,21 @@
     "errors": {},
     "expenses": {
       "counts": {
-        "active": 4,
-        "all": 4,
+        "active": 3,
+        "all": 3,
         "done": 0
       },
       "data": [
-        {
-          "amount": 50000,
-          "category": "travel",
-          "created_at": "2035-06-10T18:30:00+00:00",
-          "created_by_id": 2,
-          "id": 9,
-          "is_settlement": false,
-          "next_repeat_on": "2035-07-10",
-          "notes": null,
-          "paid_by_id": 2,
-          "receipt": null,
-          "repeats": "monthly",
-          "shares": [
-            {
-              "amount": 25000,
-              "user_id": 2,
-              "weight": null
-            },
-            {
-              "amount": 25000,
-              "user_id": 3,
-              "weight": null
-            }
-          ],
-          "spent_on": "2035-06-10",
-          "split_mode": "equal",
-          "title": "Parking pass",
-          "updated_by_id": null
-        },
         {
           "amount": 300000,
           "category": "fuel",
           "created_at": "2035-05-28T18:30:00+00:00",
           "created_by_id": 2,
-          "id": 8,
+          "id": 10,
           "is_settlement": false,
-          "next_repeat_on": null,
           "notes": null,
           "paid_by_id": 2,
           "receipt": null,
-          "repeats": null,
           "shares": [
             {
               "amount": 100000,
@@ -353,13 +322,11 @@
           "category": "eating-out",
           "created_at": "2035-05-27T18:30:00+00:00",
           "created_by_id": 3,
-          "id": 7,
+          "id": 9,
           "is_settlement": false,
-          "next_repeat_on": null,
           "notes": null,
           "paid_by_id": 3,
           "receipt": null,
-          "repeats": null,
           "shares": [
             {
               "amount": 60000,
@@ -382,16 +349,14 @@
           "category": "stays",
           "created_at": "2035-05-26T18:30:00+00:00",
           "created_by_id": 2,
-          "id": 6,
+          "id": 8,
           "is_settlement": false,
-          "next_repeat_on": null,
           "notes": "Two nights, breakfast included.\nRavi has the booking email.",
           "paid_by_id": 2,
           "receipt": {
             "is_pdf": false,
             "url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/receipt-homestay.jpg?<signed>"
           },
-          "repeats": null,
           "shares": [
             {
               "amount": 400000,
@@ -520,11 +485,11 @@
     "name": "Ghar",
     "nets": [
       {
-        "net": 565000,
+        "net": 540000,
         "user_id": 2
       },
       {
-        "net": -565000,
+        "net": -540000,
         "user_id": 3
       }
     ],
@@ -545,7 +510,7 @@
     "spending": null,
     "suggestions": [
       {
-        "amount": 565000,
+        "amount": 540000,
         "from_id": 3,
         "to_id": 2
       }
@@ -553,14 +518,13 @@
     "tab": "expenses",
     "today": "2035-06-15",
     "totals": {
-      "spent": 1270000,
-      "yours": 585000
+      "spent": 1220000,
+      "yours": 560000
     },
     "used_categories": [
       "eating-out",
       "fuel",
-      "stays",
-      "travel"
+      "stays"
     ],
     "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",
     "version": "<build>"

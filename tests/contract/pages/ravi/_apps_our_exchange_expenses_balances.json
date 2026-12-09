@@ -60,7 +60,7 @@
       }
     ],
     "name": "Ghar",
-    "overall": 321667,
+    "overall": 296667,
     "overview": [
       {
         "net": -243333,
@@ -71,7 +71,7 @@
         }
       },
       {
-        "net": 565000,
+        "net": 540000,
         "person": {
           "avatar_url": "http://127.0.0.1:8766/storage/smoke-contract/dev-seed/avatar-3.jpg?<signed>",
           "id": 3,

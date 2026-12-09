@@ -95,6 +95,7 @@
         "react": "^19.2.7",
         "react-dom": "^19.2.7",
         "react-easy-crop": "^6.2.5",
+        "recharts": "^3.8.0",
         "sonner": "^2.0.0",
         "supercluster": "^9.1.0",
         "tailwind-merge": "^3.7.0",

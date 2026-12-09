@@ -17,7 +17,6 @@
           "notes": false,
           "paid_by_id": 1,
           "receipt": false,
-          "repeats": null,
           "shares": {
             "1": 60000,
             "2": 60000,
@@ -325,11 +324,9 @@
       "created_by_id": 1,
       "id": 1,
       "is_settlement": false,
-      "next_repeat_on": null,
       "notes": null,
       "paid_by_id": 1,
       "receipt": null,
-      "repeats": null,
       "shares": [
         {
           "amount": 60000,

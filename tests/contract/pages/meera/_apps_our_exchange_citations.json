@@ -52,7 +52,7 @@
           "available_actions": [],
           "id": 6,
           "incident_date": "2035-05-28",
-          "incident_place": "South Jarvis",
+          "incident_place": null,
           "is_mine": false,
           "is_repeat": false,
           "issued_at": "2035-05-28T18:30:00+00:00",
@@ -71,7 +71,7 @@
             "name": "Meera"
           },
           "ref_no": "OC/2035/000006",
-          "remarks": null,
+          "remarks": "Similique quisquam animi ipsam reiciendis asperiores velit.",
           "settled_at": null,
           "status": "issued"
         }
