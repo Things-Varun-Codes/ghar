@@ -622,8 +622,6 @@ export default function ExpensesGroup({
                                 groupId={group.id}
                                 spending={spending}
                                 categories={categories}
-                                household={household}
-                                viewerId={viewerId}
                             />
                         ) : (
                             <ExpenseActivityList

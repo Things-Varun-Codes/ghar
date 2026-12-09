@@ -22,9 +22,7 @@ import type { ExpenseCategory } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import { formatMoney, formatMoneyShort } from '@/MiniApps/Mailbox/lib/money';
 import { show } from '@/routes/apps/our-exchange/expenses/groups';
 import EmptyState from '@/Shell/Components/EmptyState';
-import PersonAvatar from '@/Shell/Components/PersonAvatar';
 import LinkableIcon from '@/Shell/linkables/LinkableIcon';
-import type { Person } from '@/types/person';
 
 /* Minor units, repayments left out. Shaped by ExpenseSpending on the server. */
 export type ExpenseSpendingData = {
@@ -37,7 +35,6 @@ export type ExpenseSpendingData = {
     yours: number;
     over_time: { period: string; amount: number }[];
     categories: { key: string | null; amount: number }[];
-    people: { user_id: number; paid: number; share: number }[];
 };
 
 /* Past five, the smaller categories fold into one "Other" block. */
@@ -78,20 +75,12 @@ export default function ExpenseSpending({
     groupId,
     spending,
     categories,
-    household,
-    viewerId,
 }: {
     groupId: number;
     spending: ExpenseSpendingData;
     categories: ExpenseCategory[];
-    household: Person[];
-    viewerId: number;
 }) {
     const [loading, setLoading] = useState(false);
-    const name = (id: number) =>
-        id === viewerId
-            ? 'You'
-            : (household.find((person) => person.id === id)?.name ?? 'Someone');
 
     const choose = (period: string | null) => {
         if (!period || period === spending.period) {
@@ -112,12 +101,6 @@ export default function ExpenseSpending({
         );
     };
 
-    const person = (id: number) => household.find((one) => one.id === id);
-    // Most put in first; the bars scale to whoever is furthest from even.
-    const balances = spending.people
-        .map((row) => ({ ...row, net: row.paid - row.share }))
-        .sort((a, b) => b.net - a.net);
-    const widest = Math.max(1, ...balances.map((row) => Math.abs(row.net)));
     const shown = spending.categories.slice(0, SHOWN_CATEGORIES);
     const rest = spending.categories.slice(SHOWN_CATEGORIES);
     const blocks = [
@@ -328,67 +311,6 @@ export default function ExpenseSpending({
                                     );
                                 })}
                             </ul>
-                        </section>
-
-                        <section className="mailbox-card mailbox-spending">
-                            <h3 className="mailbox-spending-title">
-                                Who put in more than their share
-                            </h3>
-                            <ul className="mailbox-spending-list">
-                                {balances.map((row) => (
-                                    <li
-                                        key={row.user_id}
-                                        className="mailbox-spending-person"
-                                    >
-                                        {person(row.user_id) && (
-                                            <PersonAvatar
-                                                person={person(row.user_id)!}
-                                                size={24}
-                                            />
-                                        )}
-                                        <span className="mailbox-spending-label">
-                                            {name(row.user_id)}
-                                        </span>
-                                        <strong
-                                            className="mailbox-expense-amount"
-                                            data-direction={
-                                                row.net > 0
-                                                    ? 'in'
-                                                    : row.net < 0
-                                                      ? 'out'
-                                                      : undefined
-                                            }
-                                        >
-                                            {row.net === 0
-                                                ? 'Even'
-                                                : `${row.net > 0 ? '+' : '−'}${formatMoney(Math.abs(row.net))}`}
-                                        </strong>
-                                        <span
-                                            className="mailbox-spending-diverge"
-                                            aria-hidden="true"
-                                        >
-                                            <span
-                                                data-direction={
-                                                    row.net >= 0 ? 'in' : 'out'
-                                                }
-                                                style={{
-                                                    width: `${(Math.abs(row.net) / widest) * 50}%`,
-                                                }}
-                                            />
-                                        </span>
-                                        <span className="mailbox-spending-paid">
-                                            Paid {formatMoney(row.paid)}, share{' '}
-                                            {formatMoney(row.share)}
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                            <p className="mailbox-field-helper">
-                                Right of the line put in more than their share
-                                in this period, left put in less. Repayments
-                                aren&apos;t counted, so this isn&apos;t who owes
-                                whom.
-                            </p>
                         </section>
                     </>
                 )}

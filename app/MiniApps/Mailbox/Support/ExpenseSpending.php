@@ -33,7 +33,6 @@ final class ExpenseSpending
      *     yours: int,
      *     over_time: list<array{period: string, amount: int}>,
      *     categories: list<array{key: string|null, amount: int}>,
-     *     people: list<array{user_id: int, paid: int, share: int}>,
      * }
      */
     public static function for(ExpenseGroup $group, User $viewer, mixed $period): array
@@ -87,16 +86,6 @@ final class ExpenseSpending
             $overTime[] = ['period' => $key, 'amount' => (int) ($sums[$key] ?? 0)];
         }
 
-        $shares = fn (): Builder => ExpenseShare::query()->whereIn('expense_id', $inRange()->select('id'));
-        $paid = $inRange()->toBase()->groupBy('paid_by_id')->selectRaw('paid_by_id, sum(amount)::bigint as amount')->pluck('amount', 'paid_by_id');
-        $share = $shares()->toBase()->groupBy('user_id')->selectRaw('user_id, sum(amount)::bigint as amount')->pluck('amount', 'user_id');
-
-        $people = [];
-        foreach ($paid->keys()->merge($share->keys())->unique() as $userId) {
-            $people[] = ['user_id' => (int) $userId, 'paid' => (int) ($paid[$userId] ?? 0), 'share' => (int) ($share[$userId] ?? 0)];
-        }
-        usort($people, fn (array $a, array $b): int => [$b['share'], $a['user_id']] <=> [$a['share'], $b['user_id']]);
-
         return [
             'period' => $period,
             'periods' => $periods,
@@ -104,12 +93,11 @@ final class ExpenseSpending
             'to' => $to->toDateString(),
             'bucket' => $bucket,
             'total' => (int) $inRange()->sum('amount'),
-            'yours' => (int) ($share[$viewer->id] ?? 0),
+            'yours' => (int) ExpenseShare::query()->whereIn('expense_id', $inRange()->select('id'))->where('user_id', $viewer->id)->sum('amount'),
             'over_time' => $overTime,
             'categories' => $inRange()->toBase()->groupBy('category')->selectRaw('category, sum(amount)::bigint as amount')
                 ->orderByDesc('amount')->orderBy('category')->get()
                 ->map(fn (object $row): array => ['key' => $row->category, 'amount' => (int) $row->amount])->all(),
-            'people' => $people,
         ];
     }
 }

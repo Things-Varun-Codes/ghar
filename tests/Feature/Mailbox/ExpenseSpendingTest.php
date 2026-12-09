@@ -57,12 +57,6 @@ class ExpenseSpendingTest extends TestCase
         $this->assertSame(12000, $spending['total']);
         $this->assertSame(3000, $spending['yours']);
         $this->assertSame([['key' => 'groceries', 'amount' => 9000], ['key' => null, 'amount' => 3000]], $spending['categories']);
-        // Largest share first; Meera and Kabir tie, so the lower id leads.
-        $this->assertSame([
-            ['user_id' => $this->meera->id, 'paid' => 3000, 'share' => 4500],
-            ['user_id' => $this->kabir->id, 'paid' => 0, 'share' => 4500],
-            ['user_id' => $this->ravi->id, 'paid' => 9000, 'share' => 3000],
-        ], $spending['people']);
     }
 
     public function test_this_month_is_by_day_and_all_time_is_by_year(): void
