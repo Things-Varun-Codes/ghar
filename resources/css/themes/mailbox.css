@@ -2358,6 +2358,12 @@
     color: var(--mailbox-ink);
 }
 
+/* The list's chosen dates, under its toolbar, with the way back to everything. */
+[data-app='our-exchange'] .mailbox-expense-dates {
+    margin-top: 12px;
+    font-size: var(--text-small);
+}
+
 /* A day's lines start under its date, so a busy trip reads day by day. */
 [data-app='our-exchange'] .mailbox-expense-day {
     margin: 0;
@@ -2368,10 +2374,6 @@
 }
 [data-app='our-exchange'] .mailbox-expense-month + .mailbox-expense-day {
     padding-top: 4px;
-}
-
-[data-app='our-exchange'] .mailbox-expense-dates {
-    margin-bottom: 12px;
 }
 
 /* The amount on a form: the bill's total, set large. */

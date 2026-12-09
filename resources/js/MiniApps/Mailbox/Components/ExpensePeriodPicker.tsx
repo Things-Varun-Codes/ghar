@@ -53,9 +53,12 @@ export function periodQuery(dates: ExpensePeriod): Record<string, string> {
 export default function ExpensePeriodPicker({
     dates,
     onChoose,
+    iconOnly = false,
 }: {
     dates: ExpensePeriod;
     onChoose: (query: { period: string; from?: string; to?: string }) => void;
+    /* In a list's toolbar: a round button like its filters, dotted once a period narrows it. */
+    iconOnly?: boolean;
 }) {
     const { today } = usePage().props;
     const firstYear = Math.min(
@@ -106,16 +109,32 @@ export default function ExpensePeriodPicker({
 
     return (
         <Popover open={picking} onOpenChange={open}>
-            <PopoverTrigger
-                ref={trigger}
-                className="mailbox-field mailbox-spending-period"
-            >
-                <CalendarRange aria-hidden="true" />
-                <span>{periodName(dates)}</span>
-                <ChevronDown aria-hidden="true" />
-            </PopoverTrigger>
+            {iconOnly ? (
+                <PopoverTrigger
+                    ref={trigger}
+                    className="shell-sort-trigger mailbox-spending-period"
+                    aria-label={`Dates: ${periodName(dates)}`}
+                    data-icon-only=""
+                    data-changed={dates.period === 'all' ? undefined : ''}
+                >
+                    <CalendarRange
+                        aria-hidden="true"
+                        size={18}
+                        strokeWidth={1.5}
+                    />
+                </PopoverTrigger>
+            ) : (
+                <PopoverTrigger
+                    ref={trigger}
+                    className="mailbox-field mailbox-spending-period"
+                >
+                    <CalendarRange aria-hidden="true" />
+                    <span>{periodName(dates)}</span>
+                    <ChevronDown aria-hidden="true" />
+                </PopoverTrigger>
+            )}
             <PopoverContent
-                align="start"
+                align={iconOnly ? 'end' : 'start'}
                 collisionPadding={16}
                 className="mailbox-spending-picker w-auto p-0"
                 aria-label="Choose a period"

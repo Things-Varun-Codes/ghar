@@ -20,7 +20,9 @@ import ExpenseFaces from '@/MiniApps/Mailbox/Components/ExpenseFaces';
 import ExpenseGroupMenu from '@/MiniApps/Mailbox/Components/ExpenseGroupMenu';
 import type { ExpenseGroupAbilities } from '@/MiniApps/Mailbox/Components/ExpenseGroupMenu';
 import type { ExpenseGroup } from '@/MiniApps/Mailbox/Components/ExpenseGroupSheet';
-import ExpensePeriodPicker from '@/MiniApps/Mailbox/Components/ExpensePeriodPicker';
+import ExpensePeriodPicker, {
+    periodName,
+} from '@/MiniApps/Mailbox/Components/ExpensePeriodPicker';
 import type { ExpensePeriod } from '@/MiniApps/Mailbox/Components/ExpensePeriodPicker';
 import ExpenseSettleSheet from '@/MiniApps/Mailbox/Components/ExpenseSettleSheet';
 import type { ExpensePayment } from '@/MiniApps/Mailbox/Components/ExpenseSettleSheet';
@@ -546,26 +548,6 @@ export default function ExpensesGroup({
                     </section>
 
                     <div className="mailbox-expense-main">
-                        {tab === 'expenses' &&
-                            dates &&
-                            (expenses.data.length > 0 || q || filtered) && (
-                                <div className="mailbox-spending-filters mailbox-expense-dates">
-                                    <ExpensePeriodPicker
-                                        dates={dates}
-                                        onChoose={({ period, from, to }) =>
-                                            navigation.navigate({
-                                                period:
-                                                    period === 'all'
-                                                        ? undefined
-                                                        : period,
-                                                from,
-                                                to,
-                                            })
-                                        }
-                                    />
-                                </div>
-                            )}
-
                         {/* Nothing to search or sort in a group with nothing in it. */}
                         {tab === 'expenses' &&
                         (expenses.data.length > 0 || q || filtered) ? (
@@ -577,9 +559,27 @@ export default function ExpensesGroup({
                                     navigation.navigate({ sort: key })
                                 }
                                 query={q ?? ''}
-                                searchPlaceholder="Search expenses"
+                                searchPlaceholder="Search"
                                 onSearch={(value) =>
                                     navigation.navigate({ q: value })
+                                }
+                                extraControls={
+                                    dates && (
+                                        <ExpensePeriodPicker
+                                            iconOnly
+                                            dates={dates}
+                                            onChoose={({ period, from, to }) =>
+                                                navigation.navigate({
+                                                    period:
+                                                        period === 'all'
+                                                            ? undefined
+                                                            : period,
+                                                    from,
+                                                    to,
+                                                })
+                                            }
+                                        />
+                                    )
                                 }
                                 filters={[
                                     ...(usedCategories.length > 0
@@ -666,6 +666,25 @@ export default function ExpensesGroup({
                                 ]}
                             />
                         ) : null}
+
+                        {tab === 'expenses' && dates && dated && (
+                            <p className="mailbox-expense-quiet mailbox-expense-dates">
+                                {periodName(dates)} ·{' '}
+                                <button
+                                    type="button"
+                                    className="mailbox-inline-link"
+                                    onClick={() =>
+                                        navigation.navigate({
+                                            period: undefined,
+                                            from: undefined,
+                                            to: undefined,
+                                        })
+                                    }
+                                >
+                                    Show all
+                                </button>
+                            </p>
+                        )}
 
                         {tab === 'expenses' && (
                             <h2 className="sr-only">Expenses</h2>

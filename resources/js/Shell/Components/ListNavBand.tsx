@@ -43,6 +43,8 @@ export type ListNavBandProps = {
     onSearch: (value: string | undefined) => void;
     tabs?: ReactNode;
     filters?: ListNavFilter[];
+    /* A room's own controls that aren't a plain choice, such as a date range: they sit before the filters. */
+    extraControls?: ReactNode;
 };
 
 export default function ListNavBand({
@@ -56,6 +58,7 @@ export default function ListNavBand({
     onSearch,
     tabs,
     filters = [],
+    extraControls,
 }: ListNavBandProps) {
     const [searchValue, setSearchValue] = useState(query ?? '');
     const searchInput = useRef<HTMLInputElement>(null);
@@ -184,9 +187,13 @@ export default function ListNavBand({
                     ) : null
                 }
                 controls={
-                    searchNode || filterNodes.length > 0 || sortNode ? (
+                    searchNode ||
+                    extraControls ||
+                    filterNodes.length > 0 ||
+                    sortNode ? (
                         <div className="list-nav-band-controls">
                             {searchNode}
+                            {extraControls}
                             {filterNodes}
                             {sortNode}
                         </div>
