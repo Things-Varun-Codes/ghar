@@ -9,6 +9,13 @@ Minor and patch versions don't.
 Before any upgrade, back up the database and the media volume (DEPLOY.md, "Backups and restore").
 Migrations only run forward.
 
+## [2.5.2] - 2026-12-10
+
+### Fixed
+
+- Ghar ran on older versions of the libraries behind error reports, charts and photo details.
+    - They are now on their latest minor and patch versions.
+
 ## [2.5.1] - 2026-12-09
 
 ### Changed
