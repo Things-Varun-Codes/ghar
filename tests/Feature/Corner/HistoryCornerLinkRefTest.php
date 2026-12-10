@@ -7,12 +7,9 @@ use App\MiniApps\Corner\Models\Item;
 use App\MiniApps\History\Actions\CreateEvent;
 use App\MiniApps\History\Actions\DeleteEvent;
 use App\MiniApps\History\Actions\UpdateEvent;
-use App\MiniApps\History\Http\Requests\StoreEventRequest;
-use App\MiniApps\History\Http\Requests\UpdateEventRequest;
 use App\MiniApps\History\Models\Event;
 use App\Shell\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Corner\Concerns\MakesCornerLists;
 use Tests\TestCase;
@@ -58,14 +55,7 @@ class HistoryCornerLinkRefTest extends TestCase
             'body_html' => $bodyHtml,
         ];
 
-        $request = StoreEventRequest::create('/apps/our-history', 'POST', $payload);
-        $request->setContainer($this->app);
-        $request->setRedirector($this->app['redirect']);
-        $request->validateResolved();
-
-        $action = $this->app->make(CreateEvent::class);
-
-        return $action($request, $actor);
+        return $this->app->make(CreateEvent::class)($payload, $actor);
     }
 
     private function updateEventViaAction(Event $event, User $actor, ?string $bodyHtml): Event
@@ -76,19 +66,7 @@ class HistoryCornerLinkRefTest extends TestCase
             'body_html' => $bodyHtml,
         ];
 
-        $request = UpdateEventRequest::create('/apps/our-history/events/'.$event->id, 'PATCH', $payload);
-        // authorize() asks EventPolicy about the routed {event} for the acting user.
-        $route = (new Route('PATCH', 'apps/our-history/events/{event}', []))->bind($request);
-        $route->setParameter('event', $event);
-        $request->setUserResolver(fn () => $actor);
-        $request->setRouteResolver(fn () => $route);
-        $request->setContainer($this->app);
-        $request->setRedirector($this->app['redirect']);
-        $request->validateResolved();
-
-        $action = $this->app->make(UpdateEvent::class);
-
-        return $action($event, $request, $actor);
+        return $this->app->make(UpdateEvent::class)($event, $payload, $actor);
     }
 
     public function test_add_inserts_ref(): void

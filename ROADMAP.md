@@ -19,7 +19,7 @@ when work lands, delete lines when they stop being true.
   upgrade keeps what it had.
 - **Assistants (MCP)** — with `MCP_ENABLED`, a member connects Claude, ChatGPT or another MCP
   client at `/mcp` (OAuth through Passport, consent page, Settings → Assistants to disconnect) and it
-  acts as them. Shelf has its tools; every room route needs a tool or a written skip
+  acts as them. Shelf and History have their tools; every room route needs a tool or a written skip
   (`McpCoverageTest`).
 - **Quality gates** — Eloquent strict mode, GitHub Actions CI, lefthook hooks, route-drift check,
   Vitest unit tier, headless and fault-injection smoke, restrictive user-FK offboarding.
@@ -27,12 +27,12 @@ when work lands, delete lines when they stop being true.
 
 ## Planned
 
-### Assistant tools for History and Exchange
+### Assistant tools for Exchange
 
-The Shelf's pattern, room by room: move each write out of the controllers into an action that
+The Shelf's and History's pattern: move each write out of the controllers into an action that
 checks the policy, validates and pushes; add the tools in `Mcp/Tools.php` in place of the "not yet"
-skips; drop the room's `ghar.controllerWrites` line from `phpstan.neon`. History first, then
-Exchange's postcards, coupons and citations, then expenses. An assistant reading postcards must not
+skips; drop Exchange's `ghar.controllerWrites` line from `phpstan.neon`. Postcards, coupons and
+citations first, then expenses. An assistant reading postcards must not
 mark them read.
 
 ### Treasure Hunt mini app

@@ -11,6 +11,8 @@ use App\Shell\Services\Household;
 use App\Shell\Services\PushDispatcher;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 
 /**
  * Tells the moment's creator and everyone who commented before, never the commenter. The
@@ -23,8 +25,15 @@ class AddComment
         private readonly PushDispatcher $dispatcher,
     ) {}
 
-    public function __invoke(Event $event, string $body, User $author): EventComment
+    /** @param  array<string, mixed>  $input */
+    public function __invoke(Event $event, array $input, User $author): EventComment
     {
+        Gate::forUser($author)->authorize('view', $event);
+        $body = Validator::make(
+            ['body' => is_string($input['body'] ?? null) ? trim($input['body']) : ($input['body'] ?? null)],
+            ['body' => ['required', 'string', 'max:'.EventComment::MAX_LENGTH]],
+        )->validate()['body'];
+
         [$comment, $recipients] = DB::transaction(function () use ($event, $body, $author): array {
             $comment = EventComment::query()->create([
                 'event_id' => $event->id,

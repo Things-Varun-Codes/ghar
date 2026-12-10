@@ -3,10 +3,13 @@
 namespace App\MiniApps\History\Actions;
 
 use App\MiniApps\History\Actions\Concerns\ExtractsCornerLinks;
-use App\MiniApps\History\Http\Requests\StoreEventRequest;
 use App\MiniApps\History\Models\Event;
+use App\MiniApps\History\Providers\HistoryServiceProvider;
+use App\MiniApps\History\Support\EventRules;
+use App\MiniApps\History\Support\RequestedMoment;
 use App\Shell\Models\User;
 use App\Shell\Services\LinkableEntities;
+use App\Shell\Services\PushDispatcher;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -18,18 +21,24 @@ class CreateEvent
         private readonly SanitizeBodyHtml $sanitizeBodyHtml,
         private readonly LinkableEntities $linkable,
         private readonly LogEventChange $logEventChange,
+        private readonly PushDispatcher $dispatcher,
     ) {}
 
-    public function __invoke(StoreEventRequest $request, User $actor): Event
+    /**
+     * Every member may add a moment, so there is no policy to ask.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public function __invoke(array $input, User $actor): Event
     {
-        $validated = $request->validated();
+        $validated = EventRules::validate($input);
 
         $bodyHtml = null;
         if (! empty($validated['body_html'])) {
             $bodyHtml = ($this->sanitizeBodyHtml)($validated['body_html']);
         }
 
-        return DB::transaction(function () use ($validated, $bodyHtml, $actor): Event {
+        $event = DB::transaction(function () use ($validated, $bodyHtml, $actor): Event {
             /** @var Event $event */
             $event = Event::create([
                 'occurred_on' => $validated['occurred_on'],
@@ -74,5 +83,15 @@ class CreateEvent
 
             return $event;
         });
+
+        $this->dispatcher->toHousehold(
+            $actor,
+            HistoryServiceProvider::SLUG,
+            HistoryServiceProvider::SLUG,
+            "{$actor->firstName()} added a moment: ".($event->title ?? 'untitled'),
+            RequestedMoment::url($event->id),
+        );
+
+        return $event;
     }
 }
