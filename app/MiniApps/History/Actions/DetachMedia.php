@@ -5,6 +5,7 @@ namespace App\MiniApps\History\Actions;
 use App\MiniApps\History\Models\Event;
 use App\Shell\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
@@ -19,6 +20,9 @@ class DetachMedia
 
     public function __invoke(Event $event, Media $media, User $actor): void
     {
+        Gate::forUser($actor)->authorize('detachMedia', $event);
+        abort_if($media->model_type !== Event::class || (int) $media->model_id !== (int) $event->id, 404);
+
         DB::transaction(function () use ($event, $media, $actor): void {
             if ($media->collection_name === 'videos') {
                 Media::where('model_type', Event::class)

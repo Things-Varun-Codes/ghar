@@ -15,6 +15,11 @@ use Laravel\Mcp\Server\Attributes\Version;
 #[Instructions('You act for one member of a private household app. Call whoami first: it names the member, the other members (whose ids other tools take) and today\'s date. Everything you do is done as this member, and others in the household see it and may be notified. Ask before deleting anything.')]
 class HouseholdServer extends Server
 {
+    // Every tool in one tools/list page: not every client follows the cursor.
+    public int $defaultPaginationLength = 100;
+
+    public int $maxPaginationLength = 100;
+
     protected function boot(): void
     {
         $this->name = (string) config('app.name');

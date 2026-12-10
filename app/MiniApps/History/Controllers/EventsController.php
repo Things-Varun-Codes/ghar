@@ -5,23 +5,18 @@ namespace App\MiniApps\History\Controllers;
 use App\MiniApps\History\Actions\CreateEvent;
 use App\MiniApps\History\Actions\DeleteEvent;
 use App\MiniApps\History\Actions\UpdateEvent;
-use App\MiniApps\History\Http\Requests\StoreEventRequest;
-use App\MiniApps\History\Http\Requests\UpdateEventRequest;
 use App\MiniApps\History\Http\Resources\EventResource;
 use App\MiniApps\History\Models\Event;
-use App\MiniApps\History\Providers\HistoryServiceProvider;
 use App\MiniApps\History\Support\LinkedThings;
 use App\MiniApps\History\Support\MemberBirthdays;
 use App\MiniApps\History\Support\OnThisDay;
 use App\MiniApps\History\Support\PollIds;
 use App\MiniApps\History\Support\RequestedMoment;
 use App\Shell\Models\User;
-use App\Shell\Services\PushDispatcher;
 use App\Shell\Support\CursorPayload;
 use App\Shell\Support\ListPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Inertia\ScrollMetadata;
@@ -97,19 +92,9 @@ class EventsController
             ->all();
     }
 
-    public function store(StoreEventRequest $request, CreateEvent $action): RedirectResponse
+    public function store(Request $request, CreateEvent $action): RedirectResponse
     {
-        $event = $action($request, $request->user());
-
-        $actor = $request->user();
-        $firstName = $actor->firstName();
-        app(PushDispatcher::class)->toHousehold(
-            $actor,
-            HistoryServiceProvider::SLUG,
-            HistoryServiceProvider::SLUG,
-            "{$firstName} added a moment: ".($event->title ?? 'untitled'),
-            RequestedMoment::url($event->id),
-        );
+        $event = $action($request->all(), $request->user());
 
         // The client needs the new id to drain uploads staged before the save.
         Inertia::flash('created_event_id', $event->id);
@@ -118,19 +103,15 @@ class EventsController
         return redirect()->back(fallback: route('apps.our-history.timeline'));
     }
 
-    public function update(Event $event, UpdateEventRequest $request, UpdateEvent $action): RedirectResponse
+    public function update(Event $event, Request $request, UpdateEvent $action): RedirectResponse
     {
-        Gate::authorize('update', $event);
-
-        $action($event, $request, $request->user());
+        $action($event, $request->all(), $request->user());
 
         return redirect()->route('apps.our-history.timeline');
     }
 
     public function destroy(Event $event, Request $request, DeleteEvent $action): RedirectResponse
     {
-        Gate::authorize('delete', $event);
-
         $action($event, $request->user());
 
         return redirect()->route('apps.our-history.timeline');

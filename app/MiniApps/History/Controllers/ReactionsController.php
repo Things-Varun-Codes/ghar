@@ -7,7 +7,6 @@ use App\MiniApps\History\Actions\RemoveReaction;
 use App\MiniApps\History\Models\Event;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 
 /**
  * PUT adds the viewer's reaction and DELETE takes it away; both are idempotent. The route
@@ -18,8 +17,6 @@ class ReactionsController
 {
     public function update(Event $event, string $reaction, Request $request, AddReaction $action): RedirectResponse
     {
-        Gate::authorize('view', $event);
-
         $action($event, $reaction, $request->user());
 
         return back();
@@ -27,8 +24,6 @@ class ReactionsController
 
     public function destroy(Event $event, string $reaction, Request $request, RemoveReaction $action): RedirectResponse
     {
-        Gate::authorize('view', $event);
-
         $action($event, $reaction, $request->user());
 
         return back();

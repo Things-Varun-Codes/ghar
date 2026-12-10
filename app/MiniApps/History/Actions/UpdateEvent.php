@@ -3,12 +3,13 @@
 namespace App\MiniApps\History\Actions;
 
 use App\MiniApps\History\Actions\Concerns\ExtractsCornerLinks;
-use App\MiniApps\History\Http\Requests\UpdateEventRequest;
 use App\MiniApps\History\Models\Event;
+use App\MiniApps\History\Support\EventRules;
 use App\MiniApps\History\Support\OnThisDay;
 use App\Shell\Models\User;
 use App\Shell\Services\LinkableEntities;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Throwable;
 
 class UpdateEvent
@@ -21,9 +22,15 @@ class UpdateEvent
         private readonly LogEventChange $logEventChange,
     ) {}
 
-    public function __invoke(Event $event, UpdateEventRequest $request, User $actor): Event
+    /**
+     * Changes only what $input names.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public function __invoke(Event $event, array $input, User $actor): Event
     {
-        $validated = $request->validated();
+        Gate::forUser($actor)->authorize('update', $event);
+        $validated = EventRules::validate($input, $event);
 
         if (isset($validated['body_html'])) {
             $validated['body_html'] = ! empty($validated['body_html'])

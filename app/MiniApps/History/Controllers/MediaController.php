@@ -34,13 +34,6 @@ class MediaController
 
     public function destroy(Event $event, Media $media, DetachMedia $action): RedirectResponse
     {
-        Gate::authorize('detachMedia', $event);
-
-        abort_if(
-            $media->model_type !== Event::class || (int) $media->model_id !== (int) $event->id,
-            404,
-        );
-
         /** @var User $actor */
         $actor = auth()->user();
 

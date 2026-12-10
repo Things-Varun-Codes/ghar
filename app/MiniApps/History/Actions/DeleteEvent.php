@@ -5,6 +5,7 @@ namespace App\MiniApps\History\Actions;
 use App\MiniApps\History\Models\Event;
 use App\Shell\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class DeleteEvent
 {
@@ -14,6 +15,8 @@ class DeleteEvent
 
     public function __invoke(Event $event, User $actor): void
     {
+        Gate::forUser($actor)->authorize('delete', $event);
+
         DB::transaction(function () use ($event, $actor): void {
             ($this->logEventChange)($event, 'delete', [
                 'user_id' => $actor->id,

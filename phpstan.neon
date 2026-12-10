@@ -38,9 +38,7 @@ parameters:
     # Media::model() is a MorphTo and can resolve null once the event is gone.
     - identifier: nullsafe.neverNull
       path: app/MiniApps/History/Controllers/GalleryController.php
-    # shortcut: History and Exchange still write from some controllers; each room's MCP pull
-    # request moves those writes into actions and drops its line here.
-    - identifier: ghar.controllerWrites
-      path: app/MiniApps/History/Controllers/*
+    # shortcut: Exchange still writes from some controllers; its MCP pull requests move those
+    # writes into actions and drop this.
     - identifier: ghar.controllerWrites
       path: app/MiniApps/Mailbox/Controllers/*

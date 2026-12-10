@@ -19,6 +19,7 @@ import {
 } from '@/MiniApps/History/Hooks/useFreshMoments';
 import { useMomentFromUrl } from '@/MiniApps/History/Hooks/useMomentFromUrl';
 import HistoryLayout from '@/MiniApps/History/Layouts/HistoryLayout';
+import { wantsToAddPhotos } from '@/MiniApps/History/lib/momentUrl';
 import type {
     HistoryEvent,
     MemberBirthday,
@@ -147,7 +148,14 @@ export default function Timeline({
         setSheetOpen(true);
     };
 
-    useMomentFromUrl(moment, [...events.data, ...onThisDay], openMoment);
+    useMomentFromUrl(moment, [...events.data, ...onThisDay], (event) => {
+        openMoment(event);
+
+        // The photo picker is in the edit view; the member still taps it (browsers insist).
+        if (event.can.update && wantsToAddPhotos(window.location.href)) {
+            setSheetMode('edit');
+        }
+    });
 
     const loadedEvents = events.data;
     const scroller = useRef<InfiniteScrollRef>(null);
