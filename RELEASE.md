@@ -50,7 +50,7 @@ You need a clean working tree, `gh` signed in, and a checkout that has had `npm 
 
 The tag starts `.github/workflows/release.yml`. It runs CI again, builds the image for amd64 and
 arm64, publishes `ghcr.io/<owner>/ghar:1.2.3`, `:1.2`, `:1` and `:latest`, and creates the GitHub
-release with the changelog section as its notes. A release that is not a pre-release then calls the
+release with the changelog section as its notes. When a release that is not a pre-release finishes, `demo.yml` calls the
 `DEMO_DEPLOY_HOOK` secret, a Deploy Hook URL, to redeploy the demo site; without the secret it
 skips that step. Follow it with `gh run watch`.
 
