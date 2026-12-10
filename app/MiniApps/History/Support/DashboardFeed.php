@@ -36,7 +36,7 @@ final class DashboardFeed
                     'title' => ($event->creator ? app(Household::class)->shortName($event->creator) : 'Someone').' added a moment',
                     'detail' => $event->title ?? $event->occurred_on->toFormattedDayDateString(),
                     'at' => $event->created_at->toIso8601String(),
-                    'href' => route('apps.our-history.timeline', ['moment' => $event->id], absolute: false),
+                    'href' => RequestedMoment::url($event->id),
                     'action' => null,
                     'person' => $event->creator ? Person::short($event->creator) : null,
                     // Conversions only, so a photo still processing shows no thumbnail rather than its original.
@@ -44,7 +44,6 @@ final class DashboardFeed
                     'count' => $photos,
                 ];
             })
-            ->values()
             ->all();
     }
 }

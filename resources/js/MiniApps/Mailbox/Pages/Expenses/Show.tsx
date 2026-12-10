@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useSheetSession } from '@/hooks/use-sheet-session';
 import { formatPlainDate } from '@/lib/dates';
+import { count } from '@/lib/plural';
 import ExpenseActivityList from '@/MiniApps/Mailbox/Components/ExpenseActivityList';
 import ExpenseDeleteDialog from '@/MiniApps/Mailbox/Components/ExpenseDeleteDialog';
 import ExpenseRefundSheet from '@/MiniApps/Mailbox/Components/ExpenseRefundSheet';
@@ -24,6 +25,7 @@ import { NO_CATEGORY_ICON } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import { categoryLabel as labelOf } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import type { ExpenseCategory } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import { formatMoney } from '@/MiniApps/Mailbox/lib/money';
+import { namesFor } from '@/MiniApps/Mailbox/lib/names';
 import { show as showExpense } from '@/routes/apps/our-exchange/expenses';
 import { show as showGroup } from '@/routes/apps/our-exchange/expenses/groups';
 import Page from '@/Shell/Components/Page';
@@ -71,12 +73,7 @@ export default function ExpensesShow({
     const refunding = useSheetSession<true>();
     const [deleting, setDeleting] = useState(false);
 
-    /* Mid-sentence: "you" for the viewer. */
-    const who = (id: number) =>
-        id === viewerId
-            ? 'you'
-            : (household.find((person) => person.id === id)?.name ?? 'someone');
-    const Who = (id: number) => (id === viewerId ? 'You' : who(id));
+    const { who, Who } = namesFor(household, viewerId);
     const categoryLabel = (key: string | null) => labelOf(categories, key);
 
     const category = categories.find((item) => item.key === expense.category);
@@ -300,7 +297,10 @@ export default function ExpensesShow({
                                                             {expense.split_mode ===
                                                             'percent'
                                                                 ? `${share.weight / 100}%`
-                                                                : `${share.weight} ${share.weight === 1 ? 'share' : 'shares'}`}
+                                                                : count(
+                                                                      share.weight,
+                                                                      'share',
+                                                                  )}
                                                         </span>
                                                     )}
                                                 </span>
