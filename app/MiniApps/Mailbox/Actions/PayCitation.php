@@ -7,6 +7,7 @@ use App\MiniApps\Mailbox\Support\EntryTypes;
 use App\MiniApps\Mailbox\Support\MailboxPush;
 use App\Shell\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class PayCitation
 {
@@ -16,6 +17,8 @@ class PayCitation
 
     public function __invoke(Citation $citation, User $actor): Citation
     {
+        Gate::forUser($actor)->authorize('pay', $citation);
+
         // Locked and re-checked so a double submit can't push twice.
         $citation = DB::transaction(function () use ($citation): Citation {
             $locked = Citation::query()->whereKey($citation->id)->lockForUpdate()->firstOrFail();

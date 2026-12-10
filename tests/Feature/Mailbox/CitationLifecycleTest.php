@@ -6,9 +6,9 @@ use App\MiniApps\Mailbox\Actions\PayCitation;
 use App\MiniApps\Mailbox\Models\Citation;
 use App\Shell\Models\User;
 use App\Shell\Notifications\GenericPushNotification;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\Concerns\SeedsPair;
 use Tests\TestCase;
 
@@ -70,12 +70,11 @@ class CitationLifecycleTest extends TestCase
         ]);
         $settledAt = $citation->settled_at;
 
-        // Direct action call — defence in depth beyond the route policy gate.
+        // The action asks the policy itself; the locked re-check behind it is in MailboxAtomicTransitionsTest.
         try {
             app(PayCitation::class)($citation, $recipient);
-            $this->fail('Expected an illegal-transition abort.');
-        } catch (HttpException $e) {
-            $this->assertSame(422, $e->getStatusCode());
+            $this->fail('Expected the policy to refuse.');
+        } catch (AuthorizationException) {
         }
 
         $citation->refresh();

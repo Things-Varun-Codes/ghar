@@ -2,19 +2,33 @@
 
 namespace App\MiniApps\Mailbox\Actions;
 
-use App\MiniApps\Mailbox\Http\Requests\IssueCouponRequest;
 use App\MiniApps\Mailbox\Models\Coupon;
 use App\MiniApps\Mailbox\Support\EntryTypes;
 use App\Shell\Models\User;
+use App\Shell\Support\Region;
 use Illuminate\Support\Collection;
 
 /** @extends IssueToEachRecipient<Coupon> */
 class IssueCoupon extends IssueToEachRecipient
 {
-    /** @return Collection<int, Coupon> */
-    public function __invoke(IssueCouponRequest $request, User $issuer): Collection
+    public static function rules(): array
     {
-        return $this->issue($request, $issuer);
+        return [
+            'title' => ['required', 'string', 'max:80'],
+            'description' => ['nullable', 'string', 'max:500'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:20'],
+            // The household's today, not the server's: the coupon is valid through that day.
+            'expires_at' => ['nullable', 'date', 'after_or_equal:'.Region::today()->toDateString()],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return Collection<int, Coupon>
+     */
+    public function __invoke(array $input, User $issuer): Collection
+    {
+        return $this->issue($input, $issuer);
     }
 
     protected function pushNotice(): array

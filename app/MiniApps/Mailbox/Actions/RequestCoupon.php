@@ -7,6 +7,7 @@ use App\MiniApps\Mailbox\Support\EntryTypes;
 use App\MiniApps\Mailbox\Support\MailboxPush;
 use App\Shell\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class RequestCoupon
 {
@@ -16,6 +17,8 @@ class RequestCoupon
 
     public function __invoke(Coupon $coupon, User $actor): Coupon
     {
+        Gate::forUser($actor)->authorize('request', $coupon);
+
         // Locked and re-checked so a double submit can't push twice.
         $coupon = DB::transaction(function () use ($coupon): Coupon {
             $locked = Coupon::query()->whereKey($coupon->id)->lockForUpdate()->firstOrFail();

@@ -3,11 +3,11 @@
 namespace App\MiniApps\Mailbox\Controllers;
 
 use App\MiniApps\Mailbox\Actions\CreatePostcard;
+use App\MiniApps\Mailbox\Actions\DeletePostcard;
 use App\MiniApps\Mailbox\Contracts\ImageGenerator;
 use App\MiniApps\Mailbox\Controllers\Concerns\ListsSentAndReceived;
 use App\MiniApps\Mailbox\Exceptions\ImageSafetyException;
 use App\MiniApps\Mailbox\Http\Requests\GeneratePostcardRequest;
-use App\MiniApps\Mailbox\Http\Requests\StorePostcardRequest;
 use App\MiniApps\Mailbox\Http\Resources\PostcardResource;
 use App\MiniApps\Mailbox\Models\Postcard;
 use App\MiniApps\Mailbox\Models\SavedPrompt;
@@ -17,7 +17,6 @@ use App\Shell\Support\FlashToast;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Response;
 
 class PostcardsController
@@ -77,20 +76,18 @@ class PostcardsController
         ]);
     }
 
-    public function store(StorePostcardRequest $request, CreatePostcard $action): RedirectResponse
+    public function store(Request $request, CreatePostcard $action): RedirectResponse
     {
-        $action($request, $request->user());
+        $action($request->all(), $request->user());
 
         FlashToast::success('Postcard sent.');
 
         return redirect('/apps/our-exchange/postcards?tab=sent');
     }
 
-    public function destroy(Request $request, Postcard $postcard): RedirectResponse
+    public function destroy(Request $request, Postcard $postcard, DeletePostcard $action): RedirectResponse
     {
-        Gate::authorize('delete', $postcard);
-
-        $postcard->delete();
+        $action($postcard, $request->user());
 
         FlashToast::success('Postcard deleted.');
 
