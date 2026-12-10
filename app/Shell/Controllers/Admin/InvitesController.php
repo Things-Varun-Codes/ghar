@@ -49,7 +49,7 @@ class InvitesController
                     $fail("{$former->name} is a former member. Restore them from Users instead.");
                 }
             }, 'unique:users,email'],
-            'role' => ['required', 'string', Rule::in(array_column(UserRole::cases(), 'value'))],
+            'role' => ['required', 'string', Rule::enum(UserRole::class)],
         ]);
 
         $link = $inviteUser(

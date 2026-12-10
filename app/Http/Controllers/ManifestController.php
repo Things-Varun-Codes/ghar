@@ -9,7 +9,7 @@ use Illuminate\Http\JsonResponse;
  * The PWA manifest, served by the app rather than as a static file so the installed name follows
  * APP_NAME. Unauthenticated: browsers fetch a manifest without cookies.
  */
-class ManifestController extends Controller
+class ManifestController
 {
     public function __invoke(): JsonResponse
     {

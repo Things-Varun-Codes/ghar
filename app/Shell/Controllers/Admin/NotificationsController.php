@@ -3,6 +3,7 @@
 namespace App\Shell\Controllers\Admin;
 
 use App\Shell\Models\User;
+use App\Shell\Services\Household;
 use App\Shell\Services\Notify;
 use App\Shell\Support\Person;
 use Illuminate\Http\RedirectResponse;
@@ -13,16 +14,16 @@ use Inertia\Response;
 
 class NotificationsController
 {
-    public function show(): Response
+    public function show(Household $household): Response
     {
         return Inertia::render('Shell/Pages/Admin/NotificationsSend', [
-            'users' => User::query()->whereNull('removed_at')->orderBy('name')
+            'users' => $household->query()->orderBy('name')
                 ->get(['id', 'name', 'email', 'avatar_key'])
                 ->map(fn (User $user): array => [...Person::of($user), 'email' => $user->email]),
         ]);
     }
 
-    public function send(Request $request): RedirectResponse
+    public function send(Request $request, Notify $notify): RedirectResponse
     {
         $validated = $request->validate([
             'user_id' => ['required', 'integer', Rule::exists('users', 'id')->whereNull('removed_at')],
@@ -50,7 +51,7 @@ class NotificationsController
             'url' => $validated['url'] ?: '/dashboard',
         ];
 
-        app(Notify::class)->send($recipient, $payload, $validated['channels']);
+        $notify->send($recipient, $payload, $validated['channels']);
 
         $hasEmail = in_array('email', $validated['channels'], true);
 

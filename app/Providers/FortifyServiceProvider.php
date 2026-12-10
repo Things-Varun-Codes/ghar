@@ -2,15 +2,16 @@
 
 namespace App\Providers;
 
-use App\Actions\Fortify\EnumerationResistantPasswordResetLinkResponse;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Shell\Support\Sso\Sso;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\ServiceProvider;
 use Inertia\Inertia;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Contracts\ResetsUserPasswords;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\Http\Responses\SuccessfulPasswordResetLinkRequestResponse;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -20,9 +21,11 @@ class FortifyServiceProvider extends ServiceProvider
         // tests.
         $this->app->singleton(ResetsUserPasswords::class, ResetUserPassword::class);
 
+        // Answer an unknown address exactly as a known one, so /forgot-password can't probe for
+        // accounts.
         $this->app->singleton(
             FailedPasswordResetLinkRequestResponse::class,
-            EnumerationResistantPasswordResetLinkResponse::class
+            fn () => new SuccessfulPasswordResetLinkRequestResponse(Password::RESET_LINK_SENT)
         );
     }
 

@@ -24,7 +24,7 @@ class EmailVerificationController
                 ->withErrors(['email' => 'This link was made for a different account. Sign in to that account and open it again.']);
         }
 
-        $user = User::findOrFail($userId);
+        $user = $request->user();
 
         // Someone else may have claimed the address during the link's one-hour window.
         if (User::where('email', $newEmail)->where('id', '!=', $userId)->exists()) {
