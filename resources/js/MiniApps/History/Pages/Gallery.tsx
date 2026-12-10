@@ -264,9 +264,7 @@ export default function Gallery({
                         action={
                             <button
                                 type="button"
-                                onClick={() =>
-                                    router.get(window.location.pathname)
-                                }
+                                onClick={() => router.get(gallery.url())}
                                 className="history-clear-filters shell-press"
                             >
                                 Clear filters

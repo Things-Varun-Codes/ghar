@@ -328,13 +328,7 @@ export default function Timeline({
                                         >
                                             <EventCard
                                                 event={event}
-                                                onRead={(id) =>
-                                                    openMoment(
-                                                        fresh.rows.find(
-                                                            (e) => e.id === id,
-                                                        ) ?? null,
-                                                    )
-                                                }
+                                                onRead={() => openMoment(event)}
                                             />
                                         </SettleItem>
                                     ))}

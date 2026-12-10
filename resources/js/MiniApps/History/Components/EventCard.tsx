@@ -1,5 +1,6 @@
 import { MapPin, MessageCircle, Play } from 'lucide-react';
 import { useMemo, useRef } from 'react';
+import { count } from '@/lib/plural';
 import {
     displayLocation,
     lightboxMedia,
@@ -119,9 +120,7 @@ export default function EventCard({ event, onRead }: EventCardProps) {
                                         {reactionTotal}
                                     </span>
                                     <span className="sr-only">
-                                        {reactionTotal === 1
-                                            ? '1 reaction'
-                                            : `${reactionTotal} reactions`}
+                                        {count(reactionTotal, 'reaction')}
                                     </span>
                                 </span>
                             )}
@@ -136,9 +135,7 @@ export default function EventCard({ event, onRead }: EventCardProps) {
                                         {commentCount}
                                     </span>
                                     <span className="sr-only">
-                                        {commentCount === 1
-                                            ? '1 comment'
-                                            : `${commentCount} comments`}
+                                        {count(commentCount, 'comment')}
                                     </span>
                                 </span>
                             )}

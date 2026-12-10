@@ -1,7 +1,6 @@
 import { router } from '@inertiajs/react';
 import { ArrowDownUp } from 'lucide-react';
 
-import { buildSortHref } from '@/MiniApps/History/lib/sortUrl';
 import type { ChoiceItem } from '@/Shell/Components/ChoiceMenu';
 import ChoiceMenu from '@/Shell/Components/ChoiceMenu';
 
@@ -39,8 +38,11 @@ export default function SortDropdown({
             items={SORT_OPTIONS}
             onSelect={(order) => {
                 router.get(
-                    buildSortHref(order as Order, basePath, extraParams),
-                    {},
+                    basePath,
+                    {
+                        ...extraParams,
+                        ...(order === 'oldest-first' && { order }),
+                    },
                     { preserveScroll: true, preserveState: true },
                 );
             }}

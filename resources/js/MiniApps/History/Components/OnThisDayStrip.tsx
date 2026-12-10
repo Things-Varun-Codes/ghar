@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { formatPlainDate } from '@/lib/dates';
+import { count } from '@/lib/plural';
 import { birthdayOf } from '@/MiniApps/History/lib/birthdays';
 import type { HistoryEvent } from '@/MiniApps/History/lib/types';
 import PersonAvatar from '@/Shell/Components/PersonAvatar';
@@ -17,7 +18,7 @@ function yearsAgo(year: number, todayYear: number): string {
         return 'today';
     }
 
-    return ago === 1 ? '1 year ago' : `${ago} years ago`;
+    return `${count(ago, 'year')} ago`;
 }
 
 /* The top of the Timeline and the Calendar while today has moments from earlier years. */

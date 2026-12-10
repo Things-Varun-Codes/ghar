@@ -1,24 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 
-type Options = {
-    intervalMs?: number;
-    maxTicks?: number;
-};
+const INTERVAL_MS = 4000;
+const MAX_TICKS = 15;
 
-export function useConversionPolling(
-    active: boolean,
-    onTick: () => void,
-    { intervalMs = 4000, maxTicks = 15 }: Options = {},
-): void {
-    // Keep the latest onTick in a ref so the interval effect below doesn't have
-    // to list it as a dependency (it's a fresh closure each render) — that would
-    // re-install the interval on every render and the timer would never fire.
-    // Updated in an effect, not during render (react-hooks/refs).
-    const onTickRef = useRef(onTick);
-
-    useEffect(() => {
-        onTickRef.current = onTick;
-    }, [onTick]);
+export function useConversionPolling(active: boolean, onTick: () => void) {
+    const tick = useEffectEvent(onTick);
 
     useEffect(() => {
         if (!active) {
@@ -28,13 +14,13 @@ export function useConversionPolling(
         let ticks = 0;
         const id = window.setInterval(() => {
             ticks += 1;
-            onTickRef.current();
+            tick();
 
-            if (ticks >= maxTicks) {
+            if (ticks >= MAX_TICKS) {
                 window.clearInterval(id);
             }
-        }, intervalMs);
+        }, INTERVAL_MS);
 
         return () => window.clearInterval(id);
-    }, [active, intervalMs, maxTicks]);
+    }, [active]);
 }
