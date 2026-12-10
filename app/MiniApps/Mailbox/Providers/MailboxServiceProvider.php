@@ -20,7 +20,9 @@ use App\MiniApps\Mailbox\Services\OpenAiImageGenerator;
 use App\MiniApps\Mailbox\Support\DashboardFeed;
 use App\MiniApps\Mailbox\Support\EntryTypes;
 use App\MiniApps\Mailbox\Support\ImageAi;
+use App\MiniApps\Mailbox\Support\MailBin;
 use App\Shell\Models\User;
+use App\Shell\Services\Bin;
 use App\Shell\Services\DashboardSummaries;
 use App\Shell\Services\McpTools;
 use App\Shell\Services\Rooms;
@@ -49,8 +51,9 @@ class MailboxServiceProvider extends ServiceProvider
         });
     }
 
-    public function boot(DashboardSummaries $summaries, UserOwnedContent $ownedContent, Rooms $rooms, McpTools $mcp): void
+    public function boot(DashboardSummaries $summaries, UserOwnedContent $ownedContent, Rooms $rooms, McpTools $mcp, Bin $bin): void
     {
+        MailBin::register($bin);
         Tools::register($mcp);
 
         EntryTypes::register($rooms);

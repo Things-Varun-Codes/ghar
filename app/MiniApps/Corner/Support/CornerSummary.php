@@ -31,6 +31,7 @@ class CornerSummary
         }
 
         $tallies = DB::table('corner_items')
+            ->whereNull('deleted_at')
             ->selectRaw('list_id, count(*) as total, count(done_at) as done, count(*) filter (where added_by_user_id <> ?) as by_others', [$viewer->id])
             ->groupBy('list_id')
             ->get()
@@ -40,6 +41,7 @@ class CornerSummary
         $mine = DB::table('corner_item_marks')
             ->join('corner_items', 'corner_items.id', '=', 'corner_item_marks.item_id')
             ->where('corner_item_marks.user_id', $viewer->id)
+            ->whereNull('corner_items.deleted_at')
             ->selectRaw('corner_items.list_id, count(*) as done')
             ->groupBy('corner_items.list_id')
             ->pluck('done', 'list_id');
@@ -71,6 +73,7 @@ class CornerSummary
             ->leftJoin('corner_item_marks as mine', fn ($join) => $join
                 ->on('mine.item_id', '=', 'corner_items.id')
                 ->where('mine.user_id', '=', $viewer->id))
+            ->whereNull('corner_items.deleted_at')
             ->select(['corner_items.id', 'corner_items.list_id', 'corner_items.title', 'corner_items.image_url'])
             ->selectRaw('coalesce(corner_items.done_at, mine.done_at) as done_at')
             ->selectRaw('row_number() over (partition by corner_items.list_id order by corner_items.added_at desc, corner_items.id desc) as rank');

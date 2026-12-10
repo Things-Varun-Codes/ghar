@@ -167,7 +167,7 @@ class HistoryCommentsTest extends TestCase
             ->delete($this->commentUrl($comment))
             ->assertRedirect($back);
 
-        $this->assertModelMissing($comment);
+        $this->assertSoftDeleted($comment);
     }
 
     public function test_an_admin_may_delete_anyones_comment(): void
@@ -176,7 +176,7 @@ class HistoryCommentsTest extends TestCase
 
         $this->actingAs($this->asha)->delete($this->commentUrl($comment))->assertRedirect();
 
-        $this->assertModelMissing($comment);
+        $this->assertSoftDeleted($comment);
     }
 
     public function test_nobody_else_may_delete_a_comment_not_even_the_moments_creator(): void
@@ -198,7 +198,7 @@ class HistoryCommentsTest extends TestCase
         $this->actingAs($this->meera)->delete($this->commentUrl($comment))->assertForbidden();
         $this->actingAs($this->asha)->delete($this->commentUrl($comment))->assertRedirect();
 
-        $this->assertModelMissing($comment);
+        $this->assertSoftDeleted($comment);
     }
 
     public function test_another_moments_comment_is_404(): void

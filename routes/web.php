@@ -6,6 +6,7 @@ use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsurePasswordSignIn;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ThrottleHealthProbe;
+use App\Shell\Controllers\Admin\BinController;
 use App\Shell\Controllers\Admin\InvitesController;
 use App\Shell\Controllers\Admin\NotificationsController as AdminNotificationsController;
 use App\Shell\Controllers\Admin\RoomsController;
@@ -172,6 +173,12 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group
     Route::delete('/users/{user}', [UsersController::class, 'destroy'])
         ->middleware('throttle:admin-mutations')
         ->name('users.destroy');
+
+    Route::get('/bin', [BinController::class, 'index'])->name('bin.index');
+    Route::post('/bin/{kind}/{id}/restore', [BinController::class, 'restore'])
+        ->whereNumber('id')
+        ->middleware('throttle:admin-mutations')
+        ->name('bin.restore');
 
     Route::get('/shortlinks', [ShortLinksController::class, 'index'])->name('shortlinks.index');
     Route::post('/shortlinks', [ShortLinksController::class, 'store'])

@@ -370,4 +370,14 @@ final class MailboxData
             $relation->attach($recipient->id, ['read_at' => $readAt]);
         }
     }
+
+    /** Seeded last, so no other id moves: a postcard Ravi sent Meera and then deleted. */
+    public function seedBin(Household $h): void
+    {
+        $postcard = Postcard::factory()->written('Sent too soon.')->to($h->meera)->create([
+            'sender_id' => $h->ravi->id,
+            'posted_at' => $h->daysAgo(3),
+        ]);
+        $postcard->forceFill(['deleted_at' => $h->daysAgo(1)])->save();
+    }
 }

@@ -3,6 +3,7 @@
 namespace App\MiniApps\Mailbox\Models;
 
 use App\MiniApps\Mailbox\Models\Concerns\IssuedToOne;
+use App\Shell\Models\Concerns\KeptInTheBin;
 use App\Shell\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Factories\CitationFactory;
@@ -41,6 +42,7 @@ class Citation extends Model
 {
     use HasFactory;
     use IssuedToOne;
+    use KeptInTheBin;
 
     public const STATUS_ISSUED = 'issued';
 

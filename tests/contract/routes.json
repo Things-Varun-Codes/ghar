@@ -10,6 +10,16 @@
     "uri": "admin"
   },
   {
+    "name": "admin.bin.index",
+    "method": "GET|HEAD",
+    "uri": "admin/bin"
+  },
+  {
+    "name": "admin.bin.restore",
+    "method": "POST",
+    "uri": "admin/bin/{kind}/{id}/restore"
+  },
+  {
     "name": "admin.invites.index",
     "method": "GET|HEAD",
     "uri": "admin/invites"

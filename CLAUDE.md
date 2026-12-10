@@ -23,8 +23,12 @@ Design: **`DESIGN.md`**. Everything else below guards against a real bug; the co
   screens show them). A saved postcard prompt is its owner's alone.
   An expense group is seen only by its members, not admins, and a push or Home row never carries
   an amount, an expense's title or notes, or a group's name.
+  Admin → Bin describes private things by who sent them to whom, never their contents.
   A page only some members may open gets an entry in `privacyRoutes` (`scripts/smoke/routes.mjs`),
   so the contract records who is refused.
+- **Deletes are soft:** a model a member deletes uses `KeptInTheBin` and its room registers it with
+  `Bin`. A raw `DB::table` query on its table adds `whereNull('deleted_at')`, and a unique index
+  that a deleted row would block is partial (`where deleted_at is null`).
 - **Money** is whole minor units (`bigInteger`, PHP `int`) in the one `Region::currency()`: no
   floats or decimals. Balances are never stored; the split and debt maths is `ExpenseMath`.
 - **Permissions are server-side** (policies, `Gate::authorize`, `can:admin` on the `/admin`
@@ -65,7 +69,7 @@ Design: **`DESIGN.md`**. Everything else below guards against a real bug; the co
 
 **A new room:** an entry in `config/miniapps.php` (with `component_prefix` and `nav_label`), a
 provider holding `SLUG` that registers everything in `boot()` (policies, limiters, commands,
-`registerFeed`, `LinkableEntities`, `UserOwnedContent`, its `Mcp\Tools::register`), `routes/miniapps/{slug}.php`,
+`registerFeed`, `LinkableEntities`, `UserOwnedContent`, its `Bin` kinds, its `Mcp\Tools::register`), `routes/miniapps/{slug}.php`,
 `database/migrations/{slug}/`, `MiniApps/{App}/nav-icon.tsx`, `themes/{slug}.css` imported in
 `app.css`, smoke routes in `scripts/smoke/routes.mjs` (and `privacyRoutes` for its private pages), the
 regenerated `tests/contract/`, and a `DevData/{App}Data.php` seeder. The shell
@@ -89,7 +93,7 @@ Password for every account: `ghar-local-dev`. Mail lands in Mailpit at `http://1
 
 | Account              | Who                          | Use it to check                                                                                                                                                                                                                                                                                                                                                                              |
 | -------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `admin@example.test` | Asha, the only admin         | Admin pages; editing anyone's moment or Corner item; last-admin guards. Has no special access to other people's mail. Must 403 on the "Coast trip" expense group.                                                                                                                                                                                                                            |
+| `admin@example.test` | Asha, the only admin         | Admin pages; editing anyone's moment or Corner item; last-admin guards. Has no special access to other people's mail. Must 403 on the "Coast trip" expense group. Admin → Bin holds a deleted moment, a Shelf idea and Ravi's postcard to Meera (no note shown).                                                                                                                             |
 | `ravi@example.test`  | Ravi, adult, has a picture   | **Non-admin creator**: can edit "Monsoon drive to the coast" (his), can't edit "Meera's first pottery class". Sender of the fixtures; has one saved postcard prompt ("Our street"); can't delete Kabir's comment 2 on Monsoon. In "Coast trip" with Meera, who owes him there.                                                                                                               |
 | `meera@example.test` | Meera, adult, has a picture  | **Recipient**: postcard 1 (written) and postcard 12 (with a picture), coupon 1 and citation 1 are Ravi's to her alone. Can request the coupon and pay the citation. Owes Ravi in "Coast trip": settle up from Expenses. Settled with Asha: in "Housewarming" she recorded a payment from the group, then settled up from Expenses, which paid into Housewarming and General on the same day. |
 | `kabir@example.test` | Kabir, younger, no push, 2FA | **Non-recipient**: `/apps/our-exchange/citations/1` and `coupons/1` must 403; postcards 1 and 12 must not be listed. Signing in asks for a code. "Coast trip" must 403 and not be listed; settled in the archived "Diwali gifts".                                                                                                                                                            |

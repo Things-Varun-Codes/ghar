@@ -2,6 +2,7 @@
 
 namespace App\MiniApps\Corner\Models;
 
+use App\Shell\Models\Concerns\KeptInTheBin;
 use App\Shell\Models\User;
 use Database\Factories\CornerListFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -45,6 +46,8 @@ class CornerList extends Model
 
     /** @use HasFactory<CornerListFactory> */
     use HasFactory;
+
+    use KeptInTheBin;
 
     protected $table = 'corner_lists';
 

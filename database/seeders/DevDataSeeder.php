@@ -101,6 +101,9 @@ class DevDataSeeder extends Seeder
         (new FormerMemberData)->seed($household, $nisha);
         // Settling up reads every balance in General, so it comes after the last thing seeded there.
         (new MailboxData)->settleUp($household);
+        // Admin → Bin: a Shelf idea and a private postcard, deleted.
+        (new CornerData)->seedBin($household);
+        (new MailboxData)->seedBin($household);
     }
 
     /**

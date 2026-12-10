@@ -38,6 +38,8 @@ class NonAdminCannotAccessAdminTest extends TestCase
             'invite' => $invite->id,
             'shortlink' => ShortLink::factory()->create()->id,
             'room' => app(Rooms::class)->installed()[0]['slug'],
+            'kind' => 'shelf.item',
+            'id' => 1,
         ];
 
         $routes = collect(Route::getRoutes()->getRoutes())

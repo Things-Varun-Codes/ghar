@@ -11,6 +11,7 @@ use App\Shell\Listeners\ReportFailedPush;
 use App\Shell\Listeners\UpdateLastLoginAt;
 use App\Shell\Models\User;
 use App\Shell\Observers\UserObserver;
+use App\Shell\Services\Bin;
 use App\Shell\Services\DashboardSummaries;
 use App\Shell\Services\Household;
 use App\Shell\Services\LinkableEntities;
@@ -45,6 +46,7 @@ class ShellServiceProvider extends ServiceProvider
 
         $this->app->singleton(DashboardSummaries::class);
         $this->app->singleton(UserOwnedContent::class);
+        $this->app->singleton(Bin::class);
 
         $this->app->singleton(Rooms::class);
         $this->app->scoped(RoomSwitches::class);

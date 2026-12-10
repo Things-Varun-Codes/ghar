@@ -3,6 +3,7 @@
 namespace App\MiniApps\Mailbox\Models;
 
 use App\MiniApps\Mailbox\Models\Concerns\IssuedToOne;
+use App\Shell\Models\Concerns\KeptInTheBin;
 use App\Shell\Models\User;
 use App\Shell\Support\Region;
 use Carbon\CarbonImmutable;
@@ -40,6 +41,7 @@ class Coupon extends Model
 {
     use HasFactory;
     use IssuedToOne;
+    use KeptInTheBin;
 
     public const STATUS_ISSUED = 'issued';
 
