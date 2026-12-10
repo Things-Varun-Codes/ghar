@@ -1,0 +1,26 @@
+name: Demo
+
+# Its own run, so a failed demo deploy doesn't mark the release red.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  deploy:
+    # head_branch is the tag. Pre-releases (v1.2.0-rc.1) stay off the demo.
+    if: github.event.workflow_run.conclusion == 'success' && !contains(github.event.workflow_run.head_branch, '-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Deploy the release to the demo site
+        env:
+          DEMO_DEPLOY_HOOK: ${{ secrets.DEMO_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEMO_DEPLOY_HOOK" ]; then
+            echo "No DEMO_DEPLOY_HOOK secret, so no demo deploy."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --retry 3 --max-time 60 -X POST "$DEMO_DEPLOY_HOOK"
