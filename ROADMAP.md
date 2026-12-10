@@ -17,11 +17,23 @@ when work lands, delete lines when they stop being true.
 - **Rooms the admin chooses** — Admin → Rooms turns History, Shelf and Exchange on or off at runtime
   (data kept), and Exchange's five entry types individually. A fresh install starts with none on; an
   upgrade keeps what it had.
+- **Assistants (MCP)** — with `MCP_ENABLED`, a member connects Claude, ChatGPT or another MCP
+  client at `/mcp` (OAuth through Passport, consent page, Settings → Assistants to disconnect) and it
+  acts as them. Shelf has its tools; every room route needs a tool or a written skip
+  (`McpCoverageTest`).
 - **Quality gates** — Eloquent strict mode, GitHub Actions CI, lefthook hooks, route-drift check,
   Vitest unit tier, headless and fault-injection smoke, restrictive user-FK offboarding.
 - **Development** — one-command seeded environment on PostgreSQL with a sample household.
 
 ## Planned
+
+### Assistant tools for History and Exchange
+
+The Shelf's pattern, room by room: move each write out of the controllers into an action that
+checks the policy, validates and pushes; add the tools in `Mcp/Tools.php` in place of the "not yet"
+skips; drop the room's `ghar.controllerWrites` line from `phpstan.neon`. History first, then
+Exchange's postcards, coupons and citations, then expenses. An assistant reading postcards must not
+mark them read.
 
 ### Treasure Hunt mini app
 
@@ -38,7 +50,11 @@ A branching question game: one member authors, another plays.
 - Fully self-contained under `app/MiniApps/TreasureHunt/` + `resources/js/MiniApps/TreasureHunt/`;
   follow "A new room" in CLAUDE.md.
 
-### Corner soft deletes and durable Undo
+### Soft deletes everywhere and durable Undo
+
+Nothing a member deletes should be lost for good: every room's deletes become soft, with a purge
+policy, and an admin can restore them (without reading private mail or expense groups to do it).
+The Shelf is first:
 
 Today Undo is a 5000 ms client-side deferral over a hard delete — close the tab mid-window and the
 row is gone. Plan:

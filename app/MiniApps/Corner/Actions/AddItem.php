@@ -6,6 +6,7 @@ use App\MiniApps\Corner\Models\CornerList;
 use App\MiniApps\Corner\Models\Item;
 use App\MiniApps\Corner\Providers\CornerServiceProvider;
 use App\MiniApps\Corner\Support\ItemDetails;
+use App\MiniApps\Corner\Support\ItemRules;
 use App\Shell\Models\User;
 use App\Shell\Services\PushDispatcher;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -19,9 +20,12 @@ class AddItem
         private readonly PushDispatcher $dispatcher,
     ) {}
 
-    /** @param  array<string, mixed>  $data validated by ItemRules */
-    public function __invoke(CornerList $list, array $data, User $adder): Item
+    /** @param  array<string, mixed>  $input */
+    public function __invoke(CornerList $list, array $input, User $adder): Item
     {
+        // Anyone in the household may add to any list.
+        $data = ItemRules::validate($input);
+
         // Looked up before the transaction: it can be a slow network call.
         $attributes = $this->details->for($data);
 

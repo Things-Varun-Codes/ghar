@@ -4,8 +4,11 @@ namespace App\MiniApps\Corner\Actions;
 
 use App\MiniApps\Corner\Models\Item;
 use App\MiniApps\Corner\Support\ItemDetails;
+use App\MiniApps\Corner\Support\ItemRules;
+use App\Shell\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class UpdateItem
@@ -14,9 +17,12 @@ class UpdateItem
         private readonly ItemDetails $details,
     ) {}
 
-    /** @param  array<string, mixed>  $data validated by ItemRules */
-    public function __invoke(Item $item, array $data): Item
+    /** @param  array<string, mixed>  $input */
+    public function __invoke(Item $item, array $input, User $actor): Item
     {
+        Gate::forUser($actor)->authorize('update', $item);
+        $data = ItemRules::validate($input);
+
         $attributes = $this->details->for($data, $item);
 
         try {

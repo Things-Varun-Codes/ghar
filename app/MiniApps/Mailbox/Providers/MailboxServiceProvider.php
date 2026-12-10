@@ -3,6 +3,7 @@
 namespace App\MiniApps\Mailbox\Providers;
 
 use App\MiniApps\Mailbox\Contracts\ImageGenerator;
+use App\MiniApps\Mailbox\Mcp\Tools;
 use App\MiniApps\Mailbox\Models\Citation;
 use App\MiniApps\Mailbox\Models\Coupon;
 use App\MiniApps\Mailbox\Models\Expense;
@@ -21,6 +22,7 @@ use App\MiniApps\Mailbox\Support\EntryTypes;
 use App\MiniApps\Mailbox\Support\ImageAi;
 use App\Shell\Models\User;
 use App\Shell\Services\DashboardSummaries;
+use App\Shell\Services\McpTools;
 use App\Shell\Services\Rooms;
 use App\Shell\Services\UserOwnedContent;
 use App\Shell\Support\Limits;
@@ -47,8 +49,10 @@ class MailboxServiceProvider extends ServiceProvider
         });
     }
 
-    public function boot(DashboardSummaries $summaries, UserOwnedContent $ownedContent, Rooms $rooms): void
+    public function boot(DashboardSummaries $summaries, UserOwnedContent $ownedContent, Rooms $rooms, McpTools $mcp): void
     {
+        Tools::register($mcp);
+
         EntryTypes::register($rooms);
 
         $ownedContent->register('mailbox_citations', ['issuer_id', 'recipient_id'], 'Exchange citations');

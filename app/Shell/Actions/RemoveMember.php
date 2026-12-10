@@ -9,7 +9,8 @@ use Illuminate\Support\Str;
 
 /**
  * Turns a member into a former member. The user row stays, so everything that names them keeps
- * naming them; the auth provider stops finding them, which ends their sign-in everywhere.
+ * naming them; the auth provider stops finding them, which ends their sign-in everywhere,
+ * connected assistants included.
  */
 class RemoveMember
 {
@@ -26,6 +27,8 @@ class RemoveMember
 
             DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
             $user->pushSubscriptions()->delete();
+            // The provider refuses a former member's token anyway; a restored member reconnects.
+            app(DisconnectAssistant::class)($user);
         });
     }
 }

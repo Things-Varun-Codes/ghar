@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import {
     Bell,
+    Bot,
     DoorOpen,
     KeyRound,
     Link2,
@@ -18,6 +19,7 @@ import * as rooms from '@/routes/admin/rooms';
 import * as shortlinks from '@/routes/admin/shortlinks';
 import * as users from '@/routes/admin/users';
 import * as appearance from '@/routes/settings/appearance';
+import * as assistants from '@/routes/settings/assistants';
 import * as notifications from '@/routes/settings/notifications';
 import * as password from '@/routes/settings/password';
 import * as profile from '@/routes/settings/profile';
@@ -73,6 +75,12 @@ const SETTINGS_ITEMS: ShellNavItem[] = [
         label: 'Appearance',
         icon: SunMoon,
         hint: 'Light, dark or the same as this device',
+    },
+    {
+        href: assistants.show.url(),
+        label: 'Assistants',
+        icon: Bot,
+        hint: 'Let an AI assistant act for you',
     },
 ];
 

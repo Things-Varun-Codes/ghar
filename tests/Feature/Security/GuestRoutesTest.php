@@ -28,6 +28,15 @@ class GuestRoutesTest extends TestCase
             ->all();
 
         $this->assertSame([
+            // Assistants (MCP_ENABLED, on in tests): /mcp itself wants a token (POST, auth:api);
+            // GET and DELETE only answer 405. The rest is how an assistant gets one: discovery,
+            // registration against MCP_REDIRECT_DOMAINS, the code exchange, and the approval
+            // page, which sends a guest to sign in.
+            'DELETE mcp',
+            'GET .well-known/oauth-authorization-server',
+            'GET .well-known/oauth-authorization-server/{path}',
+            'GET .well-known/oauth-protected-resource',
+            'GET .well-known/oauth-protected-resource/{path}',
             'GET /',
             // Single sign-on: 404 unless configured. The callback acts only on a response the
             // provider signed for a trip this browser's session started.
@@ -38,6 +47,8 @@ class GuestRoutesTest extends TestCase
             'GET invitations/{token}',
             'GET login',
             'GET manifest.webmanifest',
+            'GET mcp',
+            'GET oauth/authorize',
             'GET reset-password/{token}',
             // Laravel's routes for the local media disk. Both refuse a URL that isn't signed.
             'GET storage/{path}',
@@ -47,6 +58,8 @@ class GuestRoutesTest extends TestCase
             'POST forgot-password',
             'POST invitations/{token}/accept',
             'POST login',
+            'POST oauth/register',
+            'POST oauth/token',
             'POST reset-password',
             'POST two-factor-challenge',
             'PUT storage/{path}',

@@ -15,6 +15,9 @@ use Throwable;
  */
 class AddSecurityHeaders
 {
+    /** A request attribute: one more origin a form on this page may submit to (an assistant's consent). */
+    public const FORM_ACTION_ORIGIN = 'csp.form_action_origin';
+
     public function handle(Request $request, Closure $next): Response
     {
         Vite::useCspNonce();
@@ -68,7 +71,7 @@ class AddSecurityHeaders
             "connect-src {$connectSrc}",
             "frame-ancestors 'none'",
             "base-uri 'self'",
-            "form-action 'self'",
+            trim("form-action 'self' ".self::formActionOrigin($request)),
         ];
 
         if (($cspReportUri = self::cspReportUri()) !== null) {
@@ -93,6 +96,13 @@ class AddSecurityHeaders
         $response->headers->remove('Link');
 
         return $response;
+    }
+
+    private static function formActionOrigin(Request $request): string
+    {
+        $origin = $request->attributes->get(self::FORM_ACTION_ORIGIN);
+
+        return is_string($origin) && preg_match('#^https?://[^\s;\'"]+$#', $origin) === 1 ? $origin : '';
     }
 
     private static function cspReportUri(): ?string

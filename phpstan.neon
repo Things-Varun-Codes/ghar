@@ -4,6 +4,8 @@ includes:
 rules:
   # The shell and the rooms never name each other's classes.
   - Tools\PHPStan\RoomBoundaryRule
+  # Room controllers change nothing themselves: their actions do (MCP tools call the same).
+  - Tools\PHPStan\RoomControllerWritesRule
 
 parameters:
   level: 4
@@ -36,3 +38,9 @@ parameters:
     # Media::model() is a MorphTo and can resolve null once the event is gone.
     - identifier: nullsafe.neverNull
       path: app/MiniApps/History/Controllers/GalleryController.php
+    # shortcut: History and Exchange still write from some controllers; each room's MCP pull
+    # request moves those writes into actions and drops its line here.
+    - identifier: ghar.controllerWrites
+      path: app/MiniApps/History/Controllers/*
+    - identifier: ghar.controllerWrites
+      path: app/MiniApps/Mailbox/Controllers/*

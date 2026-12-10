@@ -545,6 +545,16 @@
     "uri": "settings/appearance"
   },
   {
+    "name": "settings.assistants.show",
+    "method": "GET|HEAD",
+    "uri": "settings/assistants"
+  },
+  {
+    "name": "settings.assistants.destroy",
+    "method": "DELETE",
+    "uri": "settings/assistants/{client}"
+  },
+  {
     "name": "settings.email.verify",
     "method": "GET|HEAD",
     "uri": "settings/email/verify"
