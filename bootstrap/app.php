@@ -3,6 +3,7 @@
 use App\Http\Middleware\AddRobotsHeader;
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\CacheSignedMedia;
+use App\Http\Middleware\GuardAssistantAuthorize;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -11,6 +12,7 @@ use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Inertia\Inertia;
+use League\OAuth2\Server\Exception\OAuthServerException;
 use Sentry\Laravel\Integration;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
@@ -39,6 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddSecurityHeaders::class,
             AddLinkHeadersForPreloadedAssets::class,
+            GuardAssistantAuthorize::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -64,6 +67,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return $response;
         });
+
+        // A bad or revoked assistant token is the caller's problem, answered with a 401.
+        $exceptions->dontReport(OAuthServerException::class);
 
         Integration::handles($exceptions);
     })->create();

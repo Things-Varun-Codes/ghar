@@ -22,12 +22,6 @@ class AuthorizeAssistantController
         $request = $parameters['request'];
         $client = $parameters['client'];
 
-        // Reached by an Inertia visit (right after signing in), the page would keep the sign-in
-        // page's CSP, whose form-action blocks the way back to the assistant: load it whole.
-        if ($request->header('X-Inertia')) {
-            return Inertia::location($request->fullUrl());
-        }
-
         // Already checked against the client's registered addresses by Passport.
         $redirect = (string) ($request->query('redirect_uri') ?: ($client->redirect_uris[0] ?? ''));
         $host = (string) parse_url($redirect, PHP_URL_HOST);

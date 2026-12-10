@@ -13,13 +13,15 @@ abstract class ShelfTool extends RoomTool
 {
     protected function list(mixed $slug): CornerList
     {
-        return CornerList::query()->where('slug', (string) $slug)->first()
+        return (is_string($slug) ? CornerList::query()->where('slug', $slug)->first() : null)
             ?? throw ValidationException::withMessages(['list' => 'There is no list with that slug: shelf_lists names them.']);
     }
 
     protected function item(mixed $id): Item
     {
-        return Item::query()->with('list')->find((int) $id)
+        $id = filter_var($id, FILTER_VALIDATE_INT);
+
+        return ($id === false ? null : Item::query()->with('list')->find($id))
             ?? throw ValidationException::withMessages(['item' => 'There is no item with that id.']);
     }
 

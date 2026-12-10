@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
 use Laravel\Passport\Client;
 use Laravel\Passport\ClientRepository;
+use Laravel\Passport\Passport;
 use Tests\Feature\Mcp\Concerns\MakesAssistantTokens;
 use Tests\TestCase;
 
@@ -30,9 +31,10 @@ class ConnectAssistantTest extends TestCase
         return app(ClientRepository::class)->createAuthorizationCodeGrantClient('Claude', [self::CALLBACK], confidential: false);
     }
 
-    private function authorizeUrl(Client $client): string
+    /** @param  array<string, string>  $overrides */
+    private function authorizeUrl(Client $client, array $overrides = []): string
     {
-        return '/oauth/authorize?'.http_build_query([
+        return '/oauth/authorize?'.http_build_query($overrides + [
             'client_id' => $client->id,
             'redirect_uri' => self::CALLBACK,
             'response_type' => 'code',
@@ -113,5 +115,34 @@ class ConnectAssistantTest extends TestCase
         $this->assertTrue($mine->fresh()->revoked);
         $this->assertFalse($theirs->fresh()->revoked);
         $this->get('/settings/assistants')->assertInertia(fn (AssertableInertia $page) => $page->has('assistants', 0));
+    }
+
+    public function test_pkce_must_use_s256(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get($this->authorizeUrl($this->client(), ['code_challenge_method' => 'plain', 'code_challenge' => str_repeat('v', 64)]))
+            ->assertStatus(400);
+    }
+
+    public function test_prompt_login_does_not_sign_the_member_out(): void
+    {
+        $member = User::factory()->create();
+
+        $this->actingAs($member)->get($this->authorizeUrl($this->client(), ['prompt' => 'login consent']))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page->component('Shell/Pages/Auth/AuthorizeAssistant'));
+
+        $this->assertAuthenticatedAs($member);
+    }
+
+    public function test_disconnecting_voids_a_code_not_yet_exchanged(): void
+    {
+        $client = $this->client();
+        $this->actingAs(User::factory()->create())->get($this->authorizeUrl($client));
+        $this->post('/oauth/authorize', ['state' => 'abc', 'client_id' => $client->id, 'auth_token' => session('authToken')]);
+
+        $this->delete("/settings/assistants/{$client->id}");
+
+        $this->assertTrue(Passport::authCode()->newQuery()->sole()->revoked);
     }
 }

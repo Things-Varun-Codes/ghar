@@ -41,6 +41,28 @@ class McpTools
         return $this->rooms[$tool] ?? null;
     }
 
+    /**
+     * The named rate limiters on the routes a tool stands for (`throttle:corner-mutations`), so a
+     * tool spends the same budget as the page it stands in for.
+     *
+     * @return list<string>
+     */
+    public function limitersFor(string $tool): array
+    {
+        $routes = app('router')->getRoutes();
+        $limiters = [];
+
+        foreach (array_keys($this->coverage, $tool, true) as $name) {
+            foreach ($routes->getByName($name)?->gatherMiddleware() ?? [] as $middleware) {
+                if (is_string($middleware) && preg_match('/^throttle:([A-Za-z][\w-]*)$/', $middleware, $m) === 1) {
+                    $limiters[] = $m[1];
+                }
+            }
+        }
+
+        return array_values(array_unique($limiters));
+    }
+
     /** @return array<string, string> */
     public function coverage(): array
     {

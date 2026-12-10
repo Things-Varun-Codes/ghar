@@ -17,15 +17,20 @@ use App\MiniApps\Corner\Models\Item;
 use App\Shell\Mcp\HouseholdServer;
 use App\Shell\Models\User;
 use App\Shell\Notifications\GenericPushNotification;
+use App\Shell\Support\Limits;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\RateLimiter;
 use Tests\Feature\Corner\Concerns\MakesCornerLists;
+use Tests\Feature\Shell\Concerns\FakesPublicDns;
 use Tests\TestCase;
 
 /** An assistant does on the Shelf what its member could, through the same actions. */
 class ShelfMcpTest extends TestCase
 {
+    use FakesPublicDns;
     use MakesCornerLists;
     use RefreshDatabase;
 
@@ -166,5 +171,32 @@ class ShelfMcpTest extends TestCase
             ->assertOk()
             ->assertSee('Deleted Board games.');
         $this->assertSame(0, CornerList::query()->count());
+    }
+
+    public function test_a_new_link_is_read_afresh_rather_than_keeping_the_old_name(): void
+    {
+        $this->publicDns();
+        Http::fake(['music.example.com/*' => Http::response('<html><head><meta property="og:title" content="Test Track"></head></html>', 200, ['Content-Type' => 'text/html'])]);
+        $song = $this->itemIn($this->songs(), $this->ravi, ['url' => 'https://music.example.com/watch?v=old', 'title' => 'Old Title', 'notes' => 'Loud']);
+
+        HouseholdServer::actingAs($this->ravi)->tool(ShelfUpdateItem::class, ['item' => $song->id, 'url' => 'https://music.example.com/watch?v=new'])
+            ->assertOk()
+            ->assertStructuredContentPath('title', 'Test Track')
+            ->assertStructuredContentPath('notes', 'Loud');
+    }
+
+    public function test_an_assistant_spends_the_same_budget_as_the_page(): void
+    {
+        RateLimiter::for('corner-mutations', Limits::perUser(1));
+        $movies = $this->movies();
+
+        HouseholdServer::actingAs($this->meera)->tool(ShelfAddItem::class, ['list' => 'movies', 'title' => 'Dune'])->assertOk();
+        HouseholdServer::actingAs($this->meera)->tool(ShelfAddItem::class, ['list' => 'movies', 'title' => 'Arrival'])
+            ->assertHasErrors(['Too many changes at once.']);
+        // Reading isn't a change.
+        HouseholdServer::actingAs($this->meera)->tool(ShelfLists::class)->assertOk();
+
+        $this->actingAs($this->meera)->post("/apps/our-shelf/{$movies->slug}", ['title' => 'Her'])->assertTooManyRequests();
+        $this->assertSame(1, Item::query()->count());
     }
 }

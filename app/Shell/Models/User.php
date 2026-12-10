@@ -53,6 +53,12 @@ class User extends Authenticatable implements OAuthenticatable
         return UserFactory::new();
     }
 
+    // Passport looks for an "eloquent" provider; ours is the household driver.
+    public function getProviderName(): string
+    {
+        return 'users';
+    }
+
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new ResetPasswordNotification($token));

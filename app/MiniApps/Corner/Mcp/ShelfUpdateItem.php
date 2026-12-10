@@ -32,8 +32,10 @@ class ShelfUpdateItem extends ShelfTool
         $viewer = $this->actor($request);
         $item = $this->item($request->get('item'));
 
-        $current = $item->only(['title', 'notes', 'url', 'image_url']);
-        $action($item, array_merge($current, Arr::except($request->all(), 'item')), $viewer);
+        $changes = Arr::except($request->all(), 'item');
+        // A new link is read afresh for its name and picture, as on the page.
+        $keep = array_key_exists('url', $changes) && $changes['url'] !== $item->url ? ['notes'] : ['title', 'notes', 'url', 'image_url'];
+        $action($item, array_merge($item->only($keep), $changes), $viewer);
 
         return Response::structured($this->present($item, $viewer));
     }

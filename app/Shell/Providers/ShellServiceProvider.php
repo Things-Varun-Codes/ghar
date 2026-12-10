@@ -3,6 +3,7 @@
 namespace App\Shell\Providers;
 
 use App\Http\Middleware\EnsureRoomIsOn;
+use App\Shell\Actions\DisconnectAssistant;
 use App\Shell\Auth\ShellLockoutResponse;
 use App\Shell\Controllers\AuthorizeAssistantController;
 use App\Shell\Listeners\BlockLastAdminDemotion;
@@ -27,6 +28,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Contracts\LockoutResponse;
+use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
 use Laravel\Passport\Passport;
 use NotificationChannels\WebPush\Events\NotificationFailed;
 use Spatie\Permission\Events\RoleDetachedEvent;
@@ -54,9 +56,7 @@ class ShellServiceProvider extends ServiceProvider
         // Its routes (/oauth/*) exist only while assistants may connect: see routes/ai.php.
         // Assistants sign in with a code in the browser, never the device flow.
         Passport::$deviceCodeGrantEnabled = false;
-        if (! config('mcp.enabled')) {
-            Passport::ignoreRoutes();
-        }
+        Passport::$registersRoutes = (bool) config('mcp.enabled');
     }
 
     public function boot(): void
@@ -80,6 +80,10 @@ class ShellServiceProvider extends ServiceProvider
         Event::listen(Login::class, UpdateLastLoginAt::class);
 
         Event::listen(NotificationFailed::class, ReportFailedPush::class);
+
+        // Turning two-step sign-in on is how a member locks out whoever else got in: assistants
+        // approved before then have to be approved again.
+        Event::listen(TwoFactorAuthenticationConfirmed::class, fn (TwoFactorAuthenticationConfirmed $event) => app(DisconnectAssistant::class)($event->user));
 
         // A connected assistant signs in again each day with its refresh token; one unused for
         // three months has to be approved again.

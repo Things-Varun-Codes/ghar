@@ -20,5 +20,11 @@ class DisconnectAssistant
             ->update(['revoked' => true]);
 
         $tokens->update(['revoked' => true]);
+
+        // A code handed out just before is still good for its ten minutes: void it too.
+        Passport::authCode()->newQuery()
+            ->where('user_id', $user->id)
+            ->when($clientId !== null, fn ($query) => $query->where('client_id', $clientId))
+            ->update(['revoked' => true]);
     }
 }

@@ -8,7 +8,6 @@ use App\MiniApps\Corner\Models\Item;
 use App\MiniApps\Corner\Support\ListItems;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Pagination\Cursor;
-use Illuminate\Pagination\CursorPaginator;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -39,8 +38,6 @@ class ShelfListItems extends ShelfTool
         $list = $this->list($request->get('list'));
         $cursor = $request->get('cursor');
 
-        CursorPaginator::currentCursorResolver(fn () => is_string($cursor) ? Cursor::fromEncoded($cursor) : null);
-
         $query = ListItems::query($list, $viewer);
         foreach (ListItems::SORTS['recent'] as [$column, $direction]) {
             $query->orderBy($column, $direction);
@@ -48,7 +45,7 @@ class ShelfListItems extends ShelfTool
 
         $status = $request->get('status');
         $page = ListItems::cursorList($list, $query, is_string($request->get('q')) ? $request->get('q') : null)
-            ->paginate(in_array($status, ['active', 'done'], true) ? $status : 'all', self::PER_PAGE, fn (Item $item) => app(ItemResource::class)($item->setRelation('list', $list), $viewer));
+            ->paginate(in_array($status, ['active', 'done'], true) ? $status : 'all', self::PER_PAGE, fn (Item $item) => app(ItemResource::class)($item->setRelation('list', $list), $viewer), is_string($cursor) ? Cursor::fromEncoded($cursor) : null);
 
         return Response::structured([
             'list' => app(ListResource::class)($list, $viewer, $list->itemsAddedByOthersThan($viewer)),

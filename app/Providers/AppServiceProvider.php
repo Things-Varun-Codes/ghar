@@ -90,7 +90,8 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('admin-mutations', Limits::perUser(30));
 
-        // An assistant's calls, on top of each room's own limits, which it shares with the web.
+        // All of an assistant's calls. Each tool also spends its room route's own limit, shared
+        // with the web (CallRoomTool).
         RateLimiter::for('mcp', Limits::perUser(120));
         RateLimiter::for('mcp-register', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 

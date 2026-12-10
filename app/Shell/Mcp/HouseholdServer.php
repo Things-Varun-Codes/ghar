@@ -19,5 +19,6 @@ class HouseholdServer extends Server
     {
         $this->name = (string) config('app.name');
         $this->tools = [WhoAmI::class, ...app(McpTools::class)->tools()];
+        $this->addMethod('tools/call', CallRoomTool::class);
     }
 }
