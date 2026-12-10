@@ -3,7 +3,6 @@
 use App\Http\Middleware\AddRobotsHeader;
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\CacheSignedMedia;
-use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -31,15 +30,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->append(CacheSignedMedia::class);
 
-        $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
-
         // AddSecurityHeaders must come after HandleInertiaRequests, so the CSP nonce exists
         // before Vite renders tags.
         $middleware->web(append: [
             // A session ends when its account's password changes, so a new password (or a
             // reset) signs out every other device.
             AuthenticateSession::class,
-            HandleAppearance::class,
             HandleInertiaRequests::class,
             AddSecurityHeaders::class,
             AddLinkHeadersForPreloadedAssets::class,

@@ -71,7 +71,6 @@ export default function HistoryLayout({
                     <Toolbar
                         count={count}
                         controls={controls}
-                        sticky={false}
                         background="var(--history-bg)"
                     />
                 )}

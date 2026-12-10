@@ -12,7 +12,7 @@ use Throwable;
  * Readiness probe. Unauthenticated, so the body says only which checks passed, nothing about
  * versions or configuration. Optional integrations (push, mail, the media bucket) never fail it.
  */
-class HealthzController extends Controller
+class HealthzController
 {
     public function __invoke(): JsonResponse
     {

@@ -1,11 +1,11 @@
-import type { FormDataType, VisitOptions } from '@inertiajs/core';
+import type { FormDataType } from '@inertiajs/core';
 import { useForm } from '@inertiajs/react';
 import { useEffect, useEffectEvent, useId } from 'react';
 import { formSubmitOptions } from '@/lib/mutation';
 import type { HouseholdMember } from '@/MiniApps/Mailbox/Components/RecipientPicker';
 import { defaultRecipientIds } from '@/MiniApps/Mailbox/Components/RecipientPicker';
 
-export const SEND_FAILED_MESSAGE = "Couldn't send that. Try again.";
+const SEND_FAILED_MESSAGE = "Couldn't send that. Try again.";
 
 type Recipients = { recipient_ids: number[] };
 
@@ -21,13 +21,6 @@ type Options<T> = {
     shownFields: (keyof T & string)[];
     /* Once someone is chosen, why it can't be sent yet, or null. */
     missing: (data: T) => string | null;
-    noRecipientHint?: string;
-};
-
-type SendOptions = {
-    onSuccess: () => void;
-    action?: string;
-    preserveState?: VisitOptions['preserveState'];
 };
 
 /*
@@ -43,7 +36,6 @@ export function useComposeForm<T extends Recipients & FormDataType<T>>({
     dirtyFields,
     shownFields,
     missing,
-    noRecipientHint = 'Choose who it’s for.',
 }: Options<T>) {
     const hintId = useId();
     const form = useForm<T>({
@@ -70,16 +62,9 @@ export function useComposeForm<T extends Recipients & FormDataType<T>>({
         followUntracked();
     }, [untrackedValues]);
 
-    const isDirty = form.isDirty;
-
-    /* Takes what's there now as the clean state; `overrides` for a value not in data yet. */
-    const gateReset = (overrides?: Partial<T>) => {
-        form.setDefaults({ ...form.data, ...overrides });
-    };
-
     const hint =
         (form.data.recipient_ids as number[]).length === 0
-            ? noRecipientHint
+            ? 'Choose who it’s for.'
             : missing(form.data);
 
     const reset = () => {
@@ -92,13 +77,13 @@ export function useComposeForm<T extends Recipients & FormDataType<T>>({
             (field) => key === field || key.startsWith(`${field}.`),
         );
 
-    const send = (url: string, options: SendOptions) =>
+    const send = (url: string, options: { onSuccess: () => void }) =>
         form.post(url, {
             preserveScroll: true,
-            preserveState: options.preserveState ?? 'errors',
+            preserveState: 'errors',
             ...formSubmitOptions({
                 component,
-                action: options.action ?? action,
+                action,
                 isShownField,
                 message: SEND_FAILED_MESSAGE,
                 onSuccess: options.onSuccess,
@@ -107,8 +92,7 @@ export function useComposeForm<T extends Recipients & FormDataType<T>>({
 
     return {
         form,
-        isDirty,
-        gateReset,
+        isDirty: form.isDirty,
         reset,
         hint,
         hintId,

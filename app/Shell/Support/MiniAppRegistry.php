@@ -4,6 +4,7 @@ namespace App\Shell\Support;
 
 use App\Shell\Models\User;
 use App\Shell\Services\Rooms;
+use Illuminate\Support\Arr;
 
 class MiniAppRegistry
 {
@@ -14,9 +15,9 @@ class MiniAppRegistry
      */
     public static function visibleFor(?User $user): array
     {
-        return collect(app(Rooms::class)->enterableBy($user))
-            ->map(fn (array $app): array => collect($app)->except('provider')->all())
-            ->values()
-            ->all();
+        return array_map(
+            fn (array $app): array => Arr::except($app, 'provider'),
+            app(Rooms::class)->enterableBy($user),
+        );
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Shell\Notifications;
 
+use App\Shell\Services\Rooms;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -34,8 +35,7 @@ class GenericPushNotification extends Notification implements ShouldQueue
     public function toWebPush(mixed $notifiable, mixed $notification): WebPushMessage
     {
         $title = $this->payload['title']
-            ?? collect(config('miniapps', []))
-                ->firstWhere('slug', $this->payload['app'])['name']
+            ?? app(Rooms::class)->name($this->payload['app'])
             ?? $this->payload['app'];
 
         return (new WebPushMessage)

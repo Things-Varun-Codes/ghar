@@ -3,13 +3,8 @@ import 'photoswipe/style.css';
 import PhotoSwipe from 'photoswipe';
 import type { SlideData } from 'photoswipe';
 import PhotoSwipeLightbox from 'photoswipe/lightbox';
-import {
-    forwardRef,
-    useEffect,
-    useImperativeHandle,
-    useRef,
-    useState,
-} from 'react';
+import type { Ref } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { useOverlayHistory } from '@/hooks/use-overlay-history';
 import { escapeHtml } from '@/lib/utils';
 
@@ -87,17 +82,15 @@ export function toSlide(item: LightboxItem): Slide {
     return { ...slide, src: copy, width: w, height: h };
 }
 
-const MediaLightbox = forwardRef<
-    MediaLightboxHandle,
-    { media: LightboxItem[] }
->(function MediaLightbox({ media }, ref) {
+export default function MediaLightbox({
+    media,
+    ref,
+}: {
+    media: LightboxItem[];
+    ref?: Ref<MediaLightboxHandle>;
+}) {
     const lightboxRef = useRef<PhotoSwipeLightbox | null>(null);
-    const mediaRef = useRef(media);
     const [isOpen, setIsOpen] = useState(false);
-
-    useEffect(() => {
-        mediaRef.current = media;
-    }, [media]);
 
     // Back closes the lightbox first; inside a sheet it shares the sheet's entry.
     useOverlayHistory(isOpen, () => lightboxRef.current?.pswp?.close());
@@ -134,7 +127,7 @@ const MediaLightbox = forwardRef<
             // instances, and pages appended since the last open are included.
             lightboxRef.current?.destroy();
 
-            const lightbox = buildLightbox(mediaRef.current.map(toSlide));
+            const lightbox = buildLightbox(media.map(toSlide));
             lightbox.on('beforeOpen', () => setIsOpen(true));
             lightbox.on('close', () => setIsOpen(false));
             lightbox.init();
@@ -144,9 +137,7 @@ const MediaLightbox = forwardRef<
     }));
 
     return null;
-});
-
-export default MediaLightbox;
+}
 
 function buildLightbox(dataSource: Slide[]): PhotoSwipeLightbox {
     const lightbox = new PhotoSwipeLightbox({

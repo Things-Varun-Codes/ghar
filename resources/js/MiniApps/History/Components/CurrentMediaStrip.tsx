@@ -60,17 +60,9 @@ export default function CurrentMediaStrip({
             <div className="grid grid-cols-[repeat(3,1fr)] gap-2">
                 {mediaItems.map((item, idx) => (
                     <div key={item.id} className="history-media-thumb">
-                        {item.thumb ? (
+                        {item.thumb || item.poster ? (
                             <img
-                                src={item.thumb}
-                                alt=""
-                                loading="lazy"
-                                decoding="async"
-                                className="block h-full w-full object-cover"
-                            />
-                        ) : item.poster ? (
-                            <img
-                                src={item.poster}
+                                src={item.thumb || item.poster || undefined}
                                 alt=""
                                 loading="lazy"
                                 decoding="async"

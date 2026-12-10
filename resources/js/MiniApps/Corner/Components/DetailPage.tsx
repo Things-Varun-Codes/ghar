@@ -83,14 +83,7 @@ export default function DetailPage({
                                                 {mark.person.id === viewerId
                                                     ? 'you'
                                                     : mark.person.name}{' '}
-                                                on{' '}
-                                                {formatPlainDate(mark.on, {
-                                                    intl: {
-                                                        day: 'numeric',
-                                                        month: 'short',
-                                                        year: 'numeric',
-                                                    },
-                                                })}
+                                                on {formatPlainDate(mark.on)}
                                             </li>
                                         ))}
                                     </ul>

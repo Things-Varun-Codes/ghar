@@ -19,11 +19,6 @@ final class LinkedThings
      */
     public static function forEvents(iterable $events): array
     {
-        $ids = [];
-        foreach ($events as $event) {
-            $ids[] = $event->id;
-        }
-
-        return app(LinkableEntities::class)->snapshotsFrom('history.event', $ids);
+        return app(LinkableEntities::class)->snapshotsFrom('history.event', collect($events)->pluck('id')->all());
     }
 }

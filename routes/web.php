@@ -4,7 +4,6 @@ use App\Http\Controllers\HealthzController;
 use App\Http\Controllers\ManifestController;
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsurePasswordSignIn;
-use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ThrottleHealthProbe;
 use App\Shell\Controllers\Admin\InvitesController;
@@ -35,7 +34,6 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 // Public and stateless: no session row, cookie or Inertia work for anonymous fetches.
 $stateless = [
-    HandleAppearance::class,
     HandleInertiaRequests::class,
     AddLinkHeadersForPreloadedAssets::class,
     StartSession::class,

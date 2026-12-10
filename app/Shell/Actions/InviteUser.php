@@ -15,7 +15,6 @@ class InviteUser
         User $inviter,
         string $email,
         string $roleName,
-        ?int $expiryDays = 7
     ): string {
         Invitation::pending()
             ->where('email', $email)
@@ -27,7 +26,7 @@ class InviteUser
         $invitation = new Invitation([
             'email' => $email,
             'role_name' => $roleName,
-            'expires_at' => now()->addDays($expiryDays),
+            'expires_at' => now()->addDays(7),
             'invited_by_user_id' => $inviter->id,
         ]);
         $invitation->token_hash = hash('sha256', $plaintext);

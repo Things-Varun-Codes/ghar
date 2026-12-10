@@ -81,7 +81,6 @@ export default function PostcardCard({ message, onDelete, isFocused }: Props) {
     return (
         <>
             <AppCard
-                variant="list"
                 base="mailbox-card"
                 className={cn('mailbox-postcard', isFocused && 'focused')}
                 // Focusable only when a link pointed here, so the list scroll can land on it.

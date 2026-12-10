@@ -51,7 +51,7 @@ class UsersController
     public function update(Request $request, User $user): RedirectResponse
     {
         $validated = $request->validate([
-            'role' => ['required', 'string', Rule::in(array_column(UserRole::cases(), 'value'))],
+            'role' => ['required', 'string', Rule::enum(UserRole::class)],
             'birthday' => Birthday::rules($user),
         ], Birthday::messages());
 

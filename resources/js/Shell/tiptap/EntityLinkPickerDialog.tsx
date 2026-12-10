@@ -26,7 +26,6 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
-import { useAppAttrs } from '@/hooks/use-app-attrs';
 import { useIsPhone } from '@/hooks/use-breakpoint';
 import { useOverlayHistory } from '@/hooks/use-overlay-history';
 import { count } from '@/lib/plural';
@@ -70,7 +69,6 @@ export default function EntityLinkPickerDialog({
     onSelect,
 }: Props) {
     const isPhone = useIsPhone();
-    const appAttrs = useAppAttrs();
     useOverlayHistory(open, () => onOpenChange(false));
 
     const [query, setQuery] = useState('');
@@ -273,7 +271,6 @@ export default function EntityLinkPickerDialog({
             <Sheet open={open} onOpenChange={onOpenChange}>
                 <SheetContent
                     side="bottom"
-                    {...appAttrs}
                     className="max-h-[85dvh] overflow-auto"
                 >
                     <SheetHeader>
@@ -288,7 +285,7 @@ export default function EntityLinkPickerDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent {...appAttrs} className="max-w-xl">
+            <DialogContent className="max-w-xl">
                 <DialogHeader>
                     <DialogTitle>{TITLE}</DialogTitle>
                     <DialogDescription>{DESCRIPTION}</DialogDescription>

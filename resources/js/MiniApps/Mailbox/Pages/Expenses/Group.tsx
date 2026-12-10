@@ -38,6 +38,7 @@ import { NO_CATEGORY_ICON } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import { categoryLabel as labelOf } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import type { ExpenseCategory } from '@/MiniApps/Mailbox/lib/expenseCategories';
 import { formatMoney } from '@/MiniApps/Mailbox/lib/money';
+import { namesFor } from '@/MiniApps/Mailbox/lib/names';
 import {
     index,
     show as showExpense,
@@ -207,12 +208,7 @@ export default function ExpensesGroup({
         (payment) => payment.from_id === viewerId || payment.to_id === viewerId,
     );
 
-    /* Mid-sentence: "you" for the viewer. */
-    const who = (id: number) =>
-        id === viewerId
-            ? 'you'
-            : (household.find((person) => person.id === id)?.name ?? 'someone');
-    const Who = (id: number) => (id === viewerId ? 'You' : who(id));
+    const { who, Who } = namesFor(household, viewerId);
     const categoryLabel = (key: string | null) => labelOf(categories, key);
     const dated = dates !== null && dates.period !== 'all';
     const filtered =

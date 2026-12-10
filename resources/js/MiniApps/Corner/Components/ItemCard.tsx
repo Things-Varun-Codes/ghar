@@ -88,7 +88,6 @@ function ItemCardBody({
     return (
         <AppCard
             base="corner-card"
-            variant="list"
             data-app="our-shelf"
             className="corner-item shell-card-stretch shell-lift"
         >

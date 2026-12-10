@@ -375,11 +375,7 @@ export default function EventSheet({
                         : "The comment you started won't be posted."
                 }
                 classNames={{
-                    content: 'history-alert-dialog',
-                    header: 'gap-0 text-left',
-                    title: 'history-alert-title-lg',
-                    description: 'history-alert-body',
-                    footer: 'flex-row justify-end gap-3',
+                    ...HISTORY_CONFIRM_CLASSES,
                     cancel: 'history-btn-keep-editing h-auto shadow-none',
                     action: 'history-btn-discard h-auto shadow-none',
                 }}

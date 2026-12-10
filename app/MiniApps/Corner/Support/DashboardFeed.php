@@ -34,7 +34,6 @@ final class DashboardFeed
                 'person' => Person::short($item->addedBy),
                 'image' => $item->pictureUrl(),
             ])
-            ->values()
             ->all();
     }
 }

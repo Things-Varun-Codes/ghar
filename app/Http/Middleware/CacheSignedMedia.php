@@ -21,20 +21,13 @@ class CacheSignedMedia
     {
         $response = $next($request);
 
-        $route = $request->route();
-
-        if (
-            ! $route
-            || ! is_object($route)
-            || $route->getName() !== 'storage.local'
-            || $response->getStatusCode() !== 200
-        ) {
+        if (! $request->routeIs('storage.local') || $response->getStatusCode() !== 200) {
             return $response;
         }
 
         $response->headers->set('Cache-Control', SignedUrls::CACHE_CONTROL);
 
-        $path = (string) $route->parameter('path');
+        $path = (string) $request->route('path');
         $disk = Storage::disk('local');
 
         $lastModified = $disk->lastModified($path);

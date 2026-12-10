@@ -40,17 +40,9 @@ export default function MediaGrid({ media, onClickItem, contextLabel }: Props) {
                     className="history-media-thumb-button"
                     style={{ cursor: onClickItem ? 'zoom-in' : 'default' }}
                 >
-                    {item.thumb ? (
+                    {item.thumb || item.poster ? (
                         <img
-                            src={item.thumb}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            className="block h-full w-full object-cover"
-                        />
-                    ) : item.poster ? (
-                        <img
-                            src={item.poster}
+                            src={item.thumb || item.poster || undefined}
                             alt=""
                             loading="lazy"
                             decoding="async"

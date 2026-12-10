@@ -37,7 +37,6 @@ import type { PickedEntity } from '@/Shell/tiptap/EntityLinkPickerDialog';
 type TiptapEditorProps = {
     value: string; // initial HTML (existing body_html from server, or '' for a new event)
     onChange: (html: string) => void; // fires DEBOUNCED (~300ms) with editor.getHTML()
-    placeholder?: string;
     htmlRef?: React.MutableRefObject<string>;
 };
 
@@ -62,7 +61,6 @@ const DEFAULT_TOOLBAR_STATE = {
 export default function TiptapEditor({
     value,
     onChange,
-    placeholder,
     htmlRef,
 }: TiptapEditorProps) {
     const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -103,8 +101,6 @@ export default function TiptapEditor({
     const [pickerOpen, setPickerOpen] = useState(false);
     const canLink = useLinking().searchable;
 
-    const placeholderText = placeholder ?? DEFAULT_PLACEHOLDER;
-
     const extensions = useMemo(
         () => [
             StarterKit.configure({
@@ -138,7 +134,7 @@ export default function TiptapEditor({
         editorProps: {
             attributes: {
                 class: 'history-prose tiptap-editor-content',
-                'data-placeholder': placeholderText,
+                'data-placeholder': DEFAULT_PLACEHOLDER,
                 // Re-enables iOS autocorrect, capitalisation and the double-space period.
                 autocorrect: 'on',
                 autocapitalize: 'sentences',
@@ -439,7 +435,6 @@ export default function TiptapEditor({
                         <ToolbarGroup>
                             <ToolbarButton
                                 label="Link to something"
-                                title="Link to something"
                                 active={false}
                                 onClick={() => setPickerOpen(true)}
                             >
@@ -548,7 +543,6 @@ type ToolbarButtonProps = {
     onClick: () => void;
     children: React.ReactNode;
     dataAttrs?: Record<string, string>;
-    title?: string;
 };
 
 function ToolbarButton({
@@ -557,13 +551,12 @@ function ToolbarButton({
     onClick,
     children,
     dataAttrs,
-    title,
 }: ToolbarButtonProps) {
     return (
         <button
             type="button"
             aria-label={label}
-            title={title ?? label}
+            title={label}
             aria-pressed={active}
             onMouseDown={(e) => {
                 // Prevent the button from stealing focus from the editor,

@@ -127,13 +127,13 @@ class ExpensesController
         // General is the whole household, past and present: a former member is only offered for a
         // payment while its books still name them.
         $payable = $group->is_general ? [...$group->activeMemberIds(), ...array_keys($nets)] : $memberIds;
-        $used = Expense::query()->where('group_id', $group->id)->whereNotNull('category')->distinct()->pluck('category')
+        $used = $group->expenses()->whereNotNull('category')->distinct()->pluck('category')
             ->map(fn (ExpenseCategory $category): string => $category->value)->all();
         // A category, or "none" for the expenses with none: either way, repayments drop out.
         $category = $request->query('category');
         $category = $category === 'none' || in_array($category, $used, true) ? $category : null;
         // Whoever paid for something here, repayments included. A refund's paid_by got money back.
-        $payers = Expense::query()->where('group_id', $group->id)->whereNull('refund_of_id')->distinct()->orderBy('paid_by_id')->pluck('paid_by_id')->all();
+        $payers = $group->expenses()->whereNull('refund_of_id')->distinct()->orderBy('paid_by_id')->pluck('paid_by_id')->all();
         $paidBy = $request->query('paid_by');
         $paidBy = is_string($paidBy) && ctype_digit($paidBy) && in_array((int) $paidBy, $payers, true) ? (int) $paidBy : null;
         // Every row that moves the viewer's balance: paid, shared, repaid, refunded.
@@ -193,7 +193,7 @@ class ExpensesController
     {
         Gate::authorize('view', $group);
 
-        $named = Expense::query()->where('group_id', $group->id)->distinct()->pluck('paid_by_id')
+        $named = $group->expenses()->distinct()->pluck('paid_by_id')
             ->merge(ExpenseShare::query()->whereIn('expense_id', Expense::query()->where('group_id', $group->id)->select('id'))->distinct()->pluck('user_id'))
             ->all();
         $people = self::onTheBooks($group, $household, $named)->whereIn('id', [...$group->memberIds(), ...$named])->values();
