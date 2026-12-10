@@ -26,6 +26,7 @@ class RuleSchemaTest extends TestCase
             'ids.*' => ['integer'],
             'on' => ['boolean'],
             'when' => ['date'],
+            'day' => ['date_format:Y-m-d'],
         ]);
 
         $this->assertSame(['name', 'kind'], $schema['required']);
@@ -35,6 +36,7 @@ class RuleSchemaTest extends TestCase
         $this->assertSame('integer', $schema['properties']['ids']['items']['type']);
         $this->assertSame('boolean', $schema['properties']['on']['type']);
         $this->assertSame('date', $schema['properties']['when']['format']);
+        $this->assertSame('date', $schema['properties']['day']['format']);
     }
 
     public function test_a_partial_schema_requires_nothing(): void

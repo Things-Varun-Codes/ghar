@@ -19,20 +19,13 @@ when work lands, delete lines when they stop being true.
   upgrade keeps what it had.
 - **Assistants (MCP)** — with `MCP_ENABLED`, a member connects Claude, ChatGPT or another MCP
   client at `/mcp` (OAuth through Passport, consent page, Settings → Assistants to disconnect) and it
-  acts as them. Shelf, History and Exchange's mail have their tools; every room route needs a tool or a written skip
+  acts as them. Every room has its tools; every room route needs a tool or a written skip
   (`McpCoverageTest`).
 - **Quality gates** — Eloquent strict mode, GitHub Actions CI, lefthook hooks, route-drift check,
   Vitest unit tier, headless and fault-injection smoke, restrictive user-FK offboarding.
 - **Development** — one-command seeded environment on PostgreSQL with a sample household.
 
 ## Planned
-
-### Assistant tools for expenses
-
-The pattern the other rooms use: move each expense write out of `ExpensesController` and
-`ExpenseGroupsController` into an action that checks the policy, validates and pushes; add the tools
-in Exchange's `Mcp/Tools.php` in place of the "not yet" skips; drop the two `ghar.controllerWrites`
-lines from `phpstan.neon`.
 
 ### Treasure Hunt mini app
 

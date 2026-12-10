@@ -34,13 +34,20 @@ final class Tools
         $mcp->register($room, ExchangePayCitation::class, "{$routes}citations.pay");
         $mcp->register($room, ExchangeWithdrawCitation::class, "{$routes}citations.destroy");
 
-        // shortcut: expenses' tools come in their own pull request; until then their routes wait.
-        foreach ([
-            'balances', 'destroy', 'groups.archive', 'groups.destroy', 'groups.export', 'groups.order', 'groups.show',
-            'groups.store', 'groups.unarchive', 'groups.update', 'index', 'refunds.store', 'restore', 'settle',
-            'settlements.store', 'show', 'store', 'update',
-        ] as $route) {
-            $mcp->skip("{$routes}expenses.{$route}", 'not yet: the expenses tools come next');
-        }
+        $mcp->register($room, ExchangeExpenseGroups::class, "{$routes}expenses.index");
+        $mcp->register($room, ExchangeBalances::class, "{$routes}expenses.balances");
+        $mcp->register($room, ExchangeExpenseGroup::class, "{$routes}expenses.groups.show", "{$routes}expenses.groups.export");
+        $mcp->register($room, ExchangeExpense::class, "{$routes}expenses.show");
+        $mcp->register($room, ExchangeAddExpense::class, "{$routes}expenses.store");
+        $mcp->register($room, ExchangeUpdateExpense::class, "{$routes}expenses.update");
+        $mcp->register($room, ExchangeDeleteExpense::class, "{$routes}expenses.destroy", "{$routes}expenses.restore");
+        $mcp->register($room, ExchangeRefund::class, "{$routes}expenses.refunds.store");
+        $mcp->register($room, ExchangeRecordPayment::class, "{$routes}expenses.settlements.store");
+        $mcp->register($room, ExchangeSettleUp::class, "{$routes}expenses.settle");
+        $mcp->register($room, ExchangeCreateGroup::class, "{$routes}expenses.groups.store");
+        $mcp->register($room, ExchangeUpdateGroup::class, "{$routes}expenses.groups.update");
+        $mcp->register($room, ExchangeArchiveGroup::class, "{$routes}expenses.groups.archive", "{$routes}expenses.groups.unarchive");
+        $mcp->register($room, ExchangeDeleteGroup::class, "{$routes}expenses.groups.destroy");
+        $mcp->skip("{$routes}expenses.groups.order", 'the order groups show in, for one person\'s screen');
     }
 }

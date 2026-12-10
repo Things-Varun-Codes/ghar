@@ -71,11 +71,11 @@ abstract class ExchangeTool extends RoomTool
      * @param  Builder<TModel>  $visible
      * @return TModel
      */
-    protected function find(Builder $visible, mixed $id, string $what): Model
+    protected function find(Builder $visible, mixed $id, string $what, string $whose = 'that you sent or received'): Model
     {
         $id = filter_var($id, FILTER_VALIDATE_INT);
 
         return ($id === false ? null : $visible->find($id))
-            ?? throw ValidationException::withMessages([$what => "There is no {$what} with that id that you sent or received."]);
+            ?? throw ValidationException::withMessages([$what => "There is no {$what} with that id {$whose}."]);
     }
 }
