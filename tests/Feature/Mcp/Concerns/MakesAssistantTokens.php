@@ -9,6 +9,21 @@ use Laravel\Passport\Token;
 
 trait MakesAssistantTokens
 {
+    /** @var array{0: string, 1: string}|null */
+    private static ?array $passportKeys = null;
+
+    /** Keys of the test's own, so nothing needs storage/oauth-*.key (CI has none). */
+    protected function setUpPassportKeys(): void
+    {
+        if (self::$passportKeys === null) {
+            $key = openssl_pkey_new(['private_key_bits' => 2048]);
+            openssl_pkey_export($key, $private);
+            self::$passportKeys = [$private, openssl_pkey_get_details($key)['key']];
+        }
+
+        config(['passport.private_key' => self::$passportKeys[0], 'passport.public_key' => self::$passportKeys[1]]);
+    }
+
     /** An access token as if the member had approved $client (Claude by default). */
     protected function tokenFor(User $user, ?Client $client = null): Token
     {

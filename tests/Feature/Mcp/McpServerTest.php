@@ -17,6 +17,12 @@ class McpServerTest extends TestCase
     use MakesAssistantTokens;
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->setUpPassportKeys();
+    }
+
     private function listTools(): array
     {
         return $this->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'])

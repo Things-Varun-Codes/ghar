@@ -22,13 +22,7 @@ class ConnectAssistantTest extends TestCase
     {
         parent::setUp();
 
-        // Keys of its own, so the test needs no storage/oauth-*.key.
-        $key = openssl_pkey_new(['private_key_bits' => 2048]);
-        openssl_pkey_export($key, $private);
-        config([
-            'passport.private_key' => $private,
-            'passport.public_key' => openssl_pkey_get_details($key)['key'],
-        ]);
+        $this->setUpPassportKeys();
     }
 
     private function client(): Client
