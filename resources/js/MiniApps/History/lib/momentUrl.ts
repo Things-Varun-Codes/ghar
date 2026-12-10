@@ -14,3 +14,13 @@ export function momentIdFromUrl(url: string): number | null {
 export function hasMomentParam(url: string): boolean {
     return hasParam(url, MOMENT_PARAM);
 }
+
+/* `&add=photos` (an assistant's upload link, HistoryUploadLink.php) opens the moment to add photos. */
+export const ADD_PARAM = 'add';
+
+export function wantsToAddPhotos(url: string): boolean {
+    return (
+        new URL(url, 'http://ghar.invalid').searchParams.get(ADD_PARAM) ===
+        'photos'
+    );
+}

@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('history_add_moment')]
-#[Description('Add a moment to Our History. The household is told. Photos and videos are added on the page.')]
+#[Description('Add a moment to Our History. The household is told. For photos or videos, give the member history_upload_link.')]
 class HistoryAddMoment extends HistoryTool
 {
     public function schema(JsonSchema $schema): array

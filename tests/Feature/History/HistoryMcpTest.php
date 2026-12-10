@@ -11,6 +11,7 @@ use App\MiniApps\History\Mcp\HistoryMoments;
 use App\MiniApps\History\Mcp\HistoryReact;
 use App\MiniApps\History\Mcp\HistoryRemoveMedia;
 use App\MiniApps\History\Mcp\HistoryUpdateMoment;
+use App\MiniApps\History\Mcp\HistoryUploadLink;
 use App\MiniApps\History\Models\Event;
 use App\MiniApps\History\Models\EventComment;
 use App\MiniApps\History\Models\EventReaction;
@@ -184,5 +185,17 @@ class HistoryMcpTest extends TestCase
         HouseholdServer::actingAs($this->ravi)->tool(HistoryRemoveMedia::class, ['moment' => $event->id, 'media' => $photo->id])->assertOk();
         $this->assertSame(0, $event->fresh()->getMedia('photos')->count());
         $this->assertSame(1, $other->fresh()->getMedia('photos')->count());
+    }
+
+    public function test_the_upload_link_opens_the_moment_for_whoever_may_add_photos(): void
+    {
+        $event = $this->moment();
+
+        HouseholdServer::actingAs($this->ravi)->tool(HistoryUploadLink::class, ['moment' => $event->id])
+            ->assertOk()
+            ->assertStructuredContentPath('url', url("/apps/our-history?moment={$event->id}&add=photos"));
+
+        HouseholdServer::actingAs($this->meera)->tool(HistoryUploadLink::class, ['moment' => $event->id])
+            ->assertHasErrors(['This action is unauthorized.']);
     }
 }
