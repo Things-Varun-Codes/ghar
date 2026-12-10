@@ -2,6 +2,7 @@
 
 namespace App\MiniApps\Mailbox\Mcp;
 
+use App\MiniApps\Mailbox\Support\EntryTypes;
 use App\Shell\Services\McpTools;
 
 /** What an assistant can do in Exchange, and which of the room's routes each tool stands for. */
@@ -9,50 +10,37 @@ final class Tools
 {
     public static function register(McpTools $mcp): void
     {
-        // shortcut: Exchange's tools aren't written yet, so every route waits; replace these
-        // skips with tools as the room moves onto actions.
+        $room = EntryTypes::ROOM;
+        $routes = 'apps.our-exchange.';
+
+        $mcp->skip("{$routes}landing", 'the doors to each kind of entry; each has its own list tool');
+
+        $mcp->register($room, ExchangePostcards::class, "{$routes}postcards.index", 'GET apps/our-exchange/flowers', 'GET apps/our-exchange/messages');
+        $mcp->register($room, ExchangeSendPostcard::class, "{$routes}postcards.store");
+        $mcp->register($room, ExchangeDeletePostcard::class, "{$routes}postcards.destroy");
+        $mcp->skip("{$routes}postcards.generate", 'pictures cost money and the member should see one before it is sent: they are made on the page');
+        $mcp->skip("{$routes}postcards.prompts.store", 'saved prompts are for making pictures, which happens on the page');
+        $mcp->skip("{$routes}postcards.prompts.destroy", 'saved prompts are for making pictures, which happens on the page');
+
+        $mcp->register($room, ExchangeCoupons::class, "{$routes}coupons.index");
+        $mcp->register($room, ExchangeCoupon::class, "{$routes}coupons.show");
+        $mcp->register($room, ExchangeSendCoupon::class, "{$routes}coupons.store");
+        $mcp->register($room, ExchangeCouponStep::class, "{$routes}coupons.request", "{$routes}coupons.cancel", "{$routes}coupons.fulfill");
+        $mcp->register($room, ExchangeWithdrawCoupon::class, "{$routes}coupons.destroy");
+
+        $mcp->register($room, ExchangeCitations::class, "{$routes}citations.index");
+        $mcp->register($room, ExchangeCitation::class, "{$routes}citations.show");
+        $mcp->register($room, ExchangeIssueCitation::class, "{$routes}citations.store");
+        $mcp->register($room, ExchangePayCitation::class, "{$routes}citations.pay");
+        $mcp->register($room, ExchangeWithdrawCitation::class, "{$routes}citations.destroy");
+
+        // shortcut: expenses' tools come in their own pull request; until then their routes wait.
         foreach ([
-            'GET apps/our-exchange/flowers',
-            'GET apps/our-exchange/messages',
-            'apps.our-exchange.citations.destroy',
-            'apps.our-exchange.citations.index',
-            'apps.our-exchange.citations.pay',
-            'apps.our-exchange.citations.show',
-            'apps.our-exchange.citations.store',
-            'apps.our-exchange.coupons.cancel',
-            'apps.our-exchange.coupons.destroy',
-            'apps.our-exchange.coupons.fulfill',
-            'apps.our-exchange.coupons.index',
-            'apps.our-exchange.coupons.request',
-            'apps.our-exchange.coupons.show',
-            'apps.our-exchange.coupons.store',
-            'apps.our-exchange.expenses.balances',
-            'apps.our-exchange.expenses.destroy',
-            'apps.our-exchange.expenses.groups.archive',
-            'apps.our-exchange.expenses.groups.destroy',
-            'apps.our-exchange.expenses.groups.export',
-            'apps.our-exchange.expenses.groups.order',
-            'apps.our-exchange.expenses.groups.show',
-            'apps.our-exchange.expenses.groups.store',
-            'apps.our-exchange.expenses.groups.unarchive',
-            'apps.our-exchange.expenses.groups.update',
-            'apps.our-exchange.expenses.index',
-            'apps.our-exchange.expenses.refunds.store',
-            'apps.our-exchange.expenses.restore',
-            'apps.our-exchange.expenses.settle',
-            'apps.our-exchange.expenses.settlements.store',
-            'apps.our-exchange.expenses.show',
-            'apps.our-exchange.expenses.store',
-            'apps.our-exchange.expenses.update',
-            'apps.our-exchange.landing',
-            'apps.our-exchange.postcards.destroy',
-            'apps.our-exchange.postcards.generate',
-            'apps.our-exchange.postcards.index',
-            'apps.our-exchange.postcards.prompts.destroy',
-            'apps.our-exchange.postcards.prompts.store',
-            'apps.our-exchange.postcards.store',
+            'balances', 'destroy', 'groups.archive', 'groups.destroy', 'groups.export', 'groups.order', 'groups.show',
+            'groups.store', 'groups.unarchive', 'groups.update', 'index', 'refunds.store', 'restore', 'settle',
+            'settlements.store', 'show', 'store', 'update',
         ] as $route) {
-            $mcp->skip($route, 'not yet: Exchange\'s tools come next');
+            $mcp->skip("{$routes}expenses.{$route}", 'not yet: the expenses tools come next');
         }
     }
 }

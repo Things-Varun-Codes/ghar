@@ -6,7 +6,7 @@ use App\MiniApps\Mailbox\Actions\CancelRequest;
 use App\MiniApps\Mailbox\Actions\FulfillCoupon;
 use App\MiniApps\Mailbox\Actions\IssueCoupon;
 use App\MiniApps\Mailbox\Actions\RequestCoupon;
-use App\MiniApps\Mailbox\Http\Requests\IssueCouponRequest;
+use App\MiniApps\Mailbox\Actions\WithdrawCoupon;
 use App\MiniApps\Mailbox\Http\Resources\CouponResource;
 use App\MiniApps\Mailbox\Models\Coupon;
 use App\Shell\Services\Household;
@@ -52,9 +52,9 @@ class CouponsController
         ]);
     }
 
-    public function store(IssueCouponRequest $request, IssueCoupon $action): RedirectResponse
+    public function store(Request $request, IssueCoupon $action): RedirectResponse
     {
-        $coupons = $action($request, $request->user());
+        $coupons = $action($request->all(), $request->user());
 
         if ($coupons->count() === 1) {
             FlashToast::success('Coupon sent.');
@@ -69,8 +69,6 @@ class CouponsController
 
     public function request(Request $request, Coupon $coupon, RequestCoupon $action): RedirectResponse
     {
-        Gate::authorize('request', $coupon);
-
         $action($coupon, $request->user());
 
         FlashToast::success('Coupon requested.');
@@ -80,8 +78,6 @@ class CouponsController
 
     public function cancel(Request $request, Coupon $coupon, CancelRequest $action): RedirectResponse
     {
-        Gate::authorize('cancel', $coupon);
-
         $action($coupon, $request->user());
 
         FlashToast::success('Request cancelled.');
@@ -91,8 +87,6 @@ class CouponsController
 
     public function fulfill(Request $request, Coupon $coupon, FulfillCoupon $action): RedirectResponse
     {
-        Gate::authorize('fulfill', $coupon);
-
         $action($coupon, $request->user());
 
         FlashToast::success('Coupon fulfilled.');
@@ -100,11 +94,9 @@ class CouponsController
         return redirect()->back();
     }
 
-    public function destroy(Request $request, Coupon $coupon): RedirectResponse
+    public function destroy(Request $request, Coupon $coupon, WithdrawCoupon $action): RedirectResponse
     {
-        Gate::authorize('delete', $coupon);
-
-        $coupon->delete();
+        $action($coupon, $request->user());
 
         FlashToast::success('Coupon withdrawn.');
 

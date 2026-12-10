@@ -50,7 +50,7 @@ class MailboxAtomicTransitionsTest extends TestCase
 
     public function test_fulfill_cannot_spend_two_units(): void
     {
-        $coupon = Coupon::factory()->requested()->create(['quantity' => 3, 'expires_at' => null]);
+        $coupon = Coupon::factory()->requested()->create(['quantity' => 3, 'expires_at' => null, 'issuer_id' => $this->actor->id]);
         $stale = Coupon::findOrFail($coupon->id);
 
         $this->assertStaleReplayRejected(app(FulfillCoupon::class), $coupon, $stale);
@@ -61,7 +61,7 @@ class MailboxAtomicTransitionsTest extends TestCase
 
     public function test_fulfill_returns_the_updated_coupon(): void
     {
-        $coupon = Coupon::factory()->requested()->create(['quantity' => 1, 'expires_at' => null]);
+        $coupon = Coupon::factory()->requested()->create(['quantity' => 1, 'expires_at' => null, 'issuer_id' => $this->actor->id]);
 
         $result = app(FulfillCoupon::class)($coupon, $this->actor);
 
@@ -71,7 +71,7 @@ class MailboxAtomicTransitionsTest extends TestCase
 
     public function test_request_cannot_push_twice(): void
     {
-        $coupon = Coupon::factory()->create(['expires_at' => null]);
+        $coupon = Coupon::factory()->create(['expires_at' => null, 'recipient_id' => $this->actor->id]);
         $stale = Coupon::findOrFail($coupon->id);
 
         $this->assertStaleReplayRejected(app(RequestCoupon::class), $coupon, $stale);
@@ -82,7 +82,7 @@ class MailboxAtomicTransitionsTest extends TestCase
 
     public function test_cancel_rechecks_the_locked_row(): void
     {
-        $coupon = Coupon::factory()->requested()->create(['expires_at' => null]);
+        $coupon = Coupon::factory()->requested()->create(['expires_at' => null, 'recipient_id' => $this->actor->id]);
         $stale = Coupon::findOrFail($coupon->id);
 
         $this->assertStaleReplayRejected(app(CancelRequest::class), $coupon, $stale);
@@ -92,7 +92,7 @@ class MailboxAtomicTransitionsTest extends TestCase
 
     public function test_pay_cannot_push_twice(): void
     {
-        $citation = Citation::factory()->create();
+        $citation = Citation::factory()->create(['recipient_id' => $this->actor->id]);
         $stale = Citation::findOrFail($citation->id);
 
         $this->assertStaleReplayRejected(app(PayCitation::class), $citation, $stale);

@@ -2,11 +2,10 @@
 
 namespace App\MiniApps\Mailbox\Actions;
 
-use App\MiniApps\Mailbox\Http\Requests\IssueCitationRequest;
-use App\MiniApps\Mailbox\Http\Requests\IssueCouponRequest;
 use App\MiniApps\Mailbox\Models\Citation;
 use App\MiniApps\Mailbox\Models\Coupon;
 use App\MiniApps\Mailbox\Support\MailboxPush;
+use App\MiniApps\Mailbox\Support\MailRules;
 use App\Shell\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -31,11 +30,16 @@ abstract class IssueToEachRecipient
     /** @return array{0: string, 1: string} the entry type and the push text after the issuer's first name */
     abstract protected function pushNotice(): array;
 
-    /** @return Collection<int, TEntry> */
-    protected function issue(IssueCitationRequest|IssueCouponRequest $request, User $issuer): Collection
+    /** @return array<string, array<int, mixed>> the fields besides who it is for */
+    abstract public static function rules(): array;
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return Collection<int, TEntry>
+     */
+    protected function issue(array $input, User $issuer): Collection
     {
-        $validated = $request->validated();
-        $recipientIds = $request->recipientIds();
+        [$validated, $recipientIds] = MailRules::validate($input, $issuer, static::rules());
 
         /** @var Collection<int, TEntry> $entries */
         $entries = DB::transaction(fn (): Collection => collect($recipientIds)->map(
