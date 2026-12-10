@@ -40,8 +40,7 @@ type ToggleState =
     | 'subscribing'
     | 'unsubscribing'
     | 'permission-denied'
-    | 'error'
-    | 'revoked-detected';
+    | 'error';
 
 type ToggleTone = 'neutral' | 'danger';
 
@@ -65,7 +64,6 @@ function serviceWorkerReady(): Promise<ServiceWorkerRegistration> {
 
 interface SharedProps {
     vapidPublicKey: string | null; // null when VAPID_PUBLIC_KEY is unset in the environment
-    flash?: { error?: string };
     auth: Auth;
     [key: string]: unknown;
 }
@@ -118,10 +116,6 @@ const SUB_LABELS = {
         text: "Couldn't change notifications on this device. Try again, or check the device's notification settings.",
         tone: 'danger',
     },
-    'revoked-detected': {
-        text: "Notifications were turned off in this device's settings. Turn the switch on to allow them again.",
-        tone: 'danger',
-    },
 } satisfies Record<ToggleState, { text: string; tone: ToggleTone }>;
 
 function MorningMemoriesRow({ on }: { on: boolean }) {
@@ -166,11 +160,7 @@ export default function NotificationsSettings({
     subscriptions,
     morningMemories,
 }: Props) {
-    const {
-        vapidPublicKey,
-        flash,
-        name: appName,
-    } = usePage<SharedProps>().props;
+    const { vapidPublicKey, name: appName } = usePage<SharedProps>().props;
 
     const [isStandalone] = useState(detectStandalone);
     const [state, setState] = useState<ToggleState>('checking');
@@ -216,21 +206,11 @@ export default function NotificationsSettings({
     }
 
     useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        const revokedDetected =
-            params.get('revoked') === '1' || flash?.error === 'revoked';
-
         if (!isStandalone) {
             return;
         }
 
         const resolveInitialState = async () => {
-            if (revokedDetected) {
-                setState('revoked-detected');
-
-                return;
-            }
-
             await resolveSubscriptionState();
         };
 

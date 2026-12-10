@@ -105,17 +105,6 @@
     color: var(--foreground);
 }
 
-/* Source order matters: must be authored after .os-admin-flash so the
-   override wins — same specificity, different source position. */
-.os-admin-flash--error {
-    background-color: color-mix(
-        in oklab,
-        var(--destructive) 10%,
-        var(--background)
-    );
-    color: var(--destructive);
-}
-
 .os-admin-group-label {
     font-size: var(--text-small);
     font-weight: 400;

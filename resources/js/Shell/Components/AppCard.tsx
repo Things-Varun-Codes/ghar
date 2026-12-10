@@ -1,31 +1,15 @@
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes } from 'react';
 
 type Props = HTMLAttributes<HTMLElement> & {
-    variant?: 'list' | 'note';
-    /** The room's card class; `--note` is appended to it for the note variant. */
+    /** The room's card class. */
     base: string;
-    className?: string;
-    children: ReactNode;
-    style?: CSSProperties;
-    'data-app'?: string;
 };
 
-export default function AppCard({
-    variant = 'list',
-    base,
-    className,
-    children,
-    style,
-    'data-app': dataApp,
-    ...rest
-}: Props) {
-    const classes = [base, variant === 'note' ? `${base}--note` : '', className]
-        .filter(Boolean)
-        .join(' ');
-
+export default function AppCard({ base, className, ...rest }: Props) {
     return (
-        <article className={classes} style={style} data-app={dataApp} {...rest}>
-            {children}
-        </article>
+        <article
+            className={[base, className].filter(Boolean).join(' ')}
+            {...rest}
+        />
     );
 }

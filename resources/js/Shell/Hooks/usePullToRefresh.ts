@@ -17,20 +17,7 @@ function pageScrollLocked(): boolean {
     );
 }
 
-export interface UsePullToRefreshOptions {
-    threshold?: number;
-    onReload?: () => void;
-}
-
-export interface UsePullToRefreshReturn {
-    pullDistance: number;
-    refreshing: boolean;
-}
-
-export function usePullToRefresh(
-    opts: UsePullToRefreshOptions = {},
-): UsePullToRefreshReturn {
-    const threshold = opts.threshold ?? 80;
+export function usePullToRefresh({ threshold = 80 } = {}) {
     const [pullDistance, setPullDistance] = useState(0);
     const [refreshing, setRefreshing] = useState(false);
 
@@ -41,10 +28,6 @@ export function usePullToRefresh(
     const refreshingRef = useRef(false);
 
     useEffect(() => {
-        if (typeof window === 'undefined') {
-            return;
-        }
-
         if (!window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
             return;
         }
@@ -135,7 +118,6 @@ export function usePullToRefresh(
             if (reached && !refreshingRef.current) {
                 refreshingRef.current = true;
                 setRefreshing(true);
-                opts.onReload?.();
 
                 router.reload({
                     onFinish: () => {
@@ -171,8 +153,6 @@ export function usePullToRefresh(
                 rafIdRef.current = null;
             }
         };
-        // opts.onReload is stable in our usage; intentional thin-deps.
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- onReload is read when the gesture ends; re-binding touch listeners per render would drop a pull in progress
     }, [threshold]);
 
     return { pullDistance, refreshing };

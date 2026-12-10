@@ -10,7 +10,6 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
-import { useAppAttrs } from '@/hooks/use-app-attrs';
 import { useOverlayHistory } from '@/hooks/use-overlay-history';
 import EntityPillContent, {
     PILL_FALLBACK_LABEL,
@@ -32,7 +31,6 @@ export default function EntityLinkPill({
         icon: string | null;
     };
 
-    const appAttrs = useAppAttrs();
     const [touchMenuOpen, setTouchMenuOpen] = useState(false);
     useOverlayHistory(touchMenuOpen, () => setTouchMenuOpen(false));
 
@@ -113,7 +111,7 @@ export default function EntityLinkPill({
             </button>
 
             <Sheet open={touchMenuOpen} onOpenChange={setTouchMenuOpen}>
-                <SheetContent side="bottom" {...appAttrs}>
+                <SheetContent side="bottom">
                     <SheetHeader>
                         <SheetTitle>{label}</SheetTitle>
                         <SheetDescription>

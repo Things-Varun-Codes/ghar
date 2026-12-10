@@ -1,6 +1,6 @@
 import { useForm, usePage } from '@inertiajs/react';
 import type { FormEventHandler } from 'react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -52,7 +52,6 @@ interface PageProps {
     users: User[];
     flash?: {
         success?: string;
-        error?: string;
     };
     errors: Record<string, string>;
     [key: string]: unknown;
@@ -80,7 +79,7 @@ export default function NotificationsSend() {
     const showChannelError =
         !!errors.channels || (attemptedSubmit && data.channels.length === 0);
 
-    const isOnlyUser = useMemo(() => users.length === 1, [users.length]);
+    const isOnlyUser = users.length === 1;
 
     const toggleChannel = (channel: string) => {
         // Inertia v3's setData(key, value) does NOT unpack a function updater —
@@ -122,18 +121,14 @@ export default function NotificationsSend() {
                 backChevron
                 subtitle="Sends one person a push notification, an email, or both."
             >
-                {(flash?.success || flash?.error) && (
+                {flash?.success && (
                     <Alert
-                        variant={flash?.success ? 'default' : 'destructive'}
-                        className={cn(
-                            'os-admin-flash mb-6 border-0',
-                            !flash?.success && 'os-admin-flash--error',
-                        )}
-                        role={flash?.success ? 'status' : 'alert'}
+                        className="os-admin-flash mb-6 border-0"
+                        role="status"
                         data-testid="admin-notifications-flash"
                     >
                         <AlertDescription className="text-current">
-                            {flash?.success ?? flash?.error}
+                            {flash.success}
                         </AlertDescription>
                     </Alert>
                 )}

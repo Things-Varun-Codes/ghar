@@ -170,7 +170,6 @@ export default function ListNavBand({
             {tabs}
 
             <Toolbar
-                sticky={false}
                 className="list-nav-band"
                 count={
                     // Wrapped unconditionally (even with no spinner) so the
