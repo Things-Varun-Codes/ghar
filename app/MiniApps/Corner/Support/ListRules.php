@@ -1,37 +1,18 @@
 <?php
 
-namespace App\MiniApps\Corner\Http\Requests;
+namespace App\MiniApps\Corner\Support;
 
-use App\MiniApps\Corner\Models\CornerList;
 use App\Shell\Support\LucideIcon;
 use Closure;
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/** Creating and editing a list. */
-class SaveListRequest extends FormRequest
+/** What a list may hold, for making one and changing one. */
+final class ListRules
 {
-    public function authorize(): bool
-    {
-        $list = $this->route('list');
-
-        return $list instanceof CornerList
-            ? $this->user()->can('update', $list)
-            : $this->user()->can('create', CornerList::class);
-    }
-
-    protected function prepareForValidation(): void
-    {
-        foreach (['name', 'done_label', 'todo_label'] as $field) {
-            if (is_string($this->input($field))) {
-                $this->merge([$field => Str::squish($this->input($field))]);
-            }
-        }
-    }
-
     /** @return array<string, array<int, mixed>> */
-    public function rules(): array
+    public static function all(): array
     {
         return [
             'name' => ['required', 'string', 'max:60'],
@@ -48,8 +29,23 @@ class SaveListRequest extends FormRequest
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    public static function validate(array $input): array
+    {
+        foreach (['name', 'done_label', 'todo_label'] as $field) {
+            if (is_string($input[$field] ?? null)) {
+                $input[$field] = Str::squish($input[$field]);
+            }
+        }
+
+        return Validator::make($input, self::all(), self::messages())->validate();
+    }
+
     /** @return array<string, string> */
-    public function messages(): array
+    public static function messages(): array
     {
         return [
             'name.required' => 'Give the list a name.',

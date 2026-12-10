@@ -36,6 +36,10 @@ what other people made.
 - **Strangers.** Everything except the login, single sign-on, two-step code, password-reset, invite-acceptance and health pages
   and the app manifest (which carries only the app's name) needs an account. There is no registration. Invite tokens are single-use, expire after 7 days and
   are stored only as hashes. Login, the two-step code and invite acceptance are rate-limited, and reset emails are throttled per address.
+  With assistants turned on (`MCP_ENABLED`), `/mcp` answers only to an assistant's token, and the
+  OAuth pages an assistant needs to get one (its discovery documents, registration, the token
+  exchange and the approval page, which asks for an account) are open too. Registration accepts only
+  return addresses on the `MCP_REDIRECT_DOMAINS` list and is rate-limited.
 - **Members from each other.** Notes, postcards, coupons and citations are visible only to the sender
   and recipients; admins can't read them either. A group's shared expenses are seen only by its
   members, not by admins. Editing or deleting a moment or list item takes its creator or
@@ -63,6 +67,9 @@ what other people made.
   never creates an account without an invite. With `OIDC_ONLY`, which turns password sign-in off, the
   provider alone decides who is whom: Ghar's two-step sign-in is no longer asked, and a first
   sign-in is matched to an account by email. See "Single sign-on" in [`DEPLOY.md`](./DEPLOY.md).
+- **An assistant a member approved.** It can do anything that member can, and text it reads here
+  (a note someone else wrote) could try to steer it. Approve only an assistant you set up yourself;
+  disconnect it in Settings, under Assistants.
 - **A stolen password, for anyone without two-step sign-in.** It is optional, so a member who
   hasn't turned it on under Settings is protected by their password alone.
 - **The app's name and address.** The sign-in page and the manifest show `APP_NAME` to anyone who

@@ -112,6 +112,11 @@ export const routes = [
         description: '/settings/appearance (light, dark or the device)',
     },
     {
+        path: '/settings/assistants',
+        auth: true,
+        description: '/settings/assistants (connected AI assistants)',
+    },
+    {
         path: '/settings/notifications',
         auth: true,
         description: '/settings/notifications (push opt-in settings)',

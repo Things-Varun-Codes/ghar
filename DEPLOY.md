@@ -307,6 +307,17 @@ than 90 days are pruned weekly.
     writes is sent to that server. The provider has no default: until it and what it needs are set,
     Postcards is switched off in Admin → Rooms, which says what is missing.
 
+- **AI assistants** (`MCP_ENABLED=true`): a member can connect an assistant such as Claude or
+  ChatGPT under Settings → Assistants, which shows the address to add (`{APP_URL}/mcp`). The
+  assistant sends them here to sign in (two-step sign-in and single sign-on included) and approve
+  it, then acts as them: what they can see and do, nothing more, and the household sees its changes
+  as theirs. claude.ai and ChatGPT reach your server from the internet, so the site must be on
+  public HTTPS with `APP_URL` set to that address; a desktop client also works on a home network.
+  `MCP_REDIRECT_DOMAINS` lists the sites an assistant may send someone back to after they approve
+  it (comma separated, default Claude, ChatGPT and localhost); anyone can register an assistant,
+  so keep it short. The keys that sign assistants' tokens are made on first start in the storage
+  volume (`storage/oauth-*.key`); losing them only means connecting again. Each member can
+  disconnect an assistant in Settings, and removing a member disconnects theirs.
 - **Short links for NFC tags** (`/go/{code}`, managed in Admin) sit behind login. iOS opens NFC
   taps in Safari, not in the installed app, so log in once in Safari with "Remember me" ticked.
 
@@ -589,6 +600,8 @@ below. A self-host install only needs the few in `.env.selfhost.example`, becaus
 - `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_LABEL`,
   `OIDC_LINK_BY_EMAIL`, `OIDC_ONLY`: see
   [Single sign-on](#single-sign-on).
+- `MCP_ENABLED` / `MCP_REDIRECT_DOMAINS`: `false` / Claude, ChatGPT and localhost. See
+  [Optional features](#optional-features).
 - `PHOTON_URL`, `MAP_TILES_URL`, `IMAGE_AI_PROVIDER`, `IMAGE_AI_URL`, `IMAGE_AI_KEY`,
   `IMAGE_AI_MODEL`, `IMAGE_AI_SIZE`: see
   [Optional features](#optional-features).
@@ -660,6 +673,8 @@ OIDC_CLIENT_SECRET=
 OIDC_LABEL=
 OIDC_LINK_BY_EMAIL=
 OIDC_ONLY=
+MCP_ENABLED=
+MCP_REDIRECT_DOMAINS=
 PHOTON_URL=
 MAP_TILES_URL=
 IMAGE_AI_PROVIDER=

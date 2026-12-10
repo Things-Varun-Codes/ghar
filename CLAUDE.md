@@ -40,6 +40,11 @@ Design: **`DESIGN.md`**. Everything else below guards against a real bug; the co
 - **Push** about what the household does goes only through `PushDispatcher` (`toHousehold`,
   `toUsers`), after the transaction commits. Reactions send nothing. (The admin's Notifications
   page and `notify:test` send their own test message.)
+- **Assistants (MCP)** act as the member who connected them (`/mcp`, Passport tokens, the `api`
+  guard). A room's controllers don't write (`ghar.controllerWrites`): each change is an action that
+  authorizes with `Gate::forUser($actor)`, validates its own input and pushes, and a tool in the
+  room's `Mcp/` calls that same action. Tool inputs come from the action's rules (`RuleSchema`).
+  Every room route has a tool or a reason in `Mcp/Tools.php` (`McpCoverageTest`).
 - **Outbound fetches** of pasted addresses go through `SafeFetcher` (no private, loopback or
   metadata addresses); a failed fetch saves what was typed, never errors.
 - **Never indexable:** `robots.txt`, the robots meta tag and `X-Robots-Tag` (middleware and nginx)
@@ -60,7 +65,7 @@ Design: **`DESIGN.md`**. Everything else below guards against a real bug; the co
 
 **A new room:** an entry in `config/miniapps.php` (with `component_prefix` and `nav_label`), a
 provider holding `SLUG` that registers everything in `boot()` (policies, limiters, commands,
-`registerFeed`, `LinkableEntities`, `UserOwnedContent`), `routes/miniapps/{slug}.php`,
+`registerFeed`, `LinkableEntities`, `UserOwnedContent`, its `Mcp\Tools::register`), `routes/miniapps/{slug}.php`,
 `database/migrations/{slug}/`, `MiniApps/{App}/nav-icon.tsx`, `themes/{slug}.css` imported in
 `app.css`, smoke routes in `scripts/smoke/routes.mjs` (and `privacyRoutes` for its private pages), the
 regenerated `tests/contract/`, and a `DevData/{App}Data.php` seeder. The shell

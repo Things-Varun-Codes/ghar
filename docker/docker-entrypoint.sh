@@ -91,6 +91,12 @@ if [ -z "${VAPID_PUBLIC_KEY:-}" ] || [ -z "${VAPID_PRIVATE_KEY:-}" ]; then
     echo "[entrypoint] generated Web Push keys into $SECRETS_FILE."
 fi
 chmod 600 "$SECRETS_FILE" 2>/dev/null || true
+# The keys that sign a connected assistant's tokens (MCP_ENABLED), made even while that is off
+# so turning it on needs nothing else.
+if [ -z "${PASSPORT_PRIVATE_KEY:-}" ] && [ ! -f storage/oauth-private.key ]; then
+    php artisan passport:keys --no-interaction --no-ansi > /dev/null
+    echo "[entrypoint] generated OAuth keys into storage/."
+fi
 export APP_KEY
 export VAPID_SUBJECT="${VAPID_SUBJECT:-${APP_URL:-}}"
 

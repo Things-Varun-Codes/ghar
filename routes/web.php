@@ -18,6 +18,7 @@ use App\Shell\Controllers\MapTilesController;
 use App\Shell\Controllers\OidcController;
 use App\Shell\Controllers\PlaceSearchController;
 use App\Shell\Controllers\Settings\AppearanceController;
+use App\Shell\Controllers\Settings\AssistantsController;
 use App\Shell\Controllers\Settings\EmailVerificationController;
 use App\Shell\Controllers\Settings\NotificationsController;
 use App\Shell\Controllers\Settings\PasswordController;
@@ -111,6 +112,11 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('/appearance', AppearanceController::class)
             ->middleware('throttle:settings-profile')
             ->name('appearance.update');
+
+        Route::get('/assistants', [AssistantsController::class, 'show'])->name('assistants.show');
+        Route::delete('/assistants/{client}', [AssistantsController::class, 'destroy'])
+            ->middleware('throttle:settings-profile')
+            ->name('assistants.destroy');
 
         Route::get('/notifications', [NotificationsController::class, 'show'])->name('notifications.show');
         Route::patch('/notifications/morning-memories', [NotificationsController::class, 'updateMorningMemories'])

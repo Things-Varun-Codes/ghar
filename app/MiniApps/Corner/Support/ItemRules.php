@@ -2,6 +2,8 @@
 
 namespace App\MiniApps\Corner\Support;
 
+use Illuminate\Support\Facades\Validator;
+
 /** What an item may hold. Every part but a name (or a link to take one from) is optional. */
 final class ItemRules
 {
@@ -32,6 +34,15 @@ final class ItemRules
             // The picture was taken away on purpose, so a link's own isn't put back.
             'no_picture' => ['nullable', 'boolean'],
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    public static function validate(array $input): array
+    {
+        return Validator::make($input, self::all(), self::messages())->validate();
     }
 
     /** @return array<string, string> */

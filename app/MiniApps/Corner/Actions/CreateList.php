@@ -3,9 +3,11 @@
 namespace App\MiniApps\Corner\Actions;
 
 use App\MiniApps\Corner\Models\CornerList;
+use App\MiniApps\Corner\Support\ListRules;
 use App\Shell\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 class CreateList
@@ -15,9 +17,12 @@ class CreateList
 
     private const ATTEMPTS = 3;
 
-    /** @param  array<string, mixed>  $data validated by SaveListRequest */
-    public function __invoke(array $data, User $creator): CornerList
+    /** @param  array<string, mixed>  $input */
+    public function __invoke(array $input, User $creator): CornerList
     {
+        Gate::forUser($creator)->authorize('create', CornerList::class);
+        $data = ListRules::validate($input);
+
         for ($attempt = 1; ; $attempt++) {
             try {
                 return DB::transaction(fn (): CornerList => CornerList::create([

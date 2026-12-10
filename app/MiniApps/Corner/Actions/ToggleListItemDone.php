@@ -5,11 +5,14 @@ namespace App\MiniApps\Corner\Actions;
 use App\MiniApps\Corner\Models\Item;
 use App\Shell\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class ToggleListItemDone
 {
     public function __invoke(Item $item, User $user): void
     {
+        Gate::forUser($user)->authorize('toggleDone', $item);
+
         $item->loadMissing('list');
 
         if ($item->list->done_per_person) {

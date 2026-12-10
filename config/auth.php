@@ -13,6 +13,13 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // An assistant a member connected (/mcp). The same provider, so a former member's
+        // token is refused.
+        'api' => [
+            'driver' => 'passport',
+            'provider' => 'users',
+        ],
     ],
 
     'providers' => [

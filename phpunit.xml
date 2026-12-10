@@ -39,6 +39,7 @@
         <env name="DB_PASSWORD" value="ghar"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
+        <env name="MCP_ENABLED" value="true" force="true"/>
         <!-- Pinned so a local .env can't bleed in: tests fake the 'r2' disk specifically. -->
         <env name="MEDIA_DISK" value="s3" force="true"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

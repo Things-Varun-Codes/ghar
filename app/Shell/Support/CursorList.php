@@ -4,6 +4,7 @@ namespace App\Shell\Support;
 
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\Cursor;
 use Inertia\Inertia;
 use Inertia\ScrollMetadata;
 use Inertia\ScrollProp;
@@ -81,9 +82,9 @@ class CursorList
      *               next_page_url: ?string, prev_page_url: ?string, per_page: int,
      *               counts: array{all: int, active: int, done: int}}
      */
-    public function paginate(string $filter, int $perPage, callable $transform): array
+    public function paginate(string $filter, int $perPage, callable $transform, ?Cursor $cursor = null): array
     {
-        return $this->build($filter, $perPage, $transform)[0];
+        return $this->build($filter, $perPage, $transform, $cursor)[0];
     }
 
     /**
@@ -106,7 +107,7 @@ class CursorList
      *               next_page_url: ?string, prev_page_url: ?string, per_page: int,
      *               counts: array{all: int, active: int, done: int}}, 1: CursorPaginator<int, mixed>}
      */
-    private function build(string $filter, int $perPage, callable $transform): array
+    private function build(string $filter, int $perPage, callable $transform, ?Cursor $cursor = null): array
     {
         // Only the tallies: a base that selects its own columns (one with a join) can't be counted
         // alongside them.
@@ -141,7 +142,7 @@ class CursorList
             };
         }
 
-        $paginator = $query->cursorPaginate($perPage)->withQueryString();
+        $paginator = $query->cursorPaginate($perPage, cursor: $cursor)->withQueryString();
 
         $payload = array_merge(
             CursorPayload::make($paginator, $transform),

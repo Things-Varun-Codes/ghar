@@ -3,6 +3,7 @@
 namespace App\MiniApps\History\Providers;
 
 use App\MiniApps\History\Console\SendMorningMemories;
+use App\MiniApps\History\Mcp\Tools;
 use App\MiniApps\History\Models\Event;
 use App\MiniApps\History\Models\EventComment;
 use App\MiniApps\History\Observers\MediaDimensionsObserver;
@@ -13,6 +14,7 @@ use App\MiniApps\History\Support\RequestedMoment;
 use App\Shell\Models\User;
 use App\Shell\Services\DashboardSummaries;
 use App\Shell\Services\LinkableEntities;
+use App\Shell\Services\McpTools;
 use App\Shell\Support\CursorList;
 use App\Shell\Support\Limits;
 use App\Shell\Support\Region;
@@ -29,8 +31,10 @@ class HistoryServiceProvider extends ServiceProvider
 
     public function register(): void {}
 
-    public function boot(LinkableEntities $linkable, DashboardSummaries $summaries): void
+    public function boot(LinkableEntities $linkable, DashboardSummaries $summaries, McpTools $mcp): void
     {
+        Tools::register($mcp);
+
         if ($this->app->runningInConsole()) {
             $this->commands([SendMorningMemories::class]);
         }

@@ -2,6 +2,7 @@
 
 namespace App\MiniApps\Corner\Providers;
 
+use App\MiniApps\Corner\Mcp\Tools;
 use App\MiniApps\Corner\Models\CornerList;
 use App\MiniApps\Corner\Models\Item;
 use App\MiniApps\Corner\Policies\CornerListPolicy;
@@ -11,6 +12,7 @@ use App\MiniApps\Corner\Support\DashboardFeed;
 use App\Shell\Models\User;
 use App\Shell\Services\DashboardSummaries;
 use App\Shell\Services\LinkableEntities;
+use App\Shell\Services\McpTools;
 use App\Shell\Services\UserOwnedContent;
 use App\Shell\Support\Limits;
 use Carbon\CarbonImmutable;
@@ -22,7 +24,7 @@ class CornerServiceProvider extends ServiceProvider
 {
     public const SLUG = 'our-shelf';
 
-    public function boot(LinkableEntities $linkable, DashboardSummaries $summaries, UserOwnedContent $ownedContent): void
+    public function boot(LinkableEntities $linkable, DashboardSummaries $summaries, UserOwnedContent $ownedContent, McpTools $mcp): void
     {
         $ownedContent->register('corner_items', ['added_by_user_id'], 'Shelf items');
 
@@ -34,5 +36,7 @@ class CornerServiceProvider extends ServiceProvider
         RateLimiter::for('corner-mutations', Limits::perUser(30));
 
         CornerLinks::register($linkable);
+
+        Tools::register($mcp);
     }
 }

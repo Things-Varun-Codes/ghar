@@ -3,33 +3,26 @@
 namespace App\MiniApps\Corner\Controllers;
 
 use App\MiniApps\Corner\Actions\AddItem;
+use App\MiniApps\Corner\Actions\DeleteItem;
 use App\MiniApps\Corner\Actions\ToggleListItemDone;
 use App\MiniApps\Corner\Actions\UpdateItem;
-use App\MiniApps\Corner\Http\Requests\SaveItemRequest;
 use App\MiniApps\Corner\Http\Resources\ItemResource;
 use App\MiniApps\Corner\Http\Resources\ListResource;
 use App\MiniApps\Corner\Models\CornerList;
 use App\MiniApps\Corner\Models\Item;
 use App\MiniApps\Corner\Support\CornerLinks;
+use App\MiniApps\Corner\Support\ListItems;
 use App\Shell\Services\LinkableEntities;
 use App\Shell\Support\FlashToast;
 use App\Shell\Support\ListPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ItemsController
 {
     private const PER_PAGE = 50;
-
-    private const SEARCH_COLUMNS = ['title', 'notes', 'author', 'site_name'];
-
-    private const SORTS = [
-        'recent' => [['added_at', 'desc'], ['id', 'desc']],
-        'title' => [['title', 'asc'], ['id', 'asc']],
-    ];
 
     public function index(Request $request, string $list): Response
     {
@@ -39,23 +32,9 @@ class ItemsController
             return Inertia::render('MiniApps/Corner/Pages/EntityNotFound', ['kind' => 'list']);
         }
 
-        $items = $model->items()->getQuery()->with(['addedBy', 'doneBy', 'markers']);
-        $status = 'done_at';
-
-        // On a per-person list "done" means done by the viewer: their own mark is the status the
-        // filter and the counts read.
-        if ($model->done_per_person) {
-            $viewerId = $request->user()->id;
-            $items->select('corner_items.*')
-                ->leftJoin('corner_item_marks as mine', fn ($join) => $join
-                    ->on('mine.item_id', '=', 'corner_items.id')
-                    ->where('mine.user_id', '=', $viewerId));
-            $status = 'mine.done_at';
-        }
-
-        $page = ListPage::make($request, $items, self::SORTS)
-            ->status($status)
-            ->searchable(self::SEARCH_COLUMNS);
+        $page = ListPage::make($request, ListItems::query($model, $request->user()), ListItems::SORTS)
+            ->status(ListItems::statusColumn($model))
+            ->searchable(ListItems::SEARCH_COLUMNS);
 
         return Inertia::render('MiniApps/Corner/Pages/List', [
             // A closure, so loading more items (`only: ['items']`) doesn't recount the list.
@@ -94,9 +73,9 @@ class ItemsController
         ]);
     }
 
-    public function store(SaveItemRequest $request, CornerList $list, AddItem $action): RedirectResponse
+    public function store(Request $request, CornerList $list, AddItem $action): RedirectResponse
     {
-        $action($list, $request->validated(), $request->user());
+        $action($list, $request->all(), $request->user());
 
         FlashToast::success("Added to {$list->name}.");
 
@@ -104,27 +83,23 @@ class ItemsController
         return redirect()->route('apps.our-shelf.lists.show', $list->slug);
     }
 
-    public function update(SaveItemRequest $request, Item $item, UpdateItem $action): RedirectResponse
+    public function update(Request $request, Item $item, UpdateItem $action): RedirectResponse
     {
-        $action($item, $request->validated());
+        $action($item, $request->all(), $request->user());
 
         return redirect()->back();
     }
 
     public function toggleDone(Request $request, Item $item, ToggleListItemDone $action): RedirectResponse
     {
-        Gate::authorize('toggleDone', $item);
-
         $action($item, $request->user());
 
         return redirect()->back();
     }
 
-    public function destroy(Item $item): RedirectResponse
+    public function destroy(Request $request, Item $item, DeleteItem $action): RedirectResponse
     {
-        Gate::authorize('delete', $item);
-
-        $item->delete();
+        $action($item, $request->user());
 
         return redirect()->back();
     }

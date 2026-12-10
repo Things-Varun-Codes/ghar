@@ -115,6 +115,11 @@ services:
       OIDC_LINK_BY_EMAIL: ${OIDC_LINK_BY_EMAIL:-}
       OIDC_ONLY: ${OIDC_ONLY:-}
 
+      # Optional. Let members connect an AI assistant at /mcp; see DEPLOY.md
+      # "Optional features". Empty domains allow Claude, ChatGPT and localhost.
+      MCP_ENABLED: ${MCP_ENABLED:-}
+      MCP_REDIRECT_DOMAINS: ${MCP_REDIRECT_DOMAINS:-}
+
       # Optional. Place search; empty uses the public Photon at photon.komoot.io.
       PHOTON_URL: ${PHOTON_URL:-}
       # Optional. Map tiles; empty uses tiles.openfreemap.org.

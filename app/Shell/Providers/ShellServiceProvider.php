@@ -3,7 +3,9 @@
 namespace App\Shell\Providers;
 
 use App\Http\Middleware\EnsureRoomIsOn;
+use App\Shell\Actions\DisconnectAssistant;
 use App\Shell\Auth\ShellLockoutResponse;
+use App\Shell\Controllers\AuthorizeAssistantController;
 use App\Shell\Listeners\BlockLastAdminDemotion;
 use App\Shell\Listeners\ReportFailedPush;
 use App\Shell\Listeners\UpdateLastLoginAt;
@@ -12,10 +14,12 @@ use App\Shell\Observers\UserObserver;
 use App\Shell\Services\DashboardSummaries;
 use App\Shell\Services\Household;
 use App\Shell\Services\LinkableEntities;
+use App\Shell\Services\McpTools;
 use App\Shell\Services\Notify;
 use App\Shell\Services\Rooms;
 use App\Shell\Services\UserOwnedContent;
 use App\Shell\Support\RoomSwitches;
+use Carbon\CarbonInterval;
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Auth;
@@ -24,6 +28,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Contracts\LockoutResponse;
+use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
+use Laravel\Passport\Passport;
 use NotificationChannels\WebPush\Events\NotificationFailed;
 use Spatie\Permission\Events\RoleDetachedEvent;
 
@@ -44,6 +50,13 @@ class ShellServiceProvider extends ServiceProvider
         $this->app->scoped(RoomSwitches::class);
 
         $this->app->singleton(LockoutResponse::class, ShellLockoutResponse::class);
+
+        $this->app->singleton(McpTools::class);
+
+        // Its routes (/oauth/*) exist only while assistants may connect: see routes/ai.php.
+        // Assistants sign in with a code in the browser, never the device flow.
+        Passport::$deviceCodeGrantEnabled = false;
+        Passport::$registersRoutes = (bool) config('mcp.enabled');
     }
 
     public function boot(): void
@@ -67,5 +80,15 @@ class ShellServiceProvider extends ServiceProvider
         Event::listen(Login::class, UpdateLastLoginAt::class);
 
         Event::listen(NotificationFailed::class, ReportFailedPush::class);
+
+        // Turning two-step sign-in on is how a member locks out whoever else got in: assistants
+        // approved before then have to be approved again.
+        Event::listen(TwoFactorAuthenticationConfirmed::class, fn (TwoFactorAuthenticationConfirmed $event) => app(DisconnectAssistant::class)($event->user));
+
+        // A connected assistant signs in again each day with its refresh token; one unused for
+        // three months has to be approved again.
+        Passport::tokensExpireIn(CarbonInterval::day());
+        Passport::refreshTokensExpireIn(CarbonInterval::months(3));
+        Passport::authorizationView(fn (array $parameters) => AuthorizeAssistantController::show($parameters));
     }
 }

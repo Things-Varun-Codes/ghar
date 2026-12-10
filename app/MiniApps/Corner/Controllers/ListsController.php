@@ -3,61 +3,44 @@
 namespace App\MiniApps\Corner\Controllers;
 
 use App\MiniApps\Corner\Actions\CreateList;
-use App\MiniApps\Corner\Actions\SwitchDoneMode;
-use App\MiniApps\Corner\Http\Requests\SaveListRequest;
+use App\MiniApps\Corner\Actions\DeleteList;
+use App\MiniApps\Corner\Actions\ReorderLists;
+use App\MiniApps\Corner\Actions\UpdateList;
 use App\MiniApps\Corner\Models\CornerList;
 use App\Shell\Support\FlashToast;
-use App\Shell\Support\PersonalOrder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 
 class ListsController
 {
-    public function store(SaveListRequest $request, CreateList $action): RedirectResponse
+    public function store(Request $request, CreateList $action): RedirectResponse
     {
-        $list = $action($request->validated(), $request->user());
+        $list = $action($request->all(), $request->user());
 
         FlashToast::success("Made {$list->name}.");
 
         return redirect()->route('apps.our-shelf.lists.show', $list->slug);
     }
 
-    public function update(SaveListRequest $request, CornerList $list, SwitchDoneMode $switchDoneMode): RedirectResponse
+    public function update(Request $request, CornerList $list, UpdateList $action): RedirectResponse
     {
-        $validated = $request->validated();
-
-        if (array_key_exists('done_per_person', $validated)) {
-            $switchDoneMode($list, (bool) $validated['done_per_person']);
-            unset($validated['done_per_person']);
-        }
-
-        $list->update($validated);
+        $action($list, $request->all(), $request->user());
 
         FlashToast::success('Saved.');
 
         return redirect()->back();
     }
 
-    public function order(Request $request): RedirectResponse
+    public function order(Request $request, ReorderLists $action): RedirectResponse
     {
-        Gate::authorize('reorder', CornerList::class);
-
-        $validated = $request->validate([
-            'ids' => ['required', 'array', 'max:1000'],
-            'ids.*' => ['required', 'integer', 'distinct'],
-        ]);
-
-        PersonalOrder::save(CornerList::query(), $request->user(), CornerList::ORDER_SCOPE, array_map(intval(...), $validated['ids']));
+        $action($request->all(), $request->user());
 
         return redirect()->back();
     }
 
-    public function destroy(CornerList $list): RedirectResponse
+    public function destroy(Request $request, CornerList $list, DeleteList $action): RedirectResponse
     {
-        Gate::authorize('delete', $list);
-
-        $list->delete();
+        $action($list, $request->user());
 
         FlashToast::success("Deleted {$list->name}.");
 
