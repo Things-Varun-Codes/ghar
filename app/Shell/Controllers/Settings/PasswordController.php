@@ -3,6 +3,7 @@
 namespace App\Shell\Controllers\Settings;
 
 use App\Concerns\PasswordValidationRules;
+use App\Shell\Actions\DisconnectAssistant;
 use App\Shell\Support\FlashToast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,6 +35,8 @@ class PasswordController
 
         // A reset link sent before the change would otherwise still work.
         Password::broker()->deleteToken($request->user());
+        // An assistant approved with a stolen password would otherwise keep acting for months.
+        app(DisconnectAssistant::class)($request->user());
         // Keeps this device's "keep me signed in" cookie, which carries the old password's hash.
         Auth::logoutOtherDevices($validated['password']);
 

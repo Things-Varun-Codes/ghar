@@ -2,7 +2,6 @@
 
 namespace App\Shell\Observers;
 
-use App\Shell\Actions\DisconnectAssistant;
 use App\Shell\Actions\ProfilePicture;
 use App\Shell\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -14,17 +13,6 @@ use Illuminate\Support\Facades\DB;
  */
 class UserObserver
 {
-    /**
-     * A new password (changed or reset) ends every way in but this device, connected assistants
-     * included: one approved with a stolen password would otherwise keep acting for months.
-     */
-    public function updated(User $user): void
-    {
-        if ($user->wasChanged('password')) {
-            app(DisconnectAssistant::class)($user);
-        }
-    }
-
     public function deleting(User $user): void
     {
         /** @var User|null $actingUser */

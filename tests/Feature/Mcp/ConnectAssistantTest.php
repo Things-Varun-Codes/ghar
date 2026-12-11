@@ -89,8 +89,17 @@ class ConnectAssistantTest extends TestCase
             ->assertStatus(400)
             ->assertJsonPath('error', 'invalid_redirect_uri');
 
+        // Claude's own site, but not its callback folder.
+        $this->postJson('/oauth/register', ['client_name' => 'Look-alike', 'redirect_uris' => ['https://claude.ai/somewhere/else']])
+            ->assertStatus(400);
+
         $this->postJson('/oauth/register', ['client_name' => 'ChatGPT', 'redirect_uris' => ['https://chatgpt.com/connector_platform_oauth_redirect']])
             ->assertCreated();
+    }
+
+    public function test_disconnecting_something_that_is_not_an_assistant_is_not_found(): void
+    {
+        $this->actingAs(User::factory()->create())->delete('/settings/assistants/not-a-uuid')->assertNotFound();
     }
 
     public function test_settings_lists_a_members_own_assistants_and_disconnects_one(): void

@@ -2,6 +2,7 @@
 
 namespace App\MiniApps\History\Support;
 
+use App\MiniApps\History\Actions\RestoreEvent;
 use App\MiniApps\History\Models\Event;
 use App\MiniApps\History\Models\EventComment;
 use App\Shell\Services\Bin;
@@ -13,7 +14,13 @@ class HistoryBin
 {
     public static function register(Bin $bin): void
     {
-        $bin->register('history.moment', 'Moment', Event::class, fn (Event $event): string => $event->title);
+        $bin->register(
+            'history.moment',
+            'Moment',
+            Event::class,
+            fn (Event $event): string => $event->title,
+            restore: fn (Event $event) => app(RestoreEvent::class)($event),
+        );
 
         $bin->register(
             'history.comment',
