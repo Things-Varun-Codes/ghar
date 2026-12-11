@@ -10,8 +10,10 @@ use App\MiniApps\History\Observers\MediaDimensionsObserver;
 use App\MiniApps\History\Policies\CommentPolicy;
 use App\MiniApps\History\Policies\EventPolicy;
 use App\MiniApps\History\Support\DashboardFeed;
+use App\MiniApps\History\Support\HistoryBin;
 use App\MiniApps\History\Support\RequestedMoment;
 use App\Shell\Models\User;
+use App\Shell\Services\Bin;
 use App\Shell\Services\DashboardSummaries;
 use App\Shell\Services\LinkableEntities;
 use App\Shell\Services\McpTools;
@@ -31,22 +33,17 @@ class HistoryServiceProvider extends ServiceProvider
 
     public function register(): void {}
 
-    public function boot(LinkableEntities $linkable, DashboardSummaries $summaries, McpTools $mcp): void
+    public function boot(LinkableEntities $linkable, DashboardSummaries $summaries, McpTools $mcp, Bin $bin): void
     {
+        HistoryBin::register($bin);
+
         Tools::register($mcp);
 
         if ($this->app->runningInConsole()) {
             $this->commands([SendMorningMemories::class]);
         }
 
-        // Run `php artisan model:prune --model="App\MiniApps\History\Models\Event" --pretend`
-        // first to see how many moments it will remove.
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
-            $schedule->command('model:prune', ['--model' => [Event::class]])
-                ->dailyAt('03:00')
-                ->onOneServer()
-                ->runInBackground();
-
             // Hourly through the morning, so a server that was down at nine still sends; the
             // command's day claim makes every run after the first a no-op.
             $schedule->command('history:morning-memories')

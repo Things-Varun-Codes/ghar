@@ -3,6 +3,7 @@
 namespace App\MiniApps\Mailbox\Models;
 
 use App\MiniApps\Mailbox\Models\Concerns\HasRecipients;
+use App\Shell\Models\Concerns\KeptInTheBin;
 use App\Shell\Models\User;
 use Database\Factories\PostcardFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -28,6 +29,7 @@ class Postcard extends Model
 {
     use HasFactory;
     use HasRecipients;
+    use KeptInTheBin;
 
     public const RECIPIENTS_TABLE = 'mailbox_postcard_recipients';
 
@@ -42,7 +44,7 @@ class Postcard extends Model
 
     protected static function booted(): void
     {
-        static::deleting(function (Postcard $postcard): void {
+        static::forceDeleting(function (Postcard $postcard): void {
             if ($postcard->image_key !== null) {
                 Storage::disk(config('services.image_ai.disk'))->delete($postcard->image_key);
             }

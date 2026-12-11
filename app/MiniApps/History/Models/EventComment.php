@@ -2,6 +2,7 @@
 
 namespace App\MiniApps\History\Models;
 
+use App\Shell\Models\Concerns\KeptInTheBin;
 use App\Shell\Models\User;
 use Carbon\CarbonInterface;
 use Database\Factories\EventCommentFactory;
@@ -25,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class EventComment extends Model
 {
     use HasFactory;
+    use KeptInTheBin;
 
     public const MAX_LENGTH = 2000;
 

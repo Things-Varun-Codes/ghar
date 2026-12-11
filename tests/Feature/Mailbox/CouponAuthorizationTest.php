@@ -255,7 +255,7 @@ class CouponAuthorizationTest extends TestCase
         $this->assertSuccessToast($response, 'Coupon withdrawn.');
 
         // Hard delete — gone for both parties.
-        $this->assertDatabaseMissing('mailbox_coupons', ['id' => $coupon->id]);
+        $this->assertSoftDeleted($coupon);
     }
 
     public function test_issuer_cannot_withdraw_a_coupon_with_a_pending_request(): void

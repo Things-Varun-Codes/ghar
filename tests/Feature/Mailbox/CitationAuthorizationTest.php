@@ -126,7 +126,7 @@ class CitationAuthorizationTest extends TestCase
         $this->assertSuccessToast($response, 'Citation withdrawn.');
 
         // Hard delete — gone for both parties.
-        $this->assertDatabaseMissing('mailbox_citations', ['id' => $citation->id]);
+        $this->assertSoftDeleted($citation);
     }
 
     public function test_issuer_cannot_withdraw_a_paid_citation(): void

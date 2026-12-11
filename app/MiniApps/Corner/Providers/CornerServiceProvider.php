@@ -7,9 +7,11 @@ use App\MiniApps\Corner\Models\CornerList;
 use App\MiniApps\Corner\Models\Item;
 use App\MiniApps\Corner\Policies\CornerListPolicy;
 use App\MiniApps\Corner\Policies\ListItemPolicy;
+use App\MiniApps\Corner\Support\CornerBin;
 use App\MiniApps\Corner\Support\CornerLinks;
 use App\MiniApps\Corner\Support\DashboardFeed;
 use App\Shell\Models\User;
+use App\Shell\Services\Bin;
 use App\Shell\Services\DashboardSummaries;
 use App\Shell\Services\LinkableEntities;
 use App\Shell\Services\McpTools;
@@ -24,8 +26,10 @@ class CornerServiceProvider extends ServiceProvider
 {
     public const SLUG = 'our-shelf';
 
-    public function boot(LinkableEntities $linkable, DashboardSummaries $summaries, UserOwnedContent $ownedContent, McpTools $mcp): void
+    public function boot(LinkableEntities $linkable, DashboardSummaries $summaries, UserOwnedContent $ownedContent, McpTools $mcp, Bin $bin): void
     {
+        CornerBin::register($bin);
+
         $ownedContent->register('corner_items', ['added_by_user_id'], 'Shelf items');
 
         $summaries->registerFeed(self::SLUG, fn (User $user, CarbonImmutable $since): array => DashboardFeed::forUser($user, $since));

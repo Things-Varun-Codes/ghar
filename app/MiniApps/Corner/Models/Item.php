@@ -2,6 +2,7 @@
 
 namespace App\MiniApps\Corner\Models;
 
+use App\Shell\Models\Concerns\KeptInTheBin;
 use App\Shell\Models\User;
 use Database\Factories\ItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -53,6 +54,8 @@ class Item extends Model
 {
     /** @use HasFactory<ItemFactory> */
     use HasFactory;
+
+    use KeptInTheBin;
 
     protected $table = 'corner_items';
 

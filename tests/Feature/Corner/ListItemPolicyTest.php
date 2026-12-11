@@ -94,7 +94,7 @@ class ListItemPolicyTest extends TestCase
         $this->actingAs($this->admin)->from($page)->patch($url, $update)->assertRedirect($page);
         $this->assertSame($this->adder->id, $item->fresh()->added_by_user_id);
         $this->actingAs($this->admin)->from($page)->delete($url)->assertRedirect($page);
-        $this->assertModelMissing($item);
+        $this->assertSoftDeleted($item);
     }
 
     /** @param  array<string, mixed>  $update */
@@ -112,7 +112,7 @@ class ListItemPolicyTest extends TestCase
 
         $this->actingAs($this->adder)->from($page)->patch($url, $update)->assertRedirect($page);
         $this->actingAs($this->adder)->from($page)->delete($url)->assertRedirect($page);
-        $this->assertModelMissing($item);
+        $this->assertSoftDeleted($item);
     }
 
     public function test_toggling_an_item_that_does_not_exist_is_a_404(): void

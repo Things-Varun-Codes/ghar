@@ -17,6 +17,11 @@ when work lands, delete lines when they stop being true.
 - **Rooms the admin chooses** — Admin → Rooms turns History, Shelf and Exchange on or off at runtime
   (data kept), and Exchange's five entry types individually. A fresh install starts with none on; an
   upgrade keeps what it had.
+- **Bin** — deleted Shelf lists and items, moments, comments, postcards, coupons and citations
+  stay 30 days in Admin → Bin, where an admin restores them (mail shows only sender and recipients),
+  then `model:prune` removes them and their files. Expenses restore in their group; an expense group
+  can only be deleted while empty, so it is deleted for good, as are reactions, saved prompts and
+  removed photos.
 - **Assistants (MCP)** — with `MCP_ENABLED`, a member connects Claude, ChatGPT or another MCP
   client at `/mcp` (OAuth through Passport, consent page, Settings → Assistants to disconnect) and it
   acts as them. Every room has its tools; every room route needs a tool or a written skip
@@ -42,26 +47,13 @@ A branching question game: one member authors, another plays.
 - Fully self-contained under `app/MiniApps/TreasureHunt/` + `resources/js/MiniApps/TreasureHunt/`;
   follow "A new room" in CLAUDE.md.
 
-### Soft deletes everywhere and durable Undo
+### Durable Undo on the Shelf
 
-Nothing a member deletes should be lost for good: every room's deletes become soft, with a purge
-policy, and an admin can restore them (without reading private mail or expense groups to do it).
-The Shelf is first:
-
-Today Undo is a 5000 ms client-side deferral over a hard delete — close the tab mid-window and the
-row is gone. Plan:
-
-1. `SoftDeletes` + `deleted_at` on `Item` (`corner_items`), and decide whether a deleted list
-   (which cascades its items today) is soft-deleted too.
-2. One restore route + a `restore` policy method on `ListItemPolicy`.
-3. List queries and `CursorList` exclude trashed rows; All/Active/Done counts stay correct.
-4. Re-decide `useItemActions`' delete path, then update the CLAUDE.md item-actions contract and the
-   unit tests.
-5. Pick and document a purge policy.
-
-Must hold: a restore keeps the original id (History `body_html` bakes `/apps/our-shelf/{slug}/{id}`
-into stored pills, and pills from before custom lists find an item by its `legacy_id`); non-owner
-restore → 403.
+Deleted items now go to the bin (Admin → Bin), but the Shelf's Undo is still a 5000 ms client-side
+deferral: close the tab mid-window and the item is in the bin, not back on the list. Plan: delete at
+once and let Undo call a restore route (a `restore` policy method on `ListItemPolicy`, non-owner →
+403), then update the CLAUDE.md `useItemActions` contract and its unit tests. A restore keeps the
+original id (History pills bake `/apps/our-shelf/{slug}/{id}`).
 
 ### Our History inline GIFs
 

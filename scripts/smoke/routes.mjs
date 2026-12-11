@@ -132,6 +132,11 @@ export const routes = [
         description: '/admin/shortlinks (NFC short links admin)',
     },
     {
+        path: '/admin/bin',
+        auth: true,
+        description: '/admin/bin (what was deleted, to restore)',
+    },
+    {
         path: '/apps/our-shelf',
         auth: true,
         description: '/apps/our-shelf (Our Shelf landing)',

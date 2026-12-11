@@ -80,7 +80,7 @@ class WrittenPostcardsTest extends TestCase
 
         $this->actingAs($sender)->delete("/apps/our-exchange/postcards/{$postcard->id}")->assertRedirect();
 
-        $this->assertDatabaseMissing('mailbox_postcards', ['id' => $postcard->id]);
+        $this->assertSoftDeleted($postcard);
     }
 
     public function test_an_old_link_to_notes_opens_postcards_on_its_tab_without_the_old_id(): void

@@ -8,11 +8,13 @@ import {
     Send,
     ShieldCheck,
     SunMoon,
+    Trash2,
     UserPlus,
     UserRound,
     Users,
 } from 'lucide-react';
 import { pathOf } from '@/lib/url';
+import * as bin from '@/routes/admin/bin';
 import * as invites from '@/routes/admin/invites';
 import * as adminNotifications from '@/routes/admin/notifications';
 import * as rooms from '@/routes/admin/rooms';
@@ -114,6 +116,12 @@ export const ADMIN_ITEMS: ShellNavItem[] = [
         label: 'Shortlinks',
         icon: Link2,
         hint: 'Short addresses that open a page',
+    },
+    {
+        href: bin.index.url(),
+        label: 'Bin',
+        icon: Trash2,
+        hint: 'Restore what was deleted',
     },
 ];
 

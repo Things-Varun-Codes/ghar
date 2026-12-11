@@ -473,4 +473,19 @@ final class CornerData
     {
         return ['id' => $item->id, 'title' => $item->title, 'type' => 'corner.item', 'slug' => $slug];
     }
+
+    /**
+     * Seeded last, so no other id moves: an idea Ravi deleted, waiting in Admin → Bin. On a
+     * household list: the upgrade lists hold only what the upgrade moved.
+     */
+    public function seedBin(Household $h): void
+    {
+        $item = Item::factory()->create([
+            'list_id' => CornerList::query()->where('slug', 'weekend-ideas')->sole()->id,
+            'title' => 'Night market crawl',
+            'added_by_user_id' => $h->ravi->id,
+            'added_at' => $h->daysAgo(4),
+        ]);
+        $item->forceFill(['deleted_at' => $h->daysAgo(2)])->save();
+    }
 }

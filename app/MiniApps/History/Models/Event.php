@@ -2,6 +2,7 @@
 
 namespace App\MiniApps\History\Models;
 
+use App\Shell\Models\Concerns\KeptInTheBin;
 use App\Shell\Models\User;
 use Carbon\CarbonInterface;
 use Database\Factories\EventFactory;
@@ -10,10 +11,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -58,25 +57,13 @@ class Event extends Model implements HasMedia
 {
     use HasFactory;
     use InteractsWithMedia;
-    use Prunable;
-    use SoftDeletes;
+    use KeptInTheBin;
 
     protected $table = 'our_history_events';
 
     protected static function newFactory(): EventFactory
     {
         return EventFactory::new();
-    }
-
-    /**
-     * Moments in the bin for 30 days. Not MassPrunable: the per-row force delete fires
-     * medialibrary's deleting hook, which removes the stored files too.
-     *
-     * @return Builder<self>
-     */
-    public function prunable(): Builder
-    {
-        return static::onlyTrashed()->where('deleted_at', '<', now()->subDays(30));
     }
 
     /** @return array<string, string> */

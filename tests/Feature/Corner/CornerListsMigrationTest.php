@@ -47,8 +47,13 @@ class CornerListsMigrationTest extends TestCase
         $marks = require database_path('migrations/our-shelf/2026_11_20_100000_add_per_person_done_to_corner_lists.php');
         // The place columns this upgrade fills were dropped later; they come back, empty, first.
         $places = require database_path('migrations/our-shelf/2026_11_25_100000_fold_item_places_into_links_and_notes.php');
+        // The models read deleted_at, added later: it goes first and comes back last.
+        $bin = require database_path('migrations/our-shelf/2026_12_11_100000_add_deleted_at_to_corner_lists_and_items.php');
 
         if ($direction === 'down') {
+            if (Schema::hasColumn('corner_items', 'deleted_at')) {
+                $bin->down();
+            }
             if (! Schema::hasColumn('corner_items', 'lat')) {
                 $places->down();
             }
@@ -60,6 +65,7 @@ class CornerListsMigrationTest extends TestCase
 
         $migration->up();
         $marks->up();
+        $bin->up();
     }
 
     /** @return array<string, array<int, array<string, mixed>>> old table => rows, ids with gaps */

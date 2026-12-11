@@ -58,7 +58,8 @@ class CreateList
             $base = $base === '' ? 'list' : "{$base}-list";
         }
 
-        $taken = CornerList::query()
+        // A list in the bin keeps its address, so it can come back.
+        $taken = CornerList::withTrashed()
             ->where('slug', $base)
             ->orWhere('slug', 'like', "{$base}-%")
             ->pluck('slug')

@@ -122,7 +122,7 @@ class CornerListsTest extends TestCase
         $this->actingAs($this->member)->post('/apps/our-shelf/lists', $this->payload(['name' => 'books!']))->assertRedirect('/apps/our-shelf/books-3');
 
         // A list whose own name ends in a number doesn't confuse the count.
-        CornerList::query()->where('slug', 'books-2')->delete();
+        CornerList::query()->where('slug', 'books-2')->forceDelete();
         $this->actingAs($this->member)->post('/apps/our-shelf/lists', $this->payload(['name' => 'Books']))->assertRedirect('/apps/our-shelf/books-2');
 
         $this->actingAs($this->member)->post('/apps/our-shelf/lists', $this->payload(['name' => 'Lists']))->assertRedirect('/apps/our-shelf/lists-list');
@@ -375,8 +375,8 @@ class CornerListsTest extends TestCase
             ->assertRedirect('/apps/our-shelf')
             ->assertSessionHas(SessionKey::FLASH_DATA, ['toast' => ['type' => 'success', 'message' => 'Deleted Mine.']]);
 
-        $this->assertModelMissing($list);
-        $this->assertModelMissing($item);
+        $this->assertSoftDeleted($list);
+        $this->assertSoftDeleted($item);
     }
 
     public function test_the_creator_cannot_delete_once_someone_else_has_added_to_it(): void
@@ -391,7 +391,7 @@ class CornerListsTest extends TestCase
         // Once that item is gone it's theirs to delete again.
         $theirs->delete();
         $this->actingAs($this->creator)->delete("/apps/our-shelf/lists/{$list->id}")->assertRedirect('/apps/our-shelf');
-        $this->assertModelMissing($list);
+        $this->assertSoftDeleted($list);
     }
 
     public function test_an_admin_deletes_any_list_and_everything_in_it(): void
@@ -406,8 +406,8 @@ class CornerListsTest extends TestCase
         $this->actingAs($this->admin)->delete("/apps/our-shelf/lists/{$list->id}")->assertRedirect('/apps/our-shelf');
         $this->actingAs($this->admin)->delete("/apps/our-shelf/lists/{$songs->id}")->assertRedirect('/apps/our-shelf');
 
-        $this->assertModelMissing($list);
-        $this->assertModelMissing($songs);
+        $this->assertSoftDeleted($list);
+        $this->assertSoftDeleted($songs);
         $this->assertSame([$keep->id], Item::query()->pluck('id')->all());
     }
 
