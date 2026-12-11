@@ -16,7 +16,7 @@ use LogicException;
  */
 final class RuleSchema
 {
-    private const TYPES = ['string', 'integer', 'numeric', 'boolean', 'array', 'date', 'url'];
+    private const TYPES = ['string', 'integer', 'numeric', 'boolean', 'array', 'date', 'date_format', 'url'];
 
     /**
      * @param  array<string, string|array<int, mixed>>  $rules
@@ -69,7 +69,8 @@ final class RuleSchema
 
         if ($type instanceof StringType) {
             match ($kind) {
-                'date' => $type->format('date'),
+                // shortcut: any date_format reads as a plain date; say so when a rule uses another.
+                'date', 'date_format' => $type->format('date'),
                 'url' => $type->format('uri'),
                 default => null,
             };
