@@ -6,9 +6,12 @@ use App\MiniApps\Corner\Actions\CreateList;
 use App\MiniApps\Corner\Actions\DeleteList;
 use App\MiniApps\Corner\Models\CornerList;
 use App\MiniApps\Corner\Models\Item;
+use App\MiniApps\History\Actions\DeleteEvent;
+use App\MiniApps\History\Models\Event;
 use App\MiniApps\Mailbox\Models\Coupon;
 use App\MiniApps\Mailbox\Models\Postcard;
 use App\Shell\Models\User;
+use App\Shell\Services\LinkableEntities;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -94,6 +97,34 @@ class BinTest extends TestCase
 
         $this->actingAs($this->admin)->post(route('admin.bin.restore', ['kind' => 'shelf.item', 'id' => $live->id]))->assertNotFound();
         $this->actingAs($this->admin)->post(route('admin.bin.restore', ['kind' => 'nope', 'id' => 1]))->assertNotFound();
+    }
+
+    public function test_a_restored_moment_gets_its_shelf_links_back(): void
+    {
+        $item = Item::factory()->create();
+        $event = Event::factory()->create([
+            'creator_id' => $this->admin->id,
+            'body_html' => '<p>See <span data-corner-type="corner.item" data-corner-id="'.$item->id.'">it</span></p>',
+        ]);
+        app(LinkableEntities::class)->recordReference('history.event', $event->id, 'corner.item', $item->id);
+        app(DeleteEvent::class)($event, $this->admin);
+        $this->assertDatabaseMissing('entity_references', ['from_type' => 'history.event', 'from_id' => $event->id]);
+
+        $this->actingAs($this->admin)->post(route('admin.bin.restore', ['kind' => 'history.moment', 'id' => $event->id]))->assertRedirect();
+
+        $this->assertNotSoftDeleted($event);
+        $this->assertDatabaseHas('entity_references', ['from_type' => 'history.event', 'from_id' => $event->id, 'to_type' => 'corner.item', 'to_id' => $item->id]);
+    }
+
+    public function test_the_last_day_is_the_households_date(): void
+    {
+        config(['shell.timezone' => 'Asia/Kolkata']);
+        $item = Item::factory()->create();
+        $item->forceFill(['deleted_at' => '2035-06-14 20:00:00'])->save();
+
+        $this->actingAs($this->admin)->get(route('admin.bin.index'))
+            // 01:30 on 15 June in India, so kept until 15 July there.
+            ->assertInertia(fn (Assert $page) => $page->where('entries.0.gone_on', '2035-07-15'));
     }
 
     public function test_a_list_in_the_bin_keeps_its_address(): void

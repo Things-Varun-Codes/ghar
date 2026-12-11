@@ -2,6 +2,7 @@
 
 namespace App\Shell\Services;
 
+use App\Shell\Support\Region;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -49,7 +50,7 @@ class Bin
                     'label' => $entry['label'],
                     'description' => ($entry['describe'])($row),
                     'deleted_at' => $deletedAt->toIso8601String(),
-                    'gone_on' => $deletedAt->copy()->addDays(self::DAYS)->toDateString(),
+                    'gone_on' => $deletedAt->copy()->setTimezone(Region::timezone())->addDays(self::DAYS)->toDateString(),
                 ];
             }
         }

@@ -82,10 +82,10 @@ export default function Bin({ entries, days }: Props) {
             card: { as: 'meta', label: 'Deleted' },
         },
         {
-            header: 'Gone for good',
+            header: 'Kept until',
             cell: (entry) => formatPlainDate(entry.gone_on),
             className: 'os-admin-meta',
-            card: { as: 'meta', label: 'Gone for good', className: 'mb-3' },
+            card: { as: 'meta', label: 'Kept until', className: 'mb-3' },
         },
     ];
 

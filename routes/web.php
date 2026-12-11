@@ -116,6 +116,7 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('/assistants', [AssistantsController::class, 'show'])->name('assistants.show');
         Route::delete('/assistants/{client}', [AssistantsController::class, 'destroy'])
+            ->whereUuid('client')
             ->middleware('throttle:settings-profile')
             ->name('assistants.destroy');
 

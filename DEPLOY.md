@@ -314,8 +314,8 @@ than 90 days are pruned weekly.
   as theirs. claude.ai and ChatGPT reach your server from the internet, so the site must be on
   public HTTPS with `APP_URL` set to that address; a desktop client also works on a home network.
   `MCP_REDIRECT_DOMAINS` lists the sites an assistant may send someone back to after they approve
-  it (comma separated, default Claude, ChatGPT and localhost); anyone can register an assistant,
-  so keep it short. The keys that sign assistants' tokens are made on first start in the storage
+  it (comma separated prefixes, default Claude's callback folder, ChatGPT and localhost); anyone
+  can register an assistant, so keep it short and as narrow as each client allows. The keys that sign assistants' tokens are made on first start in the storage
   volume (`storage/oauth-*.key`); losing them only means connecting again. Each member can
   disconnect an assistant in Settings, and removing a member disconnects theirs.
 - **Short links for NFC tags** (`/go/{code}`, managed in Admin) sit behind login. iOS opens NFC

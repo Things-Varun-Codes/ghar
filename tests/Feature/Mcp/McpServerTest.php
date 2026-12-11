@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Mcp;
 
+use App\Actions\Fortify\ResetUserPassword;
 use App\Shell\Actions\RemoveMember;
 use App\Shell\Mcp\HouseholdServer;
 use App\Shell\Mcp\WhoAmI;
 use App\Shell\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
 use Laravel\Passport\ClientRepository;
 use Laravel\Passport\Passport;
@@ -127,11 +129,33 @@ class McpServerTest extends TestCase
         $member = User::factory()->create();
         $first = $this->tokenFor($member);
 
-        $member->update(['password' => 'a-brand-new-password']);
+        $this->actingAs($member)->put('/settings/password', [
+            'current_password' => 'password',
+            'password' => 'a-brand-new-password',
+            'password_confirmation' => 'a-brand-new-password',
+        ])->assertSessionHasNoErrors();
         $this->assertTrue($first->fresh()->revoked);
 
         $second = $this->tokenFor($member);
-        event(new TwoFactorAuthenticationConfirmed($member));
+        app(ResetUserPassword::class)->reset($member, ['password' => 'another-new-password', 'password_confirmation' => 'another-new-password']);
         $this->assertTrue($second->fresh()->revoked);
+
+        $third = $this->tokenFor($member);
+        event(new TwoFactorAuthenticationConfirmed($member));
+        $this->assertTrue($third->fresh()->revoked);
+    }
+
+    public function test_signing_in_while_the_password_is_quietly_rehashed_keeps_assistants(): void
+    {
+        $member = User::factory()->create();
+        // Hashed at a cost the app no longer uses, so signing in rehashes it.
+        $oldHash = password_hash('password', PASSWORD_BCRYPT, ['cost' => 5]);
+        DB::table('users')->where('id', $member->id)->update(['password' => $oldHash]);
+        $token = $this->tokenFor($member);
+
+        $this->post('/login', ['email' => $member->email, 'password' => 'password'])->assertRedirect();
+
+        $this->assertNotSame($oldHash, $member->fresh()->password);
+        $this->assertFalse($token->fresh()->revoked);
     }
 }
