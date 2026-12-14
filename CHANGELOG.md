@@ -9,6 +9,13 @@ Minor and patch versions don't.
 Before any upgrade, back up the database and the media volume (DEPLOY.md, "Backups and restore").
 Migrations only run forward.
 
+## [2.6.1] - 2026-12-14
+
+### Fixed
+
+- After the server restarted, connected AI assistants could no longer reach Ghar until the keys that
+  sign their tokens were fixed by hand.
+
 ## [2.6.0] - 2026-12-11
 
 ### Added
