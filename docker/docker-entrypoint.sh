@@ -97,6 +97,8 @@ if [ -z "${PASSPORT_PRIVATE_KEY:-}" ] && [ ! -f storage/oauth-private.key ]; the
     php artisan passport:keys --no-interaction --no-ansi > /dev/null
     echo "[entrypoint] generated OAuth keys into storage/."
 fi
+# The `chmod -R 775` above runs on every start, and the OAuth library refuses a key others can read.
+chmod 600 storage/oauth-*.key 2>/dev/null || true
 export APP_KEY
 export VAPID_SUBJECT="${VAPID_SUBJECT:-${APP_URL:-}}"
 
