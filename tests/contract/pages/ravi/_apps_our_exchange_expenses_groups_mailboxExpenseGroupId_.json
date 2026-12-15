@@ -282,6 +282,23 @@
       }
     ],
     "category": null,
+    "category_history": [
+      {
+        "category": "gifts",
+        "created_at": "2034-01-31T18:30:00+00:00",
+        "title": "Birthday present for Kabir"
+      },
+      {
+        "category": "travel",
+        "created_at": "2035-06-06T18:30:00+00:00",
+        "title": "Auto to the station"
+      },
+      {
+        "category": "groceries",
+        "created_at": "2035-06-03T18:30:00+00:00",
+        "title": "Groceries"
+      }
+    ],
     "dates": {
       "from": "2034-01-31",
       "period": "all",
@@ -543,7 +560,7 @@
       ],
       "next_cursor": null,
       "next_page_url": null,
-      "per_page": 50,
+      "per_page": 20,
       "prev_cursor": null,
       "prev_page_url": null
     },

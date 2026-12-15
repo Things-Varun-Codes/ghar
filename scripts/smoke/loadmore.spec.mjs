@@ -14,7 +14,7 @@ const TOAST = 'Something went wrong. Please try again.';
 const RETRY_ROW = "Couldn't load more.";
 const RETRY_BUTTON = 'Try again';
 
-const SONGS_PAGE = 50;
+const SONGS_PAGE = 20;
 const songTiles = '#corner-list-panel a[href^="/apps/our-shelf/songs/"]';
 const TIMELINE_PAGE = 20;
 const momentCards = '.history-timeline-body article.history-event-card';

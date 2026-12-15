@@ -318,6 +318,24 @@ class ExpenseLifecycleTest extends TestCase
         $this->assertModelMissing($gifts);
     }
 
+    public function test_category_suggestions_come_from_the_groups_latest_titles_whatever_the_list_shows(): void
+    {
+        $expense = fn (string $title, ?string $category) => Expense::factory()->sharedBy($this->ravi, $this->meera)->create([
+            'group_id' => $this->trip->id, 'paid_by_id' => $this->ravi->id, 'title' => $title, 'category' => $category,
+        ]);
+        $expense('Dosa', ExpenseCategory::cases()[0]->value);
+        $expense('Odds and ends', null);
+        $expense('Ferry', ExpenseCategory::cases()[1]->value);
+
+        $history = $this->actingAs($this->meera)
+            ->get(self::BASE."/groups/{$this->trip->id}?q=nothing")
+            ->assertOk()
+            ->inertiaProps('category_history');
+
+        $this->assertSame(['Ferry', 'Dosa'], array_column($history, 'title'));
+        $this->assertSame(ExpenseCategory::cases()[1]->value, $history[0]['category']);
+    }
+
     public function test_the_list_is_newest_spent_first_searchable_and_loads_more(): void
     {
         $today = Region::today();
@@ -343,6 +361,8 @@ class ExpenseLifecycleTest extends TestCase
             $cursor = $page->toArray()['props']['expenses']['next_cursor'];
         });
 
+        $this->get(self::BASE."/groups/{$this->trip->id}")
+            ->assertInertia(fn ($page) => $page->has('expenses.data', 20));
         $this->get(self::BASE."/groups/{$this->trip->id}?cursor={$cursor}")
             ->assertInertia(fn ($page) => $page->has('expenses.data', 1)->where('expenses.data.0.title', 'Ferry tickets'));
         $this->get(self::BASE."/groups/{$this->trip->id}?q=ferry")

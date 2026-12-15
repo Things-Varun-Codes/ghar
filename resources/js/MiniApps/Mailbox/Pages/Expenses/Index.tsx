@@ -27,6 +27,7 @@ import Fab from '@/Shell/Components/Fab';
 import Page from '@/Shell/Components/Page';
 import ReorderSheet from '@/Shell/Components/ReorderSheet';
 import RoomDoor from '@/Shell/Components/RoomDoor';
+import { usePrefetchPages } from '@/Shell/lib/prefetch-pages';
 import type { Person } from '@/types/person';
 
 /* `net` is the viewer's own balance in the group: positive when they are owed. */
@@ -38,6 +39,9 @@ type Props = {
     overall: number;
     members: Person[];
 };
+
+/* The first few, in the viewer's own order: the ones they use. */
+const PREFETCH_GROUPS = 2;
 
 /* A group as a door: its name, where the viewer stands in it, and who is in it. */
 function GroupDoor({
@@ -111,6 +115,14 @@ export default function ExpensesIndex({ groups, overall, members }: Props) {
     const reordering = useSheetSession<true>();
     const open = groups.filter((group) => !group.archived);
     const archived = groups.filter((group) => group.archived);
+
+    usePrefetchPages(
+        [
+            balances.url(),
+            ...open.slice(0, PREFETCH_GROUPS).map(({ id }) => show.url(id)),
+        ],
+        'expenses',
+    );
 
     return (
         <MailboxLayout>

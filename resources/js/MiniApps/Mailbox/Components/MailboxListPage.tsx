@@ -13,6 +13,7 @@ import type { SortItem } from '@/Shell/Components/ListNavBand';
 import Page from '@/Shell/Components/Page';
 import SegmentedTabs from '@/Shell/Components/SegmentedTabs';
 import { useListNavigation } from '@/Shell/Hooks/useListNavigation';
+import { usePrefetchPages } from '@/Shell/lib/prefetch-pages';
 import type { Paginated } from '@/types/paginated';
 
 type ItemConstraint = { id: number };
@@ -30,6 +31,8 @@ type MailboxListPageProps<TItem extends ItemConstraint, TTab extends string> = {
     tabsAriaLabel: string;
     tabItems: Array<{ key: TTab; label: string }>;
     tabHrefFor: (key: TTab) => string;
+    /* Opening this tab marks what is in it read, so it is never fetched ahead. */
+    marksReadTab?: TTab;
     /* Each tab's count, narrowed by the search; the tabs show them, so the band shows none. */
     tabCounts: Record<TTab, number>;
     /* Plural, for "No notes match". */
@@ -58,6 +61,7 @@ export default function MailboxListPage<
     tabsAriaLabel,
     tabItems,
     tabHrefFor,
+    marksReadTab,
     tabCounts,
     noun,
     sort,
@@ -73,6 +77,13 @@ export default function MailboxListPage<
     children,
 }: MailboxListPageProps<TItem, TTab>) {
     const { url } = usePage();
+
+    usePrefetchPages(
+        tabItems
+            .filter(({ key }) => key !== tab && key !== marksReadTab)
+            .map(({ key }) => tabHrefFor(key)),
+        tab,
+    );
 
     const navigation = useListNavigation();
     const { navigate } = navigation;

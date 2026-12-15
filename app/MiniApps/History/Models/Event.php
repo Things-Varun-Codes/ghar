@@ -151,6 +151,23 @@ class Event extends Model implements HasMedia
         }
     }
 
+    /**
+     * The years these moments fall in, newest first. Counted by the database: a page only needs
+     * the years, not a row for every moment ever added.
+     *
+     * @param  Builder<Event>  $events
+     * @return array<int, int> year => how many moments
+     */
+    public static function countByYear(Builder $events): array
+    {
+        return $events->toBase()
+            ->selectRaw('extract(year from occurred_on)::int as year, count(*) as total')
+            ->groupBy('year')
+            ->orderByDesc('year')
+            ->pluck('total', 'year')
+            ->all();
+    }
+
     public function changes(): HasMany
     {
         return $this->hasMany(EventChange::class, 'event_id')->orderByDesc('created_at');

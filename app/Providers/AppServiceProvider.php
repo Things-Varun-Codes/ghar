@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Shell\Support\Limits;
 use App\Shell\Support\Person;
+use App\Shell\Support\SignedUrls;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -23,8 +24,10 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // One per request: its signed picture URLs are memoised for that request only.
+        // One per request: what they hold (signed picture URLs, a model's photo sizes) is for that
+        // request only.
         $this->app->scoped(Person::class);
+        $this->app->scoped(SignedUrls::class);
 
         // Local only, registered here rather than auto-discovered, so it can't ship to
         // production.

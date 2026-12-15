@@ -52,9 +52,12 @@ class GalleryController
                 ->where('our_history_events.occurred_on', '<', ($year + 1).'-01-01');
         }
 
-        $paginator = $query->paginate(24)->withQueryString();
+        $media = function () use ($query) {
+            $paginator = $query->paginate(24)->withQueryString();
+            $paginator->setCollection(collect($this->present($paginator->getCollection())));
 
-        $paginator->setCollection(collect($this->present($paginator->getCollection())));
+            return Inertia::scroll($paginator);
+        };
 
         // Without the ?year predicate, or the rail would collapse to the selected year.
         $yearCollections = match ($type) {
@@ -63,41 +66,24 @@ class GalleryController
             default => ['photos', 'videos'],
         };
 
-        $availableYears = Event::query()
-            ->whereHas('media', fn ($q) => $q->whereIn('collection_name', $yearCollections))
-            ->pluck('occurred_on')
-            ->map(fn ($date) => (int) $date->year)
-            ->unique()
-            ->sortDesc()
-            ->values()
-            ->all();
-
-        $photosTotal = $this->mediaQuery()
-            ->where('collection_name', 'photos')
-            ->count();
-
-        $videosTotal = $this->mediaQuery()
-            ->where('collection_name', 'videos')
-            ->count();
-
-        $eventsTotal = Event::query()->count();
-
         ListPage::startOverUnlessLoadingMore($request, 'media');
 
         return Inertia::render('MiniApps/History/Pages/Gallery', [
-            'media' => Inertia::scroll($paginator),
+            // Closures, so the load-more and polling partial reloads skip what they didn't ask for.
+            'media' => $media,
             'filters' => [
                 'type' => $type,
                 'year' => $year,
             ],
-            'available_years' => $availableYears,
-            'counts' => [
-                'photos' => $photosTotal,
-                'videos' => $videosTotal,
-                'events' => $eventsTotal,
+            'available_years' => fn (): array => array_keys(Event::countByYear(
+                Event::query()->whereHas('media', fn ($q) => $q->whereIn('collection_name', $yearCollections)),
+            )),
+            'counts' => fn (): array => [
+                'photos' => $this->mediaQuery()->where('collection_name', 'photos')->count(),
+                'videos' => $this->mediaQuery()->where('collection_name', 'videos')->count(),
+                'events' => Event::query()->count(),
             ],
             'order' => $orderLabel,
-            // A closure, so the load-more and polling partial reloads skip it.
             'birthdays' => fn () => MemberBirthdays::forForm(),
             // Only when the photo poll asks: the tiles it names, fresh.
             'converting' => Inertia::optional(fn () => $this->present(

@@ -41,7 +41,7 @@ trait ListsSentAndReceived
             ->searchable([$searchColumn]);
 
         return Inertia::render($page, [
-            ...$list->props($prop, 50, $present),
+            ...$list->props($prop, 20, $present),
             'tab' => $tab,
             'tabCounts' => array_map(fn ($query): int => $list->countOf($query), $tabs),
             'members' => $household->optionsFor($viewer),

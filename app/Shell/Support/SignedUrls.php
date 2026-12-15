@@ -3,9 +3,13 @@
 namespace App\Shell\Support;
 
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Spatie\MediaLibrary\Conversions\Conversion;
+use Spatie\MediaLibrary\Conversions\ConversionCollection;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Spatie\MediaLibrary\Support\UrlGenerator\UrlGeneratorFactory;
 
 class SignedUrls
 {
@@ -17,6 +21,9 @@ class SignedUrls
      * a day and browsers keep them. Originals and private pictures stay on the hour.
      */
     public const SMALL_TTL_MINUTES = 24 * 60;
+
+    /** @var array<string, ConversionCollection<int, Conversion>> held for the request, by model */
+    private array $conversions = [];
 
     /** The Cache-Control a file fetched through a signed URL is served with, on any disk. */
     public static function cacheControl(int $seconds): string
@@ -73,6 +80,26 @@ class SignedUrls
     }
 
     /**
+     * The smallest picture of each, for a page that shows hundreds and opens none of them in full.
+     * Null where a photo is still converting or a video has no poster.
+     *
+     * @template TKey of array-key
+     *
+     * @param  array<TKey, array{0: Media, 1: Media|null}>  $shown  each photo or video, with its poster
+     * @return array<TKey, string|null>
+     */
+    public function covers(array $shown): array
+    {
+        $sign = fn (): array => array_map(fn (array $pair): ?string => $this->cover(...$pair), $shown);
+        $onBucket = array_filter($shown, fn (array $pair): bool => $this->isBucket($pair[0]));
+
+        // One entry for the whole page: hundreds of separate lookups would cost what signing does.
+        return $onBucket === []
+            ? $sign()
+            : $this->untilTheHour('signed-covers', array_map(fn (array $pair): array => array_map(self::fingerprint(...), $pair), $shown), $sign);
+    }
+
+    /**
      * Presigning for a bucket costs over a millisecond a link and a page has a hundred or more, so
      * each item's links are kept until the hour's window moves on. The local disk signs faster than
      * a cache answers.
@@ -81,20 +108,37 @@ class SignedUrls
      */
     private function urlsOf(Media $media, ?Media $poster): array
     {
-        if (config("filesystems.disks.{$media->disk}.driver") !== 's3') {
-            return $this->sign($media, $poster);
-        }
+        return $this->isBucket($media)
+            ? $this->untilTheHour('signed-media', array_map(self::fingerprint(...), [$media, $poster]), fn (): array => $this->sign($media, $poster))
+            : $this->sign($media, $poster);
+    }
 
+    private function isBucket(Media $media): bool
+    {
+        return config("filesystems.disks.{$media->disk}.driver") === 's3';
+    }
+
+    /** @return list<mixed>|null what a file's links depend on */
+    private static function fingerprint(?Media $file): ?array
+    {
+        return $file === null ? null : [$file->id, $file->disk, $file->conversions_disk, $file->file_name, $file->generated_conversions];
+    }
+
+    /**
+     * @template T of array
+     *
+     * @param  array<mixed>  $files
+     * @param  Closure(): T  $sign
+     * @return T
+     */
+    private function untilTheHour(string $kind, array $files, Closure $sign): array
+    {
         $window = $this->window(self::TTL_MINUTES);
-        $files = array_map(
-            fn (?Media $file): ?array => $file === null ? null : [$file->id, $file->disk, $file->conversions_disk, $file->file_name, $file->generated_conversions],
-            [$media, $poster],
-        );
 
         return Cache::remember(
-            'signed-media:'.sha1((string) json_encode([$window['starts']->getTimestamp(), $files])),
+            $kind.':'.sha1((string) json_encode([$window['starts']->getTimestamp(), $files])),
             $window['starts']->addMinutes(self::TTL_MINUTES),
-            fn (): array => $this->sign($media, $poster),
+            $sign,
         );
     }
 
@@ -111,8 +155,24 @@ class SignedUrls
             'medium' => $sized('medium'),
             'large' => $sized('large'),
             'original' => $this->urlFor($media),
-            'poster' => $poster === null ? null : $this->urlFor($poster, $poster->hasGeneratedConversion('medium') ? 'medium' : ''),
+            'poster' => $poster === null ? null : $this->posterUrl($poster),
         ];
+    }
+
+    private function cover(Media $media, ?Media $poster): ?string
+    {
+        foreach ($media->collection_name === 'photos' ? ['card', 'thumb'] : [] as $conversion) {
+            if ($media->hasGeneratedConversion($conversion)) {
+                return $this->urlFor($media, $conversion);
+            }
+        }
+
+        return $poster === null ? null : $this->posterUrl($poster);
+    }
+
+    private function posterUrl(Media $poster): string
+    {
+        return $this->urlFor($poster, $poster->hasGeneratedConversion('medium') ? 'medium' : '');
     }
 
     public function forDiskObject(string $disk, string $key, int $ttlMinutes = self::TTL_MINUTES): string
@@ -123,8 +183,24 @@ class SignedUrls
     private function urlFor(Media $media, string $conversion = ''): string
     {
         $ttl = $conversion === '' ? self::TTL_MINUTES : self::SMALL_TTL_MINUTES;
+        $url = UrlGeneratorFactory::createForMedia($media);
 
-        return $media->getTemporaryUrl($this->window($ttl)['expires'], $conversion, $this->options($ttl));
+        if ($conversion !== '') {
+            $url->setConversion($this->conversionsOf($media)->getByName($conversion));
+        }
+
+        return $url->getTemporaryUrl($this->window($ttl)['expires'], $this->options($ttl));
+    }
+
+    /**
+     * Media::getTemporaryUrl() works this list out again for every link, which is most of what a
+     * link costs. A model's sizes are the same for all its photos, unless one has edits of its own.
+     */
+    private function conversionsOf(Media $media): ConversionCollection
+    {
+        return $media->manipulations === []
+            ? $this->conversions[$media->model_type] ??= ConversionCollection::createForMedia($media)
+            : ConversionCollection::createForMedia($media);
     }
 
     /**

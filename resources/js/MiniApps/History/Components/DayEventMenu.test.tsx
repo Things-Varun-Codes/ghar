@@ -1,7 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { testMoment } from '@/MiniApps/History/lib/testMoment';
+import type { CalendarMoment } from '@/MiniApps/History/lib/types';
 import DayEventMenu from './DayEventMenu';
+
+const moment = (id: number, title: string): CalendarMoment => ({
+    id,
+    date: '2026-06-04',
+    date_label: '4 Jun 2026',
+    title,
+    location_name: null,
+    thumb: null,
+    media_count: 0,
+});
 
 it('opens on a day with several moments and opens the one picked', async () => {
     const onOpen = vi.fn();
@@ -12,10 +22,7 @@ it('opens on a day with several moments and opens the one picked', async () => {
             size="compact"
             todayClass=""
             onOpen={onOpen}
-            events={[
-                testMoment({ id: 1, title: 'Breakfast' }),
-                testMoment({ id: 2, title: 'Dinner' }),
-            ]}
+            events={[moment(1, 'Breakfast'), moment(2, 'Dinner')]}
         />,
     );
 

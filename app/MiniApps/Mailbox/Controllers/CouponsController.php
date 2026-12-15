@@ -34,7 +34,7 @@ class CouponsController
             ->searchable(['title', 'description']);
 
         return Inertia::render('MiniApps/Mailbox/Pages/Coupons/Index', [
-            ...$list->props('coupons', 50, fn (Coupon $c) => app(CouponResource::class)($c)),
+            ...$list->props('coupons', 20, fn (Coupon $c) => app(CouponResource::class)($c)),
             'tab' => $tab,
             'tabCounts' => array_map(fn ($query): int => $list->countOf($query), $tabs),
             'members' => $household->optionsFor($viewer),

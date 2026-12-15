@@ -8,25 +8,24 @@ import { count } from '@/lib/plural';
 import CalendarMonth from '@/MiniApps/History/Components/CalendarMonth';
 import EventSheet from '@/MiniApps/History/Components/EventSheet';
 import OnThisDayStrip from '@/MiniApps/History/Components/OnThisDayStrip';
-import {
-    findMoment,
-    useFreshMoments,
-} from '@/MiniApps/History/Hooks/useFreshMoments';
+import { useFreshMoments } from '@/MiniApps/History/Hooks/useFreshMoments';
 import { useMomentFromUrl } from '@/MiniApps/History/Hooks/useMomentFromUrl';
+import { useOpenMoment } from '@/MiniApps/History/Hooks/useOpenMoment';
 import HistoryLayout from '@/MiniApps/History/Layouts/HistoryLayout';
 import type {
+    CalendarMoment,
     HistoryEvent,
     MemberBirthday,
 } from '@/MiniApps/History/lib/types';
 import { calendar } from '@/routes/apps/our-history';
 import EmptyState from '@/Shell/Components/EmptyState';
+import { usePrefetchPages } from '@/Shell/lib/prefetch-pages';
 
 type Props = {
-    events: HistoryEvent[];
+    events: CalendarMoment[];
     onThisDay: HistoryEvent[];
     year: number;
     availableYears: number[];
-    eventsCount: number;
     birthdays: MemberBirthday[];
     moment?: HistoryEvent | null;
 };
@@ -34,9 +33,9 @@ type Props = {
 /** Bucket events into month → day → events[], parsing the 'YYYY-MM-DD' string
  *  by splitting on '-' (never new Date(str) — UTC-parse off-by-one for users ahead of UTC). */
 function buildMonthMaps(
-    events: HistoryEvent[],
-): Map<number, Map<number, HistoryEvent[]>> {
-    const byMonth = new Map<number, Map<number, HistoryEvent[]>>();
+    events: CalendarMoment[],
+): Map<number, Map<number, CalendarMoment[]>> {
+    const byMonth = new Map<number, Map<number, CalendarMoment[]>>();
 
     for (const e of events) {
         const parts = e.date.split('-');
@@ -59,7 +58,7 @@ function buildMonthMaps(
     return byMonth;
 }
 
-const EMPTY_DAY_MAP = new Map<number, HistoryEvent[]>();
+const EMPTY_DAY_MAP = new Map<number, CalendarMoment[]>();
 
 export default function Calendar({
     events,
@@ -71,34 +70,25 @@ export default function Calendar({
 }: Props) {
     const isMobile = useIsPhone();
 
-    const lastTriggerRef = useRef<HTMLElement | null>(null);
-    const [sheetOpen, setSheetOpen] = useState(false);
-    // The id, not a copy: the sheet reads the moment from the current props, so a reaction or
-    // a comment shows as soon as the fresh moment comes back. The copy is for while it closes.
-    const [openId, setOpenId] = useState<number | null>(null);
-    const [openedCopy, setOpenedCopy] = useState<HistoryEvent | null>(null);
-    const fresh = useFreshMoments(moment, events, onThisDay);
-    const selectedEvent =
-        findMoment(openId, fresh.rows, fresh.others, moment) ?? openedCopy;
+    const fresh = useFreshMoments(moment, [], onThisDay);
+    const { openWhole, openPreview, triggerRef, sheet } = useOpenMoment(
+        'History/Calendar',
+        moment,
+        fresh.others,
+    );
     // The menu row unmounts on close, so multi-event days return focus to the day cell passed in
     // here.
-    const openEvent = (event: HistoryEvent, triggerEl?: HTMLElement | null) => {
-        lastTriggerRef.current =
+    const openDay = (day: CalendarMoment, triggerEl?: HTMLElement | null) => {
+        triggerRef.current =
             triggerEl !== undefined
                 ? triggerEl
                 : (document.activeElement as HTMLElement | null);
-        setOpenId(event.id);
-        setOpenedCopy(event);
-        setSheetOpen(true);
+        openPreview(day);
     };
 
-    useMomentFromUrl(moment, [...events, ...onThisDay], (event) => {
-        setOpenId(event.id);
-        setOpenedCopy(event);
-        setSheetOpen(true);
-    });
+    useMomentFromUrl(moment, onThisDay, openWhole);
 
-    const byMonth = useMemo(() => buildMonthMaps(fresh.rows), [fresh.rows]);
+    const byMonth = useMemo(() => buildMonthMaps(events), [events]);
 
     // The household's day, not this device's.
     const [todayYear, todayMonth, todayDay] = usePage()
@@ -136,6 +126,11 @@ export default function Calendar({
     const minYear = availableYears.length ? Math.min(...availableYears) : year;
     const prevDisabled = year <= minYear;
     const nextDisabled = year >= todayYear;
+    usePrefetchPages(
+        prevDisabled ? [] : [calendar.url({ query: { year: year - 1 } })],
+        String(year),
+        '5m',
+    );
     const goYear = (y: number) =>
         router.get(
             calendar.url({ query: { year: y } }),
@@ -190,7 +185,11 @@ export default function Calendar({
         >
             <OnThisDayStrip
                 events={fresh.others}
-                onOpen={(e) => openEvent(e)}
+                onOpen={(e) => {
+                    triggerRef.current =
+                        document.activeElement as HTMLElement | null;
+                    openWhole(e);
+                }}
             />
 
             {yearIsEmpty ? (
@@ -259,7 +258,7 @@ export default function Calendar({
                             eventsByDay={byMonth.get(selMonth) ?? EMPTY_DAY_MAP}
                             size="large"
                             todayMonthDay={todayMonthDay}
-                            onOpen={openEvent}
+                            onOpen={openDay}
                         />
                     </TabsContent>
                 </Tabs>
@@ -276,21 +275,14 @@ export default function Calendar({
                                 eventsByDay={byMonth.get(m) ?? EMPTY_DAY_MAP}
                                 size="compact"
                                 todayMonthDay={todayMonthDay}
-                                onOpen={openEvent}
+                                onOpen={openDay}
                             />
                         );
                     })}
                 </div>
             )}
 
-            <EventSheet
-                open={sheetOpen}
-                onOpenChange={setSheetOpen}
-                mode="read"
-                editingEvent={selectedEvent}
-                triggerRef={lastTriggerRef}
-                birthdays={birthdays}
-            />
+            <EventSheet {...sheet} birthdays={birthdays} />
         </HistoryLayout>
     );
 }

@@ -20,6 +20,7 @@ import type {
     EventComment,
     HistoryEvent,
     MemberBirthday,
+    MomentPreview,
 } from '@/MiniApps/History/lib/types';
 import comments from '@/routes/apps/our-history/events/comments';
 import ConfirmDialog from '@/Shell/Components/ConfirmDialog';
@@ -28,13 +29,15 @@ import { SOMEONE } from './CommentsSection';
 import DeleteEventDialog from './DeleteEventDialog';
 import EventForm from './EventForm';
 import type { EventFormHandle, FormData } from './EventForm';
-import EventReadView from './EventReadView';
+import EventReadView, { EventReadPreview } from './EventReadView';
 
 type EventSheetProps = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     mode: 'add' | 'edit' | 'read';
     editingEvent: HistoryEvent | null;
+    /* Read mode only: shown while `editingEvent` is still on its way. */
+    preview?: MomentPreview | null;
     /* Gets focus back on close when it isn't what had focus on open (a calendar day's menu row). */
     triggerRef?: React.RefObject<HTMLElement | null>;
     birthdays?: MemberBirthday[];
@@ -48,6 +51,7 @@ export default function EventSheet({
     onOpenChange,
     mode,
     editingEvent,
+    preview,
     triggerRef,
     birthdays,
     prefill,
@@ -66,6 +70,8 @@ export default function EventSheet({
     );
     const [deleteOpen, setDeleteOpen] = useState(false);
     const formRef = useRef<EventFormHandle>(null);
+    const shown = editingEvent ?? preview ?? null;
+    const loading = displayMode === 'read' && !editingEvent && !!preview;
 
     // The phone pattern (bottom sheet) runs up to lg, like the shell's chrome.
     const side = useSheetSide('lg');
@@ -106,9 +112,7 @@ export default function EventSheet({
             return true;
         },
         param:
-            editingEvent && mode !== 'add'
-                ? [MOMENT_PARAM, String(editingEvent.id)]
-                : null,
+            shown && mode !== 'add' ? [MOMENT_PARAM, String(shown.id)] : null,
     });
 
     return (
@@ -141,9 +145,7 @@ export default function EventSheet({
                 {displayMode === 'read' ? (
                     <>
                         <DrawerTitle className="sr-only">
-                            {editingEvent?.title ||
-                                editingEvent?.date_label ||
-                                'Moment'}
+                            {shown?.title || shown?.date_label || 'Moment'}
                         </DrawerTitle>
                         <DrawerDescription className="sr-only">
                             Read the whole moment.
@@ -173,7 +175,9 @@ export default function EventSheet({
                                 : '0 24px 24px',
                     }}
                 >
-                    {displayMode === 'read' && editingEvent ? (
+                    {loading ? (
+                        <EventReadPreview event={preview} />
+                    ) : displayMode === 'read' && editingEvent ? (
                         <EventReadView
                             event={editingEvent}
                             commentDraft={commentDraft}
@@ -235,9 +239,9 @@ export default function EventSheet({
                 </div>
 
                 <div className="history-sheet-footer">
-                    {displayMode === 'read' && editingEvent ? (
+                    {loading || (displayMode === 'read' && editingEvent) ? (
                         <>
-                            {editingEvent.can.delete && (
+                            {editingEvent?.can.delete && (
                                 <Button
                                     type="button"
                                     variant="ghost"
@@ -249,7 +253,7 @@ export default function EventSheet({
                                 </Button>
                             )}
 
-                            {editingEvent.can.update && (
+                            {editingEvent?.can.update && (
                                 <Button
                                     type="button"
                                     onClick={() => setDisplayMode('edit')}

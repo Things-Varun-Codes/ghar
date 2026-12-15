@@ -93,7 +93,7 @@ class HistoryResponsesContractTest extends TestCase
 
         $calendar = $this->actingAs($viewer)->get('/apps/our-history/calendar')->assertOk();
         $this->assertCount(1, $calendar->inertiaProps('birthdays'));
-        $this->assertArrayHasKey('creator', $calendar->inertiaProps('events.0'));
+        $this->assertSame(['id', 'date', 'date_label', 'title', 'location_name', 'thumb', 'media_count'], array_keys($calendar->inertiaProps('events.0')));
     }
 
     public function test_a_sheet_mutation_comes_back_to_the_open_moment_with_only_the_moment(): void

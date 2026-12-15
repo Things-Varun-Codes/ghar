@@ -95,6 +95,26 @@ class SignedUrlsWindowTest extends TestCase
         $this->assertNotSame($signed['original'], app(SignedUrls::class)->forMedia(self::photo())['original']);
     }
 
+    public function test_covers_are_the_smallest_copy_and_signed_once_an_hour(): void
+    {
+        $this->travelTo('2026-03-01 10:00:00');
+        $pending = self::photo()->forceFill(['id' => 8, 'generated_conversions' => []]);
+        $small = self::photo()->forceFill(['id' => 9, 'generated_conversions' => ['card' => true, 'thumb' => true]]);
+        $shown = ['a' => [self::photo(), null], 'b' => [$pending, null], 'c' => [$small, null]];
+        $covers = app(SignedUrls::class)->covers($shown);
+
+        $this->assertStringContainsString('a-thumb', (string) $covers['a']);
+        $this->assertNull($covers['b']);
+        $this->assertStringContainsString('a-card', (string) $covers['c']);
+
+        config(['filesystems.disks.s3.secret' => 'another-secret']);
+        Storage::forgetDisk('s3');
+        $this->assertSame($covers, app(SignedUrls::class)->covers($shown));
+
+        $pending->generated_conversions = ['thumb' => true];
+        $this->assertStringContainsString('a-thumb', (string) app(SignedUrls::class)->covers($shown)['b']);
+    }
+
     public function test_the_local_disk_url_is_stable_too(): void
     {
         $this->travelTo('2026-03-01 10:00:05');

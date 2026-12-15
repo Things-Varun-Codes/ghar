@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setRegion } from '@/lib/dates';
-import type { HistoryEvent } from '@/MiniApps/History/lib/types';
+import type { CalendarMoment } from '@/MiniApps/History/lib/types';
 import CalendarMonth from './CalendarMonth';
 
 afterEach(() =>
@@ -13,13 +13,15 @@ afterEach(() =>
     }),
 );
 
-const moment = {
+const moment: CalendarMoment = {
     id: 7,
     date: '2026-10-05',
     date_label: '5 Oct 2026',
     title: 'Pottery',
-    media: [],
-} as unknown as HistoryEvent;
+    location_name: null,
+    thumb: null,
+    media_count: 0,
+};
 
 // 1 October 2026 is a Thursday.
 function october(today: { month: number; day: number } | null = null) {
