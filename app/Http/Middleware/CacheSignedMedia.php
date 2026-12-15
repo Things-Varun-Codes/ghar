@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Laravel serves the local media disk with `no-store`, which throws away the stable signed
  * URLs SignedUrls builds: every visit downloads every photo again. A signed media response
- * gets the same Cache-Control the bucket is told to send, plus validators.
+ * may be kept for as long as its link still works, and carries validators.
  *
  * Global, because the framework registers the /storage route outside every group.
  */
@@ -25,7 +25,7 @@ class CacheSignedMedia
             return $response;
         }
 
-        $response->headers->set('Cache-Control', SignedUrls::CACHE_CONTROL);
+        $response->headers->set('Cache-Control', SignedUrls::cacheControl(max(0, $request->integer('expires') - now()->getTimestamp())));
 
         $path = (string) $request->route('path');
         $disk = Storage::disk('local');

@@ -40,11 +40,13 @@ class LocalMediaDiskTest extends TestCase
 
     public function test_a_signed_file_may_be_cached_and_revalidated(): void
     {
+        $this->travelTo('2026-03-01 10:15:00');
         $url = app(SignedUrls::class)->forDiskObject('local', '7/photo.jpg');
 
         $response = $this->get($url)->assertOk();
 
-        $response->assertHeader('Cache-Control', 'immutable, max-age=3600, private');
+        // Until the link expires at 12:00.
+        $response->assertHeader('Cache-Control', 'immutable, max-age=6300, private');
         $etag = $response->headers->get('ETag');
         $this->assertNotEmpty($etag);
 

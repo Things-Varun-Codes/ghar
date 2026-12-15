@@ -30,10 +30,19 @@ class Household
         return User::query();
     }
 
+    /** @var Collection<int, User>|null held for the request; UserObserver forgets it when anyone changes */
+    private ?Collection $members = null;
+
     /** @return Collection<int, User> */
     public function members(): Collection
     {
-        return $this->query()->orderBy('name')->orderBy('id')->get();
+        return $this->members ??= $this->query()->orderBy('name')->orderBy('id')->get();
+    }
+
+    public function forgetMembers(): void
+    {
+        $this->members = null;
+        $this->firstNames = null;
     }
 
     /** @return Collection<int, User> */

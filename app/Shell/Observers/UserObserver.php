@@ -4,6 +4,7 @@ namespace App\Shell\Observers;
 
 use App\Shell\Actions\ProfilePicture;
 use App\Shell\Models\User;
+use App\Shell\Services\Household;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 
@@ -13,6 +14,11 @@ use Illuminate\Support\Facades\DB;
  */
 class UserObserver
 {
+    public function saved(): void
+    {
+        app(Household::class)->forgetMembers();
+    }
+
     public function deleting(User $user): void
     {
         /** @var User|null $actingUser */
@@ -25,6 +31,8 @@ class UserObserver
 
     public function deleted(User $user): void
     {
+        app(Household::class)->forgetMembers();
+
         $key = $user->avatar_key;
 
         // After commit, so a delete that rolls back keeps its picture.

@@ -38,7 +38,8 @@ Design: **`DESIGN.md`**. Everything else below guards against a real bug; the co
   zone), never `now()`; stored timestamps are UTC. Compare dates as dates, not re-parsed strings.
 - **People** go to pages as `Person::short($user)` (first name); never send `avatar_key`, which is
   not fillable (a key from input could sign someone else's file).
-- **Media URLs** are signed from the top of a fixed hour window (`SignedUrls`), so photos cache.
+- **Media URLs** are signed from the top of a fixed window (`SignedUrls`), so photos cache: a day for
+  avatars and photo conversions, an hour for originals, postcard pictures and receipts.
 - **Strict mode** is on outside production: eager-load, keep `#[Fillable]` complete. Models use
   `casts()` and `#[Fillable]`, not the array properties.
 - **Push** about what the household does goes only through `PushDispatcher` (`toHousehold`,

@@ -51,7 +51,7 @@ you can write to NFC tags.
 - **What it needs:** about 200 MB of RAM when idle, and three settings: `APP_URL`, `DB_PASSWORD`
   and `GHAR_ADMIN_EMAIL`.
 - **Where photos go:** your own disk by default, or any S3-compatible bucket. They are private
-  either way, behind signed links that expire within two hours.
+  either way, behind signed links that expire (two hours for originals, two days for the small copies).
 - **Who sees what:** moments and lists are shared by everyone in the household. Postcards,
   coupons and citations are seen only by the sender and the recipients, not by admins. A group's
   shared expenses are seen only by the people in that group.
