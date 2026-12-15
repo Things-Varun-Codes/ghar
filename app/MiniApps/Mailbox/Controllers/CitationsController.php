@@ -32,7 +32,7 @@ class CitationsController
             ->searchable(['offence', 'penalty', 'incident_place', 'remarks']);
 
         return Inertia::render('MiniApps/Mailbox/Pages/Citations/Index', [
-            ...$list->props('citations', 50, fn (Citation $c) => app(CitationResource::class)($c)),
+            ...$list->props('citations', 20, fn (Citation $c) => app(CitationResource::class)($c)),
             'tab' => $tab,
             'tabCounts' => array_map(fn ($query): int => $list->countOf($query), $tabs),
             'members' => $household->optionsFor($viewer),

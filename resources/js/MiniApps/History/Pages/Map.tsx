@@ -1,14 +1,12 @@
-import { router } from '@inertiajs/react';
 import { MapPin } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
-import { mutationOptions } from '@/lib/mutation';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { count } from '@/lib/plural';
 import EventSheet from '@/MiniApps/History/Components/EventSheet';
 import MomentMap from '@/MiniApps/History/Components/MomentMap';
 import PlaceButton from '@/MiniApps/History/Components/PlaceButton';
 import { useMomentFromUrl } from '@/MiniApps/History/Hooks/useMomentFromUrl';
+import { useOpenMoment } from '@/MiniApps/History/Hooks/useOpenMoment';
 import HistoryLayout from '@/MiniApps/History/Layouts/HistoryLayout';
-import { MOMENT_ONLY } from '@/MiniApps/History/lib/momentVisit';
 import { groupPlaces, momentLabel } from '@/MiniApps/History/lib/places';
 import type { MapPoint } from '@/MiniApps/History/lib/places';
 import type {
@@ -24,6 +22,9 @@ type Props = {
     moment?: HistoryEvent | null;
 };
 
+const AFTER_FIRST_PAINT_MS = 50;
+const FIRST_PLACES = 10;
+
 export default function Map({
     points,
     unplacedCount,
@@ -31,6 +32,15 @@ export default function Map({
     moment,
 }: Props) {
     const places = useMemo(() => groupPlaces(points), [points]);
+    // Starting the map engine and drawing every place hold a phone up for a second: the page
+    // and the top of the list show first.
+    const [shown, setShown] = useState(false);
+
+    useEffect(() => {
+        const timer = setTimeout(() => setShown(true), AFTER_FIRST_PAINT_MS);
+
+        return () => clearTimeout(timer);
+    }, []);
 
     const lastTriggerRef = useRef<HTMLElement | null>(null);
     const [sheetOpen, setSheetOpen] = useState(false);
@@ -50,27 +60,10 @@ export default function Map({
 
     useMomentFromUrl(moment, [], show);
 
-    // The page holds only map points, so the whole moment comes from the server first. The URL
-    // stays put: the sheet adds `?moment=` itself, so back closes it.
+    const fetchMoment = useOpenMoment('History/Map', show);
     const openMoment = (id: number, trigger: HTMLElement | null) => {
         lastTriggerRef.current = trigger;
-        router.reload({
-            ...MOMENT_ONLY,
-            data: { moment: id },
-            preserveUrl: true,
-            ...mutationOptions({
-                component: 'History/Map',
-                action: 'moment.open',
-                message: "Couldn't open that moment. Try again.",
-            }),
-            onSuccess: (page) => {
-                const fetched = page.props.moment as HistoryEvent | null;
-
-                if (fetched?.id === id) {
-                    show(fetched);
-                }
-            },
-        });
+        fetchMoment(id);
     };
 
     return (
@@ -93,38 +86,46 @@ export default function Map({
                 />
             ) : (
                 <>
-                    <MomentMap places={places} onOpen={openMoment} />
+                    {shown ? (
+                        <MomentMap places={places} onOpen={openMoment} />
+                    ) : (
+                        <div className="history-map" />
+                    )}
 
                     <ul className="history-map-places" aria-label="Places">
-                        {places.map((place) => (
-                            <li key={place.key}>
-                                <PlaceButton
-                                    place={place}
-                                    onOpen={openMoment}
-                                    className="history-map-place shell-press"
-                                >
-                                    <MapPin
-                                        aria-hidden="true"
-                                        size={16}
-                                        strokeWidth={1.5}
-                                        className="history-map-place-icon"
-                                    />
-                                    <span className="history-map-place-text">
-                                        <span className="history-map-place-name">
-                                            {place.label}
+                        {(shown ? places : places.slice(0, FIRST_PLACES)).map(
+                            (place) => (
+                                <li key={place.key}>
+                                    <PlaceButton
+                                        place={place}
+                                        onOpen={openMoment}
+                                        className="history-map-place shell-press"
+                                    >
+                                        <MapPin
+                                            aria-hidden="true"
+                                            size={16}
+                                            strokeWidth={1.5}
+                                            className="history-map-place-icon"
+                                        />
+                                        <span className="history-map-place-text">
+                                            <span className="history-map-place-name">
+                                                {place.label}
+                                            </span>
+                                            <span className="history-map-place-sub">
+                                                {place.moments.length === 1
+                                                    ? momentLabel(
+                                                          place.moments[0],
+                                                      )
+                                                    : count(
+                                                          place.moments.length,
+                                                          'moment',
+                                                      )}
+                                            </span>
                                         </span>
-                                        <span className="history-map-place-sub">
-                                            {place.moments.length === 1
-                                                ? momentLabel(place.moments[0])
-                                                : count(
-                                                      place.moments.length,
-                                                      'moment',
-                                                  )}
-                                        </span>
-                                    </span>
-                                </PlaceButton>
-                            </li>
-                        ))}
+                                    </PlaceButton>
+                                </li>
+                            ),
+                        )}
                     </ul>
                 </>
             )}

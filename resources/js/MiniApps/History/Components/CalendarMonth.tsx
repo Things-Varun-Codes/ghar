@@ -6,22 +6,16 @@ import {
     weekStart,
 } from '@/lib/dates';
 import { count } from '@/lib/plural';
-import type { HistoryEvent } from '@/MiniApps/History/lib/types';
+import type { CalendarMoment } from '@/MiniApps/History/lib/types';
 import DayEventMenu from './DayEventMenu';
-
-export function firstThumb(event: HistoryEvent): string | null {
-    const withImage = event.media.find((m) => m.thumb || m.poster);
-
-    return withImage ? (withImage.thumb ?? withImage.poster) : null;
-}
 
 type Props = {
     year: number;
     month: number; // 1-12
-    eventsByDay: Map<number, HistoryEvent[]>;
+    eventsByDay: Map<number, CalendarMoment[]>;
     size: 'compact' | 'large';
     todayMonthDay: { month: number; day: number } | null;
-    onOpen: (event: HistoryEvent, triggerEl?: HTMLElement | null) => void;
+    onOpen: (event: CalendarMoment, triggerEl?: HTMLElement | null) => void;
 };
 
 export default function CalendarMonth({
@@ -76,7 +70,7 @@ export default function CalendarMonth({
                 );
             } else {
                 const event = evs[0];
-                const thumb = firstThumb(event);
+                const thumb = event.thumb;
                 const label = event.title ?? event.date_label;
                 cells.push(
                     <button

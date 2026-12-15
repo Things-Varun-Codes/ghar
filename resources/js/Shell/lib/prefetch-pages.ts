@@ -5,10 +5,8 @@ import { useEffect } from 'react';
 const AFTER_ARRIVAL_MS = 200;
 
 /**
- * Fetches the pages someone is likely to switch to next once this one has opened: the bar's and
- * sidebar's places, and a room's other views. Each arrival starts over: opening a postcard marks
- * it read, and a Home or Exchange fetched before that would still count it. The layout and a page
- * can both call it, since each drops what was there before either fetches.
+ * Fetches the pages someone is likely to open next once this one has: the bar's and sidebar's
+ * places, a room's other views, a page's few doors. Only pages whose GET changes nothing.
  */
 export function usePrefetchPages(
     hrefs: string[],
@@ -19,8 +17,6 @@ export function usePrefetchPages(
     const places = hrefs.join(' ');
 
     useEffect(() => {
-        router.flushAll();
-
         const timer = setTimeout(
             () =>
                 places
@@ -32,4 +28,13 @@ export function usePrefetchPages(
 
         return () => clearTimeout(timer);
     }, [places, path, cacheFor]);
+}
+
+/**
+ * Drops what was fetched ahead on the page before. Opening a postcard marks it read, and a Home
+ * or Exchange fetched before that would still count it. The layout's alone: it runs after the
+ * page's own effects and before any of them has fetched.
+ */
+export function useFreshOnArrival(path: string): void {
+    useEffect(() => router.flushAll(), [path]);
 }

@@ -9,6 +9,7 @@ import MailboxLayout, {
     MAILBOX_ROOM,
 } from '@/MiniApps/Mailbox/Layouts/MailboxLayout';
 import { monogram } from '@/MiniApps/Mailbox/lib/monogram';
+import { landing } from '@/routes/apps/our-exchange';
 import { index as citationsIndex } from '@/routes/apps/our-exchange/citations';
 import { index as couponsIndex } from '@/routes/apps/our-exchange/coupons';
 import { index as expensesIndex } from '@/routes/apps/our-exchange/expenses';
@@ -16,6 +17,7 @@ import { index as postcardsIndex } from '@/routes/apps/our-exchange/postcards';
 import EmptyState from '@/Shell/Components/EmptyState';
 import Page from '@/Shell/Components/Page';
 import RoomDoor from '@/Shell/Components/RoomDoor';
+import { usePrefetchPages } from '@/Shell/lib/prefetch-pages';
 
 type EntryType = 'postcards' | 'citations' | 'coupons' | 'expenses';
 
@@ -319,6 +321,17 @@ export default function Landing({
     mailboxSummary,
     mailboxPeeks,
 }: Props) {
+    const doors = types.map(({ key, label }) => ({
+        key,
+        title: label,
+        ...DOORS[key](mailboxSummary, mailboxPeeks),
+    }));
+
+    usePrefetchPages(
+        doors.filter((door) => door.prefetch).map((door) => door.href),
+        landing.url(),
+    );
+
     return (
         <MailboxLayout>
             <Page title={MAILBOX_ROOM} documentTitle={MAILBOX_ROOM} backChevron>
@@ -331,15 +344,11 @@ export default function Landing({
                 <div className="shell-doors-wrap">
                     <div className="shell-doors">
                         <Settle>
-                            {types.map(({ key, label }, index) => (
+                            {doors.map(({ key, ...door }, index) => (
                                 <MailboxDoor
                                     key={key}
-                                    title={label}
                                     index={index}
-                                    {...DOORS[key](
-                                        mailboxSummary,
-                                        mailboxPeeks,
-                                    )}
+                                    {...door}
                                 />
                             ))}
                         </Settle>

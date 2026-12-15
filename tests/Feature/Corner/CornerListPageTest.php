@@ -215,7 +215,7 @@ class CornerListPageTest extends TestCase
                 ->has('items.data', 0));
     }
 
-    public function test_a_page_holds_fifty_rows_and_the_next_link_keeps_the_filter(): void
+    public function test_a_page_holds_twenty_rows_and_the_next_link_keeps_the_filter(): void
     {
         $list = $this->movies();
         Item::factory()->count(60)->create(['list_id' => $list->id, 'added_by_user_id' => $this->user->id]);
@@ -224,8 +224,8 @@ class CornerListPageTest extends TestCase
         $this->actingAs($this->user)
             ->get('/apps/our-shelf/movies?filter=active')
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->has('items.data', 50)
-                ->where('items.per_page', 50)
+                ->has('items.data', 20)
+                ->where('items.per_page', 20)
                 ->where('items.counts.all', 63)
                 ->where('items.counts.active', 60)
                 ->where('items.counts.done', 3)
@@ -238,7 +238,7 @@ class CornerListPageTest extends TestCase
     public function test_the_second_page_continues_where_the_first_stopped(): void
     {
         $list = $this->activities();
-        Item::factory()->count(55)->sequence(fn ($s) => ['added_at' => now()->subMinutes($s->index)])
+        Item::factory()->count(25)->sequence(fn ($s) => ['added_at' => now()->subMinutes($s->index)])
             ->create(['list_id' => $list->id, 'added_by_user_id' => $this->user->id]);
 
         $first = $this->actingAs($this->user)->get("/apps/our-shelf/{$list->slug}");

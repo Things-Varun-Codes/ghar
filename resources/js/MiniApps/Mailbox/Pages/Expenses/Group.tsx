@@ -8,7 +8,7 @@ import {
     Undo2,
     UserRound,
 } from 'lucide-react';
-import { useEffect, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useMemo } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { useSheetSession } from '@/hooks/use-sheet-session';
@@ -28,7 +28,6 @@ import ExpenseSettleSheet from '@/MiniApps/Mailbox/Components/ExpenseSettleSheet
 import type { ExpensePayment } from '@/MiniApps/Mailbox/Components/ExpenseSettleSheet';
 import ExpenseSheet from '@/MiniApps/Mailbox/Components/ExpenseSheet';
 import type { ExpensePayload } from '@/MiniApps/Mailbox/Components/ExpenseSheet';
-import ExpenseSpending from '@/MiniApps/Mailbox/Components/ExpenseSpending';
 import type { ExpenseSpendingData } from '@/MiniApps/Mailbox/Components/ExpenseSpending';
 import MailboxLayout, {
     MAILBOX_ROOM,
@@ -48,15 +47,29 @@ import CursorListBody from '@/Shell/Components/CursorListBody';
 import EmptyState from '@/Shell/Components/EmptyState';
 import Fab from '@/Shell/Components/Fab';
 import ListNavBand from '@/Shell/Components/ListNavBand';
+import LoadingState from '@/Shell/Components/LoadingState';
 import Page from '@/Shell/Components/Page';
 import PersonAvatar from '@/Shell/Components/PersonAvatar';
 import SegmentedTabs from '@/Shell/Components/SegmentedTabs';
 import { useListNavigation } from '@/Shell/Hooks/useListNavigation';
+import { usePrefetchPages } from '@/Shell/lib/prefetch-pages';
 import LinkableIcon from '@/Shell/linkables/LinkableIcon';
 import type { Paginated } from '@/types/paginated';
 import type { Person } from '@/types/person';
 
 type Tab = 'expenses' | 'activity' | 'spending';
+
+const loadSpending = () =>
+    import('@/MiniApps/Mailbox/Components/ExpenseSpending');
+
+// The charts are most of this page's code, and only this tab draws one.
+const ExpenseSpending = lazy(loadSpending);
+
+const TABS: { key: Tab; label: string }[] = [
+    { key: 'expenses', label: 'Expenses' },
+    { key: 'spending', label: 'Spending' },
+    { key: 'activity', label: 'Activity' },
+];
 
 type Props = {
     group: ExpenseGroup & { can: ExpenseGroupAbilities };
@@ -67,6 +80,8 @@ type Props = {
     sort: string;
     q: string | null;
     categories: ExpenseCategory[];
+    /* The latest titles and their categories, newest first, whatever the list is showing. */
+    category_history: { title: string; category: string; created_at: string }[];
     /* The keys this group's expenses have: what the filter offers. */
     used_categories: string[];
     /* A key, "none" or null for all. */
@@ -150,6 +165,7 @@ export default function ExpensesGroup({
     sort,
     q,
     categories,
+    category_history: categoryHistory,
     used_categories: usedCategories,
     category: categoryFilter,
     payers,
@@ -168,20 +184,14 @@ export default function ExpensesGroup({
     const viewerId = auth.user?.id ?? 0;
     const navigation = useListNavigation();
     const adding = useSheetSession<true>();
-    const categoryHistory = useMemo(
+    const history = useMemo(
         () =>
-            expenses.data.flatMap((expense) =>
-                expense.category
-                    ? [
-                          {
-                              title: expense.title,
-                              categoryId: expense.category,
-                              at: Date.parse(expense.created_at),
-                          },
-                      ]
-                    : [],
-            ),
-        [expenses.data],
+            categoryHistory.map(({ title, category, created_at }) => ({
+                title,
+                categoryId: category,
+                at: Date.parse(created_at),
+            })),
+        [categoryHistory],
     );
     /* By date, the list is grouped: largest or smallest first, a day's heading would repeat. */
     const byDate = sort === 'recent' || sort === 'oldest';
@@ -355,6 +365,22 @@ export default function ExpensesGroup({
         </>
     );
 
+    const tabHref = (key: Tab) =>
+        show.url(
+            group.id,
+            key === 'expenses' ? undefined : { query: { tab: key } },
+        );
+
+    useEffect(() => {
+        // Best effort: opening Spending asks for it again, and reports a failure.
+        loadSpending().catch(() => undefined);
+    }, []);
+
+    usePrefetchPages(
+        TABS.filter(({ key }) => key !== tab).map(({ key }) => tabHref(key)),
+        `${group.id} ${tab}`,
+    );
+
     const tabs = (
         <SegmentedTabs
             mode="nav"
@@ -362,17 +388,8 @@ export default function ExpensesGroup({
             prefetch
             ariaLabel="Group tabs"
             active={tab}
-            items={[
-                { key: 'expenses', label: 'Expenses' },
-                { key: 'spending', label: 'Spending' },
-                { key: 'activity', label: 'Activity' },
-            ]}
-            hrefFor={(key) =>
-                show.url(
-                    group.id,
-                    key === 'expenses' ? undefined : { query: { tab: key } },
-                )
-            }
+            items={TABS}
+            hrefFor={tabHref}
         />
     );
 
@@ -730,11 +747,15 @@ export default function ExpensesGroup({
                                 listClassName="mailbox-card mailbox-expense-rows mailbox-expense-feed"
                             />
                         ) : tab === 'spending' && spending ? (
-                            <ExpenseSpending
-                                groupId={group.id}
-                                spending={spending}
-                                categories={categories}
-                            />
+                            <Suspense
+                                fallback={<LoadingState variant="card" />}
+                            >
+                                <ExpenseSpending
+                                    groupId={group.id}
+                                    spending={spending}
+                                    categories={categories}
+                                />
+                            </Suspense>
                         ) : (
                             <ExpenseActivityList
                                 entries={activity ?? []}
@@ -755,7 +776,7 @@ export default function ExpensesGroup({
                     members={members}
                     viewerId={viewerId}
                     categories={categories}
-                    categoryHistory={categoryHistory}
+                    categoryHistory={history}
                 />
             )}
 

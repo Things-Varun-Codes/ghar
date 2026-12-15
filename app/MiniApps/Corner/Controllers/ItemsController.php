@@ -22,7 +22,8 @@ use Inertia\Response;
 
 class ItemsController
 {
-    private const PER_PAGE = 50;
+    /** About three screens on a phone: drawing fifty cards at once took it over a second. */
+    private const PER_PAGE = 20;
 
     public function index(Request $request, string $list): Response
     {

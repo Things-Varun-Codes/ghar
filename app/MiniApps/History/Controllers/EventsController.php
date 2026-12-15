@@ -31,35 +31,35 @@ class EventsController
         // The id tiebreaker makes the keyset a stable total order; occurred_on and created_at
         // aren't unique.
         $viewer = $request->user();
-        $events = Event::query()
-            ->forResource()
-            ->orderBy('occurred_on', $direction)
-            ->orderBy('created_at', $direction)
-            ->orderBy('id', $direction)
-            ->cursorPaginate(20)
-            ->withQueryString();
+        $events = function () use ($direction, $viewer) {
+            $events = Event::query()
+                ->forResource()
+                ->orderBy('occurred_on', $direction)
+                ->orderBy('created_at', $direction)
+                ->orderBy('id', $direction)
+                ->cursorPaginate(20)
+                ->withQueryString();
+            $links = LinkedThings::forEvents($events->items());
 
-        $links = LinkedThings::forEvents($events->items());
-
-        ListPage::startOverUnlessLoadingMore($request, 'events');
-
-        // yearCounts gives each YearBanner its true total, rather than what has scrolled in so
-        // far.
-        return Inertia::render('MiniApps/History/Pages/Timeline', [
-            'events' => Inertia::scroll(
+            return Inertia::scroll(
                 CursorPayload::make($events, fn (Event $event) => app(EventResource::class)($event, $viewer, $links[$event->id] ?? [])),
                 'data',
                 ScrollMetadata::fromPaginator($events),
-            ),
+            );
+        };
+
+        ListPage::startOverUnlessLoadingMore($request, 'events');
+
+        // Closures, so a partial reload (load-more, polling, opening a moment in the sheet, reacting)
+        // works out only what it asked for.
+        // yearCounts gives each YearBanner its true total, rather than what has scrolled in so
+        // far.
+        return Inertia::render('MiniApps/History/Pages/Timeline', [
+            'events' => $events,
             'order' => $orderLabel,
-            'eventsCount' => Event::query()->count(),
-            'lastEventOccurredOn' => Event::query()->max('occurred_on'),
-            'yearCounts' => Event::query()
-                ->toBase()
-                ->pluck('occurred_on')
-                ->groupBy(fn (string $date) => (int) substr($date, 0, 4))
-                ->map->count(),
-            // Closures, so the load-more, polling and sheet partial reloads skip them.
+            'eventsCount' => fn () => Event::query()->count(),
+            'lastEventOccurredOn' => fn () => Event::query()->max('occurred_on'),
+            'yearCounts' => fn () => Event::countByYear(Event::query()),
             'onThisDay' => fn () => self::onThisDay($viewer),
             'birthdays' => fn () => MemberBirthdays::forForm(),
             'moment' => fn () => RequestedMoment::from($request),

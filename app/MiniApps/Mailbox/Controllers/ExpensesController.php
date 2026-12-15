@@ -38,6 +38,8 @@ class ExpensesController
 {
     private const ACTIVITY_LIMIT = 100;
 
+    private const HISTORY_LIMIT = 50;
+
     public function index(Request $request, Household $household): Response
     {
         $viewer = $request->user();
@@ -160,8 +162,10 @@ class ExpensesController
                 'smallest' => [['amount', 'asc'], ['id', 'asc']],
             ])
                 ->searchable(['title', 'notes'])
-                ->props('expenses', 50, fn (Expense $expense): array => app(ExpenseResource::class)($expense)),
+                // A notification points at a row (`focus`), which may be dated some way back.
+                ->props('expenses', $focus === null ? 20 : 50, fn (Expense $expense): array => app(ExpenseResource::class)($expense)),
             'categories' => ExpenseCategory::forPage(),
+            'category_history' => fn (): array => self::categoryHistory($group),
             'used_categories' => $used,
             'category' => $category,
             'payers' => $payers,
@@ -319,6 +323,26 @@ class ExpensesController
             // in it, so the group sheet keeps them when the group is edited.
             'member_ids' => $group->is_general ? $group->activeMemberIds() : $group->memberIds(),
         ];
+    }
+
+    /**
+     * The group's latest titles and the category each got, so a new expense can repeat them.
+     *
+     * @return list<array{title: string, category: string, created_at: string}>
+     */
+    private static function categoryHistory(ExpenseGroup $group): array
+    {
+        return $group->expenses()
+            ->whereNotNull('category')
+            ->latest('id')
+            ->limit(self::HISTORY_LIMIT)
+            ->get(['id', 'title', 'category', 'created_at'])
+            ->map(fn (Expense $expense): array => [
+                'title' => $expense->title,
+                'category' => $expense->category->value,
+                'created_at' => $expense->created_at->toIso8601String(),
+            ])
+            ->all();
     }
 
     /**

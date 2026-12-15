@@ -10,16 +10,15 @@ import {
 import { formatDayMonth } from '@/lib/dates';
 import { count } from '@/lib/plural';
 import { cn } from '@/lib/utils';
-import type { HistoryEvent } from '@/MiniApps/History/lib/types';
-import { firstThumb } from './CalendarMonth';
+import type { CalendarMoment } from '@/MiniApps/History/lib/types';
 
 type Props = {
     month: number; // 1-12
     day: number;
-    events: HistoryEvent[]; // length >= 2
+    events: CalendarMoment[]; // length >= 2
     size: 'compact' | 'large';
     todayClass: string; // '' or ' history-cal-today'
-    onOpen: (event: HistoryEvent, triggerEl?: HTMLElement | null) => void;
+    onOpen: (event: CalendarMoment, triggerEl?: HTMLElement | null) => void;
 };
 
 export default function DayEventMenu({
@@ -32,7 +31,7 @@ export default function DayEventMenu({
 }: Props) {
     const triggerRef = useRef<HTMLButtonElement | null>(null);
     const firstEvent = events[0];
-    const thumb = firstThumb(firstEvent);
+    const thumb = firstEvent.thumb;
     const label = firstEvent.title ?? firstEvent.date_label;
 
     return (
@@ -69,12 +68,12 @@ export default function DayEventMenu({
                         {count(events.length, 'moment')}
                     </DropdownMenuLabel>
                     {events.map((event) => {
-                        const t = firstThumb(event);
+                        const t = event.thumb;
                         const title = event.title ?? event.date_label;
                         const sub = event.location_name
                             ? event.location_name
-                            : event.media.length > 0
-                              ? count(event.media.length, 'photo')
+                            : event.media_count > 0
+                              ? count(event.media_count, 'photo')
                               : 'no photos or videos';
 
                         return (

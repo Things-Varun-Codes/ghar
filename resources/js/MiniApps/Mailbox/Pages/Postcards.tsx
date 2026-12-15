@@ -78,6 +78,7 @@ export default function Postcards({
                     { key: 'received', label: 'Received' },
                     { key: 'sent', label: 'Sent' },
                 ]}
+                marksReadTab="received"
                 tabHrefFor={(k) => index.url({ query: { tab: k } })}
                 sort={sort}
                 query={q}

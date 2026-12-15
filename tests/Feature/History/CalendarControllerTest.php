@@ -2,9 +2,14 @@
 
 namespace Tests\Feature\History;
 
+use App\MiniApps\History\Actions\AttachMedia;
 use App\MiniApps\History\Models\Event;
 use App\Shell\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
@@ -37,7 +42,6 @@ class CalendarControllerTest extends TestCase
                 ->has('onThisDay')
                 ->has('availableYears')
                 ->has('year')
-                ->has('eventsCount')
             );
     }
 
@@ -56,10 +60,9 @@ class CalendarControllerTest extends TestCase
         $events = $response->inertiaProps('events');
         $this->assertCount(2, $events, 'Only the two 2023 events should be returned');
         foreach ($events as $event) {
-            $this->assertSame(2023, $event['year']);
+            $this->assertStringStartsWith('2023-', $event['date']);
         }
         $this->assertSame(2023, $response->inertiaProps('year'));
-        $this->assertSame(2, $response->inertiaProps('eventsCount'));
     }
 
     public function test_defaults_to_most_recent_year_with_events(): void
@@ -75,7 +78,7 @@ class CalendarControllerTest extends TestCase
         $this->assertSame(2023, $response->inertiaProps('year'), 'Default year is the most recent with events');
         $events = $response->inertiaProps('events');
         $this->assertCount(1, $events);
-        $this->assertSame(2023, $events[0]['year']);
+        $this->assertStringStartsWith('2023-', $events[0]['date']);
         $this->assertSame([2023, 2021], $response->inertiaProps('availableYears'));
     }
 
@@ -107,6 +110,57 @@ class CalendarControllerTest extends TestCase
         $this->assertSame('Anniversary A', $onThisDay[0]['title']);
     }
 
+    public function test_a_day_shows_its_first_ready_photo_and_counts_the_rest(): void
+    {
+        Queue::fake();
+        $user = User::factory()->create();
+        $event = Event::factory()->create(['occurred_on' => '2024-02-02', 'creator_id' => $user->id]);
+
+        foreach (['a.jpg', 'b.jpg'] as $name) {
+            app(AttachMedia::class)->photo($event, UploadedFile::fake()->image($name, 80, 60), $user);
+        }
+
+        $ready = $event->refresh()->getMedia('photos')->last();
+        $day = fn (): array => $this->actingAs($user)->get('/apps/our-history/calendar')->inertiaProps('events.0');
+
+        $this->assertNull($day()['thumb'], 'Nothing is converted yet, and a day never shows an original.');
+        $this->assertSame(2, $day()['media_count']);
+
+        $ready->generated_conversions = ['card' => true, 'thumb' => true];
+        $ready->save();
+
+        $this->assertStringContainsString("/{$ready->id}/conversions/", (string) $day()['thumb']);
+        $this->assertStringContainsString('-card', (string) $day()['thumb']);
+    }
+
+    public function test_opening_a_moment_works_out_only_that_moment(): void
+    {
+        $user = User::factory()->create();
+        $event = Event::factory()->create(['creator_id' => $user->id]);
+
+        $queries = 0;
+        DB::listen(function (QueryExecuted $query) use (&$queries): void {
+            $queries += (int) str_contains($query->sql, 'from "our_history_events"');
+        });
+
+        foreach (['' => 'Timeline', '/calendar' => 'Calendar', '/map' => 'Map'] as $view => $component) {
+            $version = $this->actingAs($user)->get("/apps/our-history{$view}")->viewData('page')['version'];
+            $queries = 0;
+
+            $props = $this->get("/apps/our-history{$view}?moment={$event->id}", [
+                'X-Inertia' => 'true',
+                'X-Inertia-Version' => $version,
+                'X-Inertia-Partial-Component' => "MiniApps/History/Pages/{$component}",
+                'X-Inertia-Partial-Data' => 'moment',
+            ])->assertOk()->json('props');
+
+            $this->assertSame($event->id, $props['moment']['id']);
+            $this->assertArrayNotHasKey('events', $props);
+            // The moment itself, and on the Calendar the years its controls need.
+            $this->assertLessThanOrEqual(2, $queries, $component);
+        }
+    }
+
     public function test_empty_year_returns_empty_events_with_available_years(): void
     {
         /** @var User $user */
@@ -117,7 +171,6 @@ class CalendarControllerTest extends TestCase
         $response = $this->actingAs($user)->get('/apps/our-history/calendar?year=2099');
 
         $this->assertSame([], $response->inertiaProps('events'));
-        $this->assertSame(0, $response->inertiaProps('eventsCount'));
         $this->assertSame(2099, $response->inertiaProps('year'));
         $this->assertSame([2024], $response->inertiaProps('availableYears'));
     }

@@ -47,7 +47,17 @@ export type EventPermissions = {
     delete: boolean;
 };
 
-/* A moment as EventResource sends it, on every page. */
+/* A moment on the Calendar: what its day shows. The sheet fetches the rest (useOpenMoment). */
+export type CalendarMoment = Pick<
+    HistoryEvent,
+    'id' | 'date' | 'date_label' | 'title' | 'location_name'
+> & {
+    thumb: string | null;
+    /* Photos and videos. */
+    media_count: number;
+};
+
+/* A moment as EventResource sends it, wherever the whole of it is on the page. */
 export type HistoryEvent = {
     id: number;
     /* 'Y-m-d' */
