@@ -38,7 +38,8 @@ them. The shipped CSS and components are the source of truth.
   by a hairline. A card at rest has no border: it sits on a soft ambient shadow in the house ink
   (`--shell-card-shadow`; at night `--shell-night-edge` draws its edge), which deepens when a card
   that opens something is hovered (`--shell-card-shadow-hover`). Paper (Home's slips, Our
-  Exchange's notes, forms and expense slip) keeps its own edges and shadow, and floating layers
+  Exchange's notes, forms and expense slip, Our Shelf's list scraps on a door) keeps its own edges
+  and shadow; a scrap's edge is `--shell-paper-edge` at `--radius-paper`, and floating layers
   their own. Never a card inside a card: a room's door is one card: its peek is the top
   region, straight on the card with no wash, edge or shadow of its own, and a group of small
   cards sits under a heading, not in a box. Fields keep their `--shell-border-input` edge (3:1

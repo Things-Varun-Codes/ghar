@@ -139,11 +139,7 @@
     --mailbox-chart-6: var(--shell-chart-6);
     --mailbox-chart-other: var(--shell-chart-other);
     --mailbox-money-out: var(--shell-money-out);
-    --mailbox-expense-rule: color-mix(
-        in oklab,
-        var(--shell-text) 16%,
-        transparent
-    );
+    --mailbox-expense-rule: var(--shell-paper-edge);
 }
 
 [data-app='our-exchange'] .mailbox-page {
@@ -283,7 +279,7 @@
     ) {
     flex: none;
     height: 100%;
-    border-radius: 8px;
+    border-radius: var(--radius-paper);
 }
 
 /* Waiting on you: ink, a step heavier. Coral stays for what you press. */

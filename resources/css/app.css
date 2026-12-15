@@ -83,6 +83,8 @@
     --shell-chrome: var(--shell-bg);
     --shell-surface: light-dark(oklch(0.995 0.003 75), oklch(0.262 0.009 65));
     --shell-border: light-dark(oklch(0.905 0.012 70), oklch(0.335 0.011 65));
+    /* A paper's own rule: the expense slip, a list's scrap on a door. */
+    --shell-paper-edge: color-mix(in oklab, var(--shell-text) 16%, transparent);
     /* 3:1 on the surface and on the page (WCAG 1.4.11) */
     --shell-border-input: light-dark(
         oklch(0.63 0.02 60),
@@ -273,6 +275,7 @@
         --radius-pop: 14px;
         --radius-card: 16px;
         --radius-inner: 6px; /* inside a card: card radius minus its 10px inset */
+        --radius-paper: 8px; /* a scrap of paper on a door's peek */
 
         /* Hover in, hover out, press, card lift. Nothing overshoots. */
         --dur-in: 150ms;
