@@ -8,10 +8,7 @@ import { count } from '@/lib/plural';
 import CalendarMonth from '@/MiniApps/History/Components/CalendarMonth';
 import EventSheet from '@/MiniApps/History/Components/EventSheet';
 import OnThisDayStrip from '@/MiniApps/History/Components/OnThisDayStrip';
-import {
-    findMoment,
-    useFreshMoments,
-} from '@/MiniApps/History/Hooks/useFreshMoments';
+import { useFreshMoments } from '@/MiniApps/History/Hooks/useFreshMoments';
 import { useMomentFromUrl } from '@/MiniApps/History/Hooks/useMomentFromUrl';
 import { useOpenMoment } from '@/MiniApps/History/Hooks/useOpenMoment';
 import HistoryLayout from '@/MiniApps/History/Layouts/HistoryLayout';
@@ -73,32 +70,23 @@ export default function Calendar({
 }: Props) {
     const isMobile = useIsPhone();
 
-    const lastTriggerRef = useRef<HTMLElement | null>(null);
-    const [sheetOpen, setSheetOpen] = useState(false);
-    // The id, not a copy: the sheet reads the moment from the current props, so a reaction or
-    // a comment shows as soon as the fresh moment comes back. The copy is for while it closes.
-    const [openId, setOpenId] = useState<number | null>(null);
-    const [openedCopy, setOpenedCopy] = useState<HistoryEvent | null>(null);
     const fresh = useFreshMoments(moment, [], onThisDay);
-    const selectedEvent =
-        findMoment(openId, [], fresh.others, moment) ?? openedCopy;
-    const show = (event: HistoryEvent) => {
-        setOpenId(event.id);
-        setOpenedCopy(event);
-        setSheetOpen(true);
-    };
-    const fetchMoment = useOpenMoment('History/Calendar', show);
+    const { openWhole, openPreview, triggerRef, sheet } = useOpenMoment(
+        'History/Calendar',
+        moment,
+        fresh.others,
+    );
     // The menu row unmounts on close, so multi-event days return focus to the day cell passed in
     // here.
     const openDay = (day: CalendarMoment, triggerEl?: HTMLElement | null) => {
-        lastTriggerRef.current =
+        triggerRef.current =
             triggerEl !== undefined
                 ? triggerEl
                 : (document.activeElement as HTMLElement | null);
-        fetchMoment(day.id);
+        openPreview(day);
     };
 
-    useMomentFromUrl(moment, onThisDay, show);
+    useMomentFromUrl(moment, onThisDay, openWhole);
 
     const byMonth = useMemo(() => buildMonthMaps(events), [events]);
 
@@ -198,9 +186,9 @@ export default function Calendar({
             <OnThisDayStrip
                 events={fresh.others}
                 onOpen={(e) => {
-                    lastTriggerRef.current =
+                    triggerRef.current =
                         document.activeElement as HTMLElement | null;
-                    show(e);
+                    openWhole(e);
                 }}
             />
 
@@ -294,14 +282,7 @@ export default function Calendar({
                 </div>
             )}
 
-            <EventSheet
-                open={sheetOpen}
-                onOpenChange={setSheetOpen}
-                mode="read"
-                editingEvent={selectedEvent}
-                triggerRef={lastTriggerRef}
-                birthdays={birthdays}
-            />
+            <EventSheet {...sheet} birthdays={birthdays} />
         </HistoryLayout>
     );
 }

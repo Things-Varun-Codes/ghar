@@ -57,6 +57,9 @@ export type CalendarMoment = Pick<
     media_count: number;
 };
 
+/* What an opened moment shows until the whole of it arrives (useOpenMoment). */
+export type MomentPreview = Pick<HistoryEvent, 'id' | 'date_label' | 'title'>;
+
 /* A moment as EventResource sends it, wherever the whole of it is on the page. */
 export type HistoryEvent = {
     id: number;

@@ -1,7 +1,12 @@
 import { MapPin } from 'lucide-react';
 import { useMemo, useRef } from 'react';
 import { displayLocation, lightboxMedia } from '@/MiniApps/History/lib/moment';
-import type { EventComment, HistoryEvent } from '@/MiniApps/History/lib/types';
+import type {
+    EventComment,
+    HistoryEvent,
+    MomentPreview,
+} from '@/MiniApps/History/lib/types';
+import LoadingState from '@/Shell/Components/LoadingState';
 import MediaLightbox from '@/Shell/Components/MediaLightbox';
 import type { MediaLightboxHandle } from '@/Shell/Components/MediaLightbox';
 import ActivityStrip from './ActivityStrip';
@@ -17,6 +22,21 @@ type Props = {
     onCommentDraftChange: (draft: string) => void;
     onDeleteComment: (comment: EventComment) => void;
 };
+
+/* The moment as far as the page already knows it, while the rest is fetched. */
+export function EventReadPreview({ event }: { event: MomentPreview }) {
+    return (
+        <div>
+            <p className="history-read-date">{event.date_label}</p>
+            {event.title && (
+                <h2 className="history-read-title">{event.title}</h2>
+            )}
+            <div className="mt-6">
+                <LoadingState variant="card" />
+            </div>
+        </div>
+    );
+}
 
 export default function EventReadView({
     event,

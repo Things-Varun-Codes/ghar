@@ -58,9 +58,12 @@ Design: **`DESIGN.md`**. Everything else below guards against a real bug; the co
   utilities, no colour literal in a room, and `color-scheme` only on `:root` in `app.css`.
 - **Frontend:** links are Inertia `Link` and Wayfinder helpers, never a bare `route()`. A sheet or
   dialog that composes goes through `useOverlayHistory`, and one with a draft through
-  `useDraftCloseGate`. Never prefetch a page whose GET changes something (Exchange marks read). Home, each
-  room's front page and History's views are prefetched on every arrival (`usePrefetchPages`), so
-  theirs never may. A write that isn't an Inertia visit (an upload) calls `router.flushAll()`.
+  `useDraftCloseGate`. Never prefetch a page whose GET changes something (Postcards' Received
+  tab marks read). Home, each room's front page, History's views, the previous calendar year,
+  Exchange's doors and tabs (bar that one) and the expense groups are prefetched on arrival
+  (`usePrefetchPages`), so theirs never may. Only the layout drops them (`useFreshOnArrival`).
+  A page's props are closures when it has partial reloads, so opening one moment doesn't build
+  the list. A write that isn't an Inertia visit (an upload) calls `router.flushAll()`.
   Toasts are `Inertia::flash('toast', …)`, not `page.props.flash`. A slow, empty or failing surface
   uses the shared `EmptyState`, `ErrorState`, `LoadingState` and `lib/mutation.ts` options.
 - **`useItemActions`** (Shelf) is called once per rendered item, inside the card: hoisting it

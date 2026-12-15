@@ -1,5 +1,5 @@
 import { MapPin } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { count } from '@/lib/plural';
 import EventSheet from '@/MiniApps/History/Components/EventSheet';
 import MomentMap from '@/MiniApps/History/Components/MomentMap';
@@ -42,28 +42,20 @@ export default function Map({
         return () => clearTimeout(timer);
     }, []);
 
-    const lastTriggerRef = useRef<HTMLElement | null>(null);
-    const [sheetOpen, setSheetOpen] = useState(false);
-    const [openId, setOpenId] = useState<number | null>(null);
-    // The sheet reads the moment from `moment`, so reactions and comments show as they land.
-    // The copy is for while it closes.
-    const [openedCopy, setOpenedCopy] = useState<HistoryEvent | null>(null);
-    const selected =
-        (openId !== null && moment?.id === openId ? moment : null) ??
-        openedCopy;
+    const { openWhole, openPreview, triggerRef, sheet } = useOpenMoment(
+        'History/Map',
+        moment,
+    );
 
-    const show = (event: HistoryEvent) => {
-        setOpenId(event.id);
-        setOpenedCopy(event);
-        setSheetOpen(true);
-    };
+    useMomentFromUrl(moment, [], openWhole);
 
-    useMomentFromUrl(moment, [], show);
-
-    const fetchMoment = useOpenMoment('History/Map', show);
     const openMoment = (id: number, trigger: HTMLElement | null) => {
-        lastTriggerRef.current = trigger;
-        fetchMoment(id);
+        const point = points.find((p) => p.id === id);
+
+        if (point) {
+            triggerRef.current = trigger;
+            openPreview(point);
+        }
     };
 
     return (
@@ -139,14 +131,7 @@ export default function Map({
                 </p>
             )}
 
-            <EventSheet
-                open={sheetOpen}
-                onOpenChange={setSheetOpen}
-                mode="read"
-                editingEvent={selected}
-                triggerRef={lastTriggerRef}
-                birthdays={birthdays}
-            />
+            <EventSheet {...sheet} birthdays={birthdays} />
         </HistoryLayout>
     );
 }
