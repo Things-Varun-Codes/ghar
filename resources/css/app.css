@@ -1693,23 +1693,22 @@ body:has(.shell-tabbar) .shell-topbar {
     min-width: 0;
     min-height: 44px;
     margin: 4px 2px;
-    border-radius: var(--radius-inner);
+    padding: 4px 6px;
+    border-radius: var(--radius-pill);
     font-family: var(--font-sans);
     color: var(--shell-text-muted);
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
+    transition:
+        background-color var(--dur-out) var(--ease-ui),
+        transform var(--dur-press) var(--ease-ui);
 }
 
 .shell-bottombar-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 56px;
-    height: 28px;
-    border-radius: var(--radius-pill);
-    transition:
-        background-color var(--dur-out) var(--ease-ui),
-        transform var(--dur-press) var(--ease-ui);
+    height: 24px;
 }
 
 .shell-bottombar-label {
@@ -1722,40 +1721,35 @@ body:has(.shell-tabbar) .shell-topbar {
     line-height: 1.25;
 }
 
-/* Shape plus weight: the selected room's icon sits in a pill and its label is bolder, both in
-   ink; no colour on top of them. */
+/* Where you are: one pill behind icon and label, in coral. By day the pill is paper with a
+   hairline, since an ink wash would drop the coral label under 4.5:1; by night, the ink wash. */
 .shell-bottombar-item[aria-current] {
-    color: var(--shell-text);
+    color: var(--shell-accent-text);
+    background-color: light-dark(var(--shell-surface), var(--shell-nav-active));
+    box-shadow: inset 0 0 0 1px light-dark(var(--shell-border), transparent);
 }
 
 .shell-bottombar-item[aria-current] .shell-bottombar-label {
     font-weight: 600;
 }
 
-.shell-bottombar-item[aria-current] .shell-bottombar-icon {
-    background-color: var(--shell-nav-active);
-}
-
 @media (hover: hover) and (pointer: fine) {
     .shell-bottombar-item:not([aria-current]):hover {
         color: var(--shell-text);
-    }
-
-    .shell-bottombar-item:not([aria-current]):hover .shell-bottombar-icon {
         background-color: var(--shell-hover);
     }
 }
 
-.shell-bottombar-item:active .shell-bottombar-icon {
+.shell-bottombar-item:active {
     transform: translateY(1px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .shell-bottombar-icon {
+    .shell-bottombar-item {
         transition: none;
     }
 
-    .shell-bottombar-item:active .shell-bottombar-icon {
+    .shell-bottombar-item:active {
         transform: none;
     }
 }

@@ -31,7 +31,7 @@ them. The shipped CSS and components are the source of truth.
   where you are (the current nav item and tab), what needs you, the Fab and Ghar's mark, and
   nothing else. As text or an icon it is `--shell-accent-text`, lighter at night to keep 4.5:1.
   What is selected or current sits on a warm ink wash (`--shell-accent`, `--shell-nav-active`),
-  never pink. `--magnet-*` marks people on Home and nothing else. Destructive stays outlined
+  never pink; the bottom bar's current room is coral on that wash at night and on paper by day, in one pill behind icon and label. `--magnet-*` marks people on Home and nothing else. Destructive stays outlined
   until the final confirm. No side stripes.
 - **Shapes and depth:** the `--radius-*` tokens only. The page is a shade warmer than a card, and
   the chrome (top bar, sidebar, bottom bar) is the page itself, parted from what scrolls under it
@@ -68,22 +68,23 @@ them. The shipped CSS and components are the source of truth.
 Every colour is a `--shell-*` token in `app.css`, an OKLCH `light-dark(day, night)` pair with a
 warm hue (60–85 for neutrals, 35–38 for coral). Use the token by its role; never copy its value.
 
-| Role                                                          | Token                                                                     |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Page ground                                                   | `--shell-bg`                                                              |
-| Top bar, sidebar, bottom bar (the page ground)                | `--shell-chrome` (Tailwind `--sidebar`)                                   |
-| Card, sheet, field                                            | `--shell-surface`                                                         |
-| Hairline, field edge                                          | `--shell-border`, `--shell-border-input`                                  |
-| A card at rest, hovered                                       | `--shell-card-shadow`, `--shell-card-shadow-hover`                        |
-| Reading text, quiet text                                      | `--shell-text`, `--shell-text-muted`                                      |
-| What you press                                                | `--shell-action` on `--shell-action-fg`, `--shell-action-hover`           |
-| Where you are, the Fab, the mark                              | `--shell-coral` on `--shell-coral-fg`                                     |
-| Coral as text or an icon (needs you, the current tab's label) | `--shell-accent-text`, `--shell-attention`                                |
-| Selected, the current nav item                                | `--shell-accent` / `--shell-nav-active` ink wash with `--shell-accent-fg` |
-| Destructive                                                   | `--shell-destructive`, outlined until the final confirm                   |
-| Over a photo (never flips)                                    | `--shell-ink-fixed`, `--shell-paper-fixed`                                |
-| People on Home only                                           | `--magnet-1` … `--magnet-5` (coral, sage, sand, sky, lilac)               |
-| Money in / money out                                          | `--shell-money-in` (sage), `--shell-money-out` (amber)                    |
+| Role                                                           | Token                                                                                                                                                |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page ground                                                    | `--shell-bg`                                                                                                                                         |
+| Top bar, sidebar, bottom bar (the page ground)                 | `--shell-chrome` (Tailwind `--sidebar`)                                                                                                              |
+| Card, sheet, field                                             | `--shell-surface`                                                                                                                                    |
+| Hairline, field edge                                           | `--shell-border`, `--shell-border-input`                                                                                                             |
+| A card at rest, hovered                                        | `--shell-card-shadow`, `--shell-card-shadow-hover`                                                                                                   |
+| Reading text, quiet text                                       | `--shell-text`, `--shell-text-muted`                                                                                                                 |
+| What you press                                                 | `--shell-action` on `--shell-action-fg`, `--shell-action-hover`                                                                                      |
+| Where you are, the Fab, the mark                               | `--shell-coral` on `--shell-coral-fg`                                                                                                                |
+| Coral as text or an icon (needs you, the current tab's label)  | `--shell-accent-text`, `--shell-attention`                                                                                                           |
+| Selected, the current nav item                                 | `--shell-accent` / `--shell-nav-active` ink wash with `--shell-accent-fg`                                                                            |
+| The bottom bar's current room (one pill behind icon and label) | `--shell-accent-text` on `--shell-nav-active` (night) or `--shell-surface` with a hairline (day: an ink wash would take the coral label under 4.5:1) |
+| Destructive                                                    | `--shell-destructive`, outlined until the final confirm                                                                                              |
+| Over a photo (never flips)                                     | `--shell-ink-fixed`, `--shell-paper-fixed`                                                                                                           |
+| People on Home only                                            | `--magnet-1` … `--magnet-5` (coral, sage, sand, sky, lilac)                                                                                          |
+| Money in / money out                                           | `--shell-money-in` (sage), `--shell-money-out` (amber)                                                                                               |
 
 ## Typography
 
