@@ -115,6 +115,25 @@
 [data-app='our-shelf'] .corner-card .shell-door-peek:has(> .corner-door-scrap) {
     height: auto;
 }
+/* Four doors a row leave ~270px: two big covers, not three small ones, and a list of names
+   shows two so its frame stands as tall as the covers beside it. Wider and narrower doors
+   keep the full row and the three names, which already match in height. */
+@container corner-door (max-width: 330px) {
+    [data-app='our-shelf'] .corner-card .shell-door-peek {
+        --door-covers: 2;
+    }
+    [data-app='our-shelf']
+        .corner-card
+        .shell-door-peek:has(> .corner-door-scrap) {
+        height: calc(var(--door-cover) + 16px);
+    }
+    [data-app='our-shelf'] .corner-door-scrap {
+        justify-content: center;
+    }
+    [data-app='our-shelf'] .corner-door-scrap li:nth-child(n + 3) {
+        display: none;
+    }
+}
 @container corner-door (min-width: 440px) {
     [data-app='our-shelf'] .corner-card .shell-door-peek {
         --door-covers: 4;

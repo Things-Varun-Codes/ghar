@@ -42,7 +42,9 @@ them. The shipped CSS and components are the source of truth.
   and shadow; a scrap's edge is `--shell-paper-edge` at `--radius-paper`, and floating layers
   their own. Never a card inside a card: a room's door is one card: its peek is the top
   region, straight on the card with no wash, edge or shadow of its own, and a group of small
-  cards sits under a heading, not in a box. Fields keep their `--shell-border-input` edge (3:1
+  cards sits under a heading, not in a box. On Our Shelf a door's peek is one height for covers and
+  framed lists: where four doors share a row, two larger covers (or two names) fill it, never
+  three small covers over a gap. Fields keep their `--shell-border-input` edge (3:1
   on a card and on the page). A fill moves toward the ink
   on hover (darker by day, lighter by night), never away from it.
 - **Shared recipes, not copies:** `.shell-press` (buttons), `.shell-field`, `.shell-lift` (a card
