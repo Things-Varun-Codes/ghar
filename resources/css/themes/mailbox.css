@@ -3,6 +3,12 @@
     --mailbox-paper: var(--shell-surface);
     --mailbox-card: var(--shell-surface);
     --mailbox-ink: var(--shell-text);
+    /* An official frame: softer than full ink, still a clear edge on the paper. */
+    --mailbox-paper-line: color-mix(
+        in oklab,
+        var(--mailbox-ink) 60%,
+        transparent
+    );
     --mailbox-ink-soft: var(--shell-text-muted);
     --mailbox-border: var(--shell-border);
     --mailbox-border-input: var(--shell-border-input);
@@ -352,7 +358,7 @@
     width: 100%;
     background: var(--mailbox-paper);
     /* A border, not an inset shadow: the masthead's band would paint over a shadow. */
-    border: 1.5px solid var(--mailbox-ink);
+    border: 1.5px solid var(--mailbox-paper-line);
     overflow: hidden;
 }
 
@@ -406,7 +412,7 @@
     width: 100%;
     padding: 12px 16px;
     background: var(--mailbox-coupon-tint);
-    border: 1.5px solid var(--mailbox-ink);
+    border: 1.5px solid var(--mailbox-paper-line);
 }
 
 [data-app='our-exchange'] .mailbox-door-coupon-title {
@@ -858,7 +864,7 @@
     background: var(--mailbox-paper);
     color: var(--mailbox-ink);
     font-family: var(--mailbox-citation-font);
-    border: 1.5px solid var(--mailbox-ink);
+    border: 1.5px solid var(--mailbox-paper-line);
     border-radius: var(--mailbox-paper-radius);
     box-shadow: var(--mailbox-paper-shadow);
     /* Not clipped: the stub's notches reach over the border to bite the edge. */
@@ -893,7 +899,7 @@
     align-items: center;
     padding: 16px 24px;
     background: var(--mailbox-citation-masthead-bg);
-    border-bottom: 2px solid var(--mailbox-ink);
+    border-bottom: 1.5px solid var(--mailbox-paper-line);
 }
 [data-app='our-exchange'] .mailbox-citation-title {
     font-family: var(--mailbox-citation-font);
@@ -1133,7 +1139,7 @@
     background: var(--mailbox-paper);
     color: var(--mailbox-ink);
     font-family: var(--mailbox-coupon-font-mono);
-    border: 1.5px solid var(--mailbox-ink);
+    border: 1.5px solid var(--mailbox-paper-line);
     border-radius: var(--mailbox-paper-radius);
     box-shadow: var(--mailbox-paper-shadow);
     overflow: hidden;
@@ -1150,7 +1156,7 @@
         calc(var(--mailbox-paper-radius) - 1.5px) 0 0;
     padding: 24px 24px 16px;
     background: var(--mailbox-coupon-tint);
-    border-bottom: 2px solid var(--mailbox-ink);
+    border-bottom: 1.5px solid var(--mailbox-paper-line);
 }
 [data-app='our-exchange'] .mailbox-coupon-eyebrow {
     font-family: var(--mailbox-coupon-font-mono);
@@ -1852,11 +1858,6 @@
 
 [data-app='our-exchange'] .mailbox-expense-heading {
     margin: 0 0 12px;
-    font-family: var(--mailbox-font-display);
-    font-weight: var(--weight-display);
-    font-size: var(--text-subhead);
-    line-height: 1.2;
-    color: var(--mailbox-ink);
 }
 
 [data-app='our-exchange'] .mailbox-expense-heading-row {

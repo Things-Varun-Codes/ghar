@@ -535,13 +535,6 @@
 
 [data-app='our-shelf'] .corner-backref-heading {
     margin: 0 0 16px 0;
-    font-family: var(--corner-font-display);
-    font-size: var(--text-title);
-    font-weight: var(--weight-display);
-    line-height: 1.2;
-    letter-spacing: var(--tracking-display);
-    text-wrap: balance;
-    color: var(--corner-ink);
 }
 
 [data-app='our-shelf'] .corner-backref-empty {

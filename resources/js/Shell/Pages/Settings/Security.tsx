@@ -174,9 +174,7 @@ function SingleSignOn({ label, connected }: NonNullable<Props['sso']>) {
 
     return (
         <div className="os-settings-card mt-6 space-y-5 p-6">
-            <h2 className="text-[16px] font-medium text-(--foreground)">
-                Single sign-on
-            </h2>
+            <h2 className="shell-section-label">Single sign-on</h2>
             {connected ? (
                 <>
                     <p className="os-settings-notice">

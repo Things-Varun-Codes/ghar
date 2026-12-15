@@ -87,19 +87,20 @@ warm hue (60–85 for neutrals, 35–38 for coral). Use the token by its role; n
 
 ## Typography
 
-Sizes are the `--text-*` scale; weights stop at 600; page and section titles take
+Sizes are the `--text-*` scale; from `lg` the body, small and meta steps rise one px (17/15/14), phones keep 16/14/13; weights stop at 600; page and section titles take
 `--tracking-display` (-0.01em), and titles under 24px keep normal tracking.
 
-| Use                              | Face         | Token                    |
-| -------------------------------- | ------------ | ------------------------ |
-| Page title (`.page-h1`)          | Fraunces 500 | `--text-page` (30–36px)  |
-| Section, dialog and sheet titles | Fraunces 500 | `--text-title` (24–26px) |
-| The top bar's title              | Fraunces 500 | `--text-subhead` (20px)  |
-| Card titles                      | Figtree 600  | `--text-card` (18px)     |
-| Reading text and input values    | Figtree      | `--text-body` (16px)     |
-| Helper, caption, error           | Figtree      | `--text-small` (14px)    |
-| Label, meta (the floor)          | Figtree      | `--text-meta` (13px)     |
-| A note body, a coupon title      | Kalam        | `--text-hand` (19px)     |
+| Use                                                                                 | Face         | Token                                |
+| ----------------------------------------------------------------------------------- | ------------ | ------------------------------------ |
+| Page title (`.page-h1`)                                                             | Fraunces 500 | `--text-page` (30–36px)              |
+| Section, dialog and sheet titles                                                    | Fraunces 500 | `--text-title` (24–26px)             |
+| The top bar's title                                                                 | Fraunces 500 | `--text-subhead` (20px)              |
+| In-page section label (`.shell-section-label`: Home, Groups, Activity, On this day) | Figtree 600  | `--text-small`, `--shell-text-muted` |
+| Card titles                                                                         | Figtree 600  | `--text-card` (18px)                 |
+| Reading text and input values                                                       | Figtree      | `--text-body` (16px)                 |
+| Helper, caption, error                                                              | Figtree      | `--text-small` (14px)                |
+| Label, meta (the floor)                                                             | Figtree      | `--text-meta` (13px)                 |
+| A note body, a coupon title                                                         | Kalam        | `--text-hand` (19px)                 |
 
 ## Theme layers
 

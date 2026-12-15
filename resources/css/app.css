@@ -301,6 +301,11 @@
             --shell-main-pt: 32px;
             --shell-float-bottom: max(24px, env(safe-area-inset-bottom));
             --shell-toast-bottom: 24px;
+            /* A desk reads from further off: one step up the scale. Phones keep 16/14/13. */
+            --text-body: 17px;
+            --text-small: 15px;
+            --text-meta: 14px;
+            --text-eyebrow: 14px;
         }
 
         /* Beside the Fab, level with it, rather than over it: 56px and a 16px gap. */
@@ -963,6 +968,12 @@ button[type='submit'][data-slot='button'] {
     padding: 32px 0 24px;
 }
 
+@variant lg {
+    .os-home {
+        max-width: 760px;
+    }
+}
+
 .os-home-date {
     display: flex;
     flex-direction: column;
@@ -989,10 +1000,18 @@ button[type='submit'][data-slot='button'] {
     margin-top: 32px;
 }
 
-.os-home-h2 {
+/* The one style for an in-page section label (Home's, Exchange's, a room's): quiet, in the
+   reading face. Spacing under it is the place's own. */
+.shell-section-label {
+    font-family: var(--font-sans);
     font-size: var(--text-small);
     font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: normal;
     color: var(--shell-text-muted);
+}
+
+.os-home-h2 {
     padding-bottom: 10px;
 }
 
@@ -1703,9 +1722,10 @@ body:has(.shell-tabbar) .shell-topbar {
     line-height: 1.25;
 }
 
-/* Colour plus a shape: the selected room's icon sits in an accent pill. */
+/* Shape plus weight: the selected room's icon sits in a pill and its label is bolder, both in
+   ink; no colour on top of them. */
 .shell-bottombar-item[aria-current] {
-    color: var(--shell-accent-text);
+    color: var(--shell-text);
 }
 
 .shell-bottombar-item[aria-current] .shell-bottombar-label {

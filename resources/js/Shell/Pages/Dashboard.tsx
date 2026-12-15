@@ -137,7 +137,10 @@ export default function Dashboard() {
                             className="os-home-section"
                             aria-labelledby="home-needs"
                         >
-                            <h2 id="home-needs" className="os-home-h2">
+                            <h2
+                                id="home-needs"
+                                className="os-home-h2 shell-section-label"
+                            >
                                 Needs you{' '}
                                 <span className="os-home-h2-count">
                                     {needs.length}
@@ -160,7 +163,10 @@ export default function Dashboard() {
                         className="os-home-section"
                         aria-labelledby="home-new"
                     >
-                        <h2 id="home-new" className="os-home-h2">
+                        <h2
+                            id="home-new"
+                            className="os-home-h2 shell-section-label"
+                        >
                             New this week
                         </h2>
                         {fresh.length > 0 ? (
@@ -189,7 +195,10 @@ export default function Dashboard() {
                             className="os-home-section"
                             aria-labelledby="home-soon"
                         >
-                            <h2 id="home-soon" className="os-home-h2">
+                            <h2
+                                id="home-soon"
+                                className="os-home-h2 shell-section-label"
+                            >
                                 Coming up
                             </h2>
                             <ul className="os-feed">

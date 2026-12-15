@@ -184,7 +184,7 @@ export default function ExpensesIndex({ groups, overall, members }: Props) {
                                 <div className="mailbox-expense-heading-row">
                                     <h2
                                         id="expenses-groups"
-                                        className="mailbox-expense-heading"
+                                        className="mailbox-expense-heading shell-section-label"
                                     >
                                         Groups
                                     </h2>

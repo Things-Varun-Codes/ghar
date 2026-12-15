@@ -37,7 +37,10 @@ export default function OnThisDayStrip({ events, onOpen }: Props) {
 
     return (
         <section className="history-otd" aria-labelledby="history-otd-head">
-            <h2 id="history-otd-head" className="history-otd-head">
+            <h2
+                id="history-otd-head"
+                className="history-otd-head shell-section-label"
+            >
                 <span className="history-otd-dot" aria-hidden="true" />
                 On this day · {today}
             </h2>
