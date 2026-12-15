@@ -4,6 +4,8 @@ namespace Tests\Feature\Shell;
 
 use App\Shell\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -11,10 +13,60 @@ class MapTilesTest extends TestCase
 {
     use RefreshDatabase;
 
+    private string $storage;
+
     protected function setUp(): void
     {
         parent::setUp();
         Http::preventStrayRequests();
+
+        // Tiles are kept under storage/; keep this test's out of the real one.
+        $this->storage = sys_get_temp_dir().'/ghar-tiles-test-'.bin2hex(random_bytes(4));
+        File::ensureDirectoryExists($this->storage);
+        $this->app->useStoragePath($this->storage);
+    }
+
+    protected function tearDown(): void
+    {
+        File::deleteDirectory($this->storage);
+
+        parent::tearDown();
+    }
+
+    public function test_a_kept_style_points_at_whichever_address_asks_for_it(): void
+    {
+        Http::fake(['*' => Http::response(['url' => 'https://tiles.openfreemap.org/planet'], 200, ['Content-Type' => 'application/json'])]);
+        $user = User::factory()->create();
+
+        foreach (['http://192.168.1.5:8080', 'http://ghar.example.test'] as $home) {
+            $this->actingAs($user)->get("{$home}/api/map/styles/positron")->assertOk()->assertJsonPath('url', "{$home}/api/map/planet");
+        }
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_a_tile_is_fetched_once_for_everyone_and_survives_an_outage_for_a_month(): void
+    {
+        Http::fakeSequence()
+            ->push('tile-bytes', 200, ['Content-Type' => 'application/x-protobuf'])
+            ->push('down', 503)
+            ->push('new-bytes', 200, ['Content-Type' => 'application/x-protobuf']);
+        $tile = '/api/map/planet/1/2/3.pbf';
+
+        $this->actingAs(User::factory()->create())->get($tile)->assertOk();
+        $this->actingAs(User::factory()->create())->get('/api/map/planet/1/2/4.pbf')->assertStatus(502);
+        $this->actingAs(User::factory()->create())->get($tile)
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/x-protobuf')
+            ->assertContent('tile-bytes');
+        Http::assertSentCount(2);
+
+        // The file's own clock is the real one, so it is aged rather than travelled past.
+        foreach (File::glob($this->storage.'/framework/cache/data/map-tiles/*.bin') as $file) {
+            touch($file, time() - 31 * 86400);
+        }
+        Cache::flush();
+        $this->get($tile)->assertOk()->assertContent('new-bytes');
     }
 
     public function test_the_style_comes_back_pointing_at_this_app(): void

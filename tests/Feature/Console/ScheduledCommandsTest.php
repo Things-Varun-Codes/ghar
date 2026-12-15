@@ -4,12 +4,38 @@ namespace Tests\Feature\Console;
 
 use App\MiniApps\History\Models\Event;
 use App\Shell\Support\Region;
+use Illuminate\Console\Scheduling\CallbackEvent;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ScheduledCommandsTest extends TestCase
 {
+    use RefreshDatabase;
+
+    public function test_expired_rows_leave_the_postgres_cache_daily(): void
+    {
+        config(['cache.default' => 'database']);
+        DB::table('cache')->insert([
+            ['key' => 'old', 'value' => 'x', 'expiration' => time() - 1],
+            ['key' => 'fresh', 'value' => 'x', 'expiration' => time() + 600],
+        ]);
+        DB::table('cache_locks')->insert([
+            ['key' => 'old', 'owner' => 'x', 'expiration' => time() - 1],
+            ['key' => 'fresh', 'owner' => 'x', 'expiration' => time() + 600],
+        ]);
+
+        $event = collect(app(Schedule::class)->events())->firstWhere('description', 'cache:prune-expired');
+        $this->assertInstanceOf(CallbackEvent::class, $event);
+        $this->assertSame('15 3 * * *', $event->expression);
+        $event->run($this->app);
+
+        $this->assertSame(['fresh'], DB::table('cache')->whereIn('key', ['old', 'fresh'])->pluck('key')->all());
+        $this->assertSame(['fresh'], DB::table('cache_locks')->whereIn('key', ['old', 'fresh'])->pluck('key')->all());
+    }
+
     public function test_queue_prune_failed_is_scheduled_weekly_with_the_ninety_day_retention_window(): void
     {
         $schedule = app(Schedule::class);

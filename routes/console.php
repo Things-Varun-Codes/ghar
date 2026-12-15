@@ -3,6 +3,7 @@
 use App\Shell\Jobs\RecordQueueHeartbeat;
 use App\Shell\Services\Bin;
 use App\Shell\Support\Heartbeat;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 use Laravel\Passport\Passport;
 
@@ -20,6 +21,21 @@ Schedule::command('model:prune', ['--model' => app(Bin::class)->models()])
     ->dailyAt('03:00')
     ->onOneServer()
     ->runInBackground();
+
+// Laravel removes an expired cache row only when its key is read again, so on the Postgres cache a
+// search nobody repeats, or where a photo was taken, would stay for good. Valkey expires its own.
+Schedule::call(function (): void {
+    $store = config('cache.stores.'.config('cache.default'));
+    if ($store['driver'] !== 'database') {
+        return;
+    }
+
+    DB::connection($store['connection'])->table($store['table'])->where('expiration', '<=', time())->delete();
+    DB::connection($store['lock_connection'] ?? $store['connection'])->table($store['lock_table'] ?? 'cache_locks')->where('expiration', '<=', time())->delete();
+})
+    ->name('cache:prune-expired')
+    ->dailyAt('03:15')
+    ->onOneServer();
 
 Schedule::call(fn () => Heartbeat::record(Heartbeat::SCHEDULER))
     ->name('health:scheduler-heartbeat')

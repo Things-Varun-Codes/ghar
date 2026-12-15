@@ -144,14 +144,15 @@ For real use, set `MAIL_FROM_ADDRESS` to an address your provider will send from
 because switching later means moving every file yourself.
 
 **`local` (default).** Files live in the `media` volume, mounted at
-`/var/www/html/storage/app/private`. Every view goes through a signed link that expires within two
-hours, so a copied link stops working. To keep the files in a folder of your choice, such as a NAS
+`/var/www/html/storage/app/private`. Every view goes through a signed link that expires, so a
+copied link stops working: within two days for avatars and the smaller copies of photos that pages
+show, within two hours for originals, videos, postcard pictures and receipts. To keep the files in a folder of your choice, such as a NAS
 mount, set `GHAR_MEDIA_PATH=/srv/ghar/media` and make it writable by uid 82
 (`chown -R 82:82 /srv/ghar/media`).
 
 **`s3`.** Any S3-compatible bucket. It stays private, and every view is a presigned link that
-expires within two hours. The link for a file stays the same for an hour at a time, so browsers
-can cache what they have already loaded.
+expires as above. The link for a file stays the same for a day at a time (an hour for the
+second group), so browsers can cache what they have already loaded.
 
 **Upload limits.** A photo can be up to 20 MB (JPEG, PNG, WebP, HEIC or HEIF) and a video up to
 96 MB (MP4, MOV or WebM). SVG is refused. The 96 MB ceiling is set in `docker/nginx/default.conf`
@@ -173,7 +174,8 @@ its Content Security Policy by itself.
 
 ## Cache
 
-Rate limits (login, invites) and the health heartbeats go through the cache. Nothing in it needs to
+Rate limits (login, invites), the health heartbeats, lookups from other sites (places, link previews,
+the map's style) and, with `MEDIA_DISK=s3`, signed media links go through the cache. Nothing in it needs to
 outlive a restart; sessions and the job queue stay in Postgres.
 
 `docker-compose.selfhost.yml` runs [Valkey](https://valkey.io), the open-source Redis fork, as the
@@ -182,8 +184,11 @@ there is nothing to configure or back up. After it restarts, `/healthz` can repo
 `scheduler` as failing for up to a minute, until the next heartbeat.
 
 Building from source with `docker-compose.yml`, the cache defaults to Postgres
-(`CACHE_STORE=database`). To use Valkey or Redis, provision one next to the app and set
+(`CACHE_STORE=database`), where a nightly job clears what has expired. To use Valkey or Redis, provision one next to the app and set
 `CACHE_STORE=redis`, `REDIS_HOST` and, if it needs them, `REDIS_PASSWORD` and `REDIS_USERNAME`.
+
+Shelf pictures and map tiles fetched from other sites are kept on disk instead, under
+`storage/framework/cache/data`, at most 64 MB each. They can be deleted at any time.
 
 ---
 

@@ -45,7 +45,9 @@ what other people made.
   members, not by admins. Editing or deleting a moment or list item takes its creator or
   an admin. All of it is enforced on the server.
 - **Media.** Photos and videos are stored privately, on your own disk by default or in an
-  S3-compatible bucket, and are served only through signed links that expire within two hours.
+  S3-compatible bucket, and are served only through signed links that expire: within two hours for
+  originals, videos, postcard pictures and receipts, within two days for avatars and the smaller
+  copies of photos.
   Uploads are checked against their actual bytes.
 - **Passwords.** A password must be at least 12 characters with upper and lower case, a number and a
   symbol, and is refused if it appears in a public list of breached passwords. Sessions last 30 days, and a password change or reset ends every other session.
@@ -78,8 +80,8 @@ what other people made.
 - **A misconfigured proxy.** `TRUSTED_PROXIES` decides whose forwarded headers are believed. Trust
   too much, or publish the app's port past your proxy, and client IPs can be spoofed, which weakens
   the login rate limit. See "Reverse proxy and client IPs" in [`DEPLOY.md`](./DEPLOY.md).
-- **A leaked media link.** Photo links are signed and expire within two hours; until then anyone holding
-  one can open that file.
+- **A leaked media link.** Media links are signed and expire, within two hours for originals and two
+  days for avatars and the smaller copies of photos; until then anyone holding one can open that file.
 - **The sample data.** `DevDataSeeder` has a published password. It refuses to run in production;
   don't change `APP_ENV` to get around that.
 - **Short links.** `/go/{code}` needs a login, but the destination is an ordinary URL. Don't point one

@@ -54,6 +54,6 @@ final class Person
             return null;
         }
 
-        return $this->urls[$key] ??= $this->signedUrls->forDiskObject(config('shell.media_disk'), $key);
+        return $this->urls[$key] ??= $this->signedUrls->forDiskObject(config('shell.media_disk'), $key, SignedUrls::SMALL_TTL_MINUTES);
     }
 }

@@ -7,6 +7,7 @@ use App\Shell\Services\Household;
 use App\Shell\Support\Person;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -43,6 +44,22 @@ class PersonPresenterTest extends TestCase
         $this->app->forgetScopedInstances();
 
         $this->assertSame($url, Person::of($user)['avatar_url']);
+    }
+
+    public function test_the_member_list_is_read_once_until_someone_changes(): void
+    {
+        $user = User::factory()->create(['name' => 'Ravi Nair']);
+        $household = app(Household::class);
+        $household->members();
+
+        DB::enableQueryLog();
+        $this->assertSame('Ravi', $household->shortName($user));
+        $household->members();
+        $this->assertCount(0, DB::getQueryLog());
+
+        User::factory()->create(['name' => 'Ravi Menon']);
+        $this->assertSame('Ravi Nair', $household->shortName($user));
+        $this->assertCount(2, $household->members());
     }
 
     public function test_the_key_is_not_mass_assignable_but_the_profile_is(): void

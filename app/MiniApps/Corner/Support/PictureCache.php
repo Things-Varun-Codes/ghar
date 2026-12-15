@@ -2,9 +2,9 @@
 
 namespace App\MiniApps\Corner\Support;
 
+use App\Shell\Support\DiskCache;
 use App\Shell\Support\Http\SafeFetcher;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\File;
 
 /**
  * Pictures shown in Corner are fetched from where they live and kept on disk for a while, so
@@ -17,55 +17,33 @@ class PictureCache
 
     private const MAX_BYTES = 5 * 1024 * 1024;
 
-    /** Kept under this; the oldest pictures go first. */
     private const BUDGET_BYTES = 64 * 1024 * 1024;
-
-    private const AFTER_PRUNE_BYTES = 48 * 1024 * 1024;
 
     /** A picture that couldn't be fetched isn't tried again for this long. */
     private const MISS_SECONDS = 600;
 
-    /** Measuring the whole cache is a directory scan, so it happens at most this often. */
-    private const PRUNE_EVERY_SECONDS = 60;
+    private readonly DiskCache $disk;
 
-    /** A hit marks a picture as recently used, but rewrites that mark at most this often. */
-    private const TOUCH_EVERY_SECONDS = 86400;
-
-    public function __construct(private readonly SafeFetcher $fetcher) {}
+    public function __construct(private readonly SafeFetcher $fetcher)
+    {
+        $this->disk = new DiskCache('corner-pictures', self::BUDGET_BYTES);
+    }
 
     /** @return array{path: string, type: string}|null */
     public function get(string $url): ?array
     {
-        $hash = hash('sha256', $url);
-
-        $stored = $this->stored($hash);
+        $stored = $this->disk->get($url);
         if ($stored !== null) {
             return $stored;
         }
 
+        $hash = hash('sha256', $url);
+
         // One fetch per picture: a page full of the same cold picture waits for the first, then
         // finds what it stored.
         return Cache::lock("corner-picture:{$hash}", 20)->block(15, function () use ($url, $hash): ?array {
-            $storedMeanwhile = $this->stored($hash);
-
-            return $storedMeanwhile !== null ? $storedMeanwhile : $this->fetch($url, $hash);
+            return $this->disk->get($url) ?? $this->fetch($url, $hash);
         });
-    }
-
-    /** @return array{path: string, type: string}|null */
-    private function stored(string $hash): ?array
-    {
-        $base = $this->directory().'/'.$hash;
-
-        if (! is_file("{$base}.bin") || ! is_file("{$base}.type")) {
-            return null;
-        }
-
-        if ((int) @filemtime("{$base}.bin") < time() - self::TOUCH_EVERY_SECONDS) {
-            @touch("{$base}.bin");
-        }
-
-        return ['path' => "{$base}.bin", 'type' => (string) file_get_contents("{$base}.type")];
     }
 
     /** @return array{path: string, type: string}|null */
@@ -96,48 +74,14 @@ class PictureCache
      */
     public function put(string $url, string $bytes, string $type): array
     {
-        $base = $this->directory().'/'.hash('sha256', $url);
-
-        $temp = "{$base}.".bin2hex(random_bytes(4)).'.tmp';
-        file_put_contents($temp, $bytes);
-        rename($temp, "{$base}.bin");
-        file_put_contents("{$base}.type", $type);
+        $stored = $this->disk->put($url, $bytes, $type);
         Cache::forget('corner-picture-miss:'.hash('sha256', $url));
 
-        if (Cache::add('corner-pictures:pruned', true, self::PRUNE_EVERY_SECONDS)) {
-            $this->prune();
-        }
-
-        return ['path' => "{$base}.bin", 'type' => $type];
+        return $stored;
     }
 
     public function directory(): string
     {
-        $directory = storage_path('framework/cache/data/corner-pictures');
-        File::ensureDirectoryExists($directory);
-
-        return $directory;
-    }
-
-    private function prune(): void
-    {
-        $files = glob($this->directory().'/*.bin') ?: [];
-        $total = array_sum(array_map(fn (string $f): int => (int) @filesize($f), $files));
-
-        if ($total <= self::BUDGET_BYTES) {
-            return;
-        }
-
-        usort($files, fn (string $a, string $b): int => (int) @filemtime($a) <=> (int) @filemtime($b));
-
-        foreach ($files as $file) {
-            if ($total <= self::AFTER_PRUNE_BYTES) {
-                break;
-            }
-
-            $total -= (int) @filesize($file);
-            @unlink($file);
-            @unlink(substr($file, 0, -4).'.type');
-        }
+        return $this->disk->directory();
     }
 }

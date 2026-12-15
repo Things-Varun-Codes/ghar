@@ -3,21 +3,26 @@
 namespace App\Shell\Support;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class SignedUrls
 {
+    /** The least time a link still has to live when a page gets it; it lives at most twice this. */
     private const TTL_MINUTES = 60;
 
     /**
-     * How long a browser may reuse a file it fetched through a signed URL. No longer than
-     * TTL_MINUTES, the least time a freshly issued URL still has to live.
+     * Small copies of photos, and avatars: most of what a page shows, so their links change once
+     * a day and browsers keep them. Originals and private pictures stay on the hour.
      */
-    private const BROWSER_CACHE_SECONDS = 3600;
+    public const SMALL_TTL_MINUTES = 24 * 60;
 
     /** The Cache-Control a file fetched through a signed URL is served with, on any disk. */
-    public const CACHE_CONTROL = 'private, max-age='.self::BROWSER_CACHE_SECONDS.', immutable';
+    public static function cacheControl(int $seconds): string
+    {
+        return "private, max-age={$seconds}, immutable";
+    }
 
     /**
      * @return array{
@@ -38,27 +43,11 @@ class SignedUrls
      */
     public function forMedia(Media $media, ?Media $poster = null): array
     {
-        $window = $this->window(self::TTL_MINUTES);
-
         // collection_name, not mime_type: UploadedFile::fake() reports application/x-empty.
-        $isPhoto = $media->collection_name === 'photos';
         $isVideo = $media->collection_name === 'videos';
+        $isPhoto = $media->collection_name === 'photos';
 
-        $sized = [];
-        foreach (['card', 'thumb', 'medium', 'large'] as $conversion) {
-            $sized[$conversion] = $isPhoto && $media->hasGeneratedConversion($conversion)
-                ? $this->urlFor($media, $window, $conversion)
-                : null;
-        }
-
-        $original = $this->urlFor($media, $window);
-
-        $posterUrl = null;
-        if ($poster !== null) {
-            $posterUrl = $poster->hasGeneratedConversion('medium')
-                ? $this->urlFor($poster, $window, 'medium')
-                : $this->urlFor($poster, $window);
-        }
+        $sized = $this->urlsOf($media, $poster);
 
         // Conversions are queued, so thumb and medium may not exist right after upload.
         // `pending` lets the client show a placeholder instead of the full-size original.
@@ -73,8 +62,8 @@ class SignedUrls
             'thumb' => $sized['thumb'],
             'medium' => $sized['medium'],
             'large' => $sized['large'],
-            'original' => $original,
-            'poster' => $posterUrl,
+            'original' => $sized['original'],
+            'poster' => $sized['poster'],
             'pending' => $pending,
             'width' => $media->custom_properties['width'] ?? null,
             'height' => $media->custom_properties['height'] ?? null,
@@ -83,17 +72,59 @@ class SignedUrls
         ];
     }
 
-    public function forDiskObject(string $disk, string $key, ?int $ttlMinutes = null): string
+    /**
+     * Presigning for a bucket costs over a millisecond a link and a page has a hundred or more, so
+     * each item's links are kept until the hour's window moves on. The local disk signs faster than
+     * a cache answers.
+     *
+     * @return array{card: string|null, thumb: string|null, medium: string|null, large: string|null, original: string, poster: string|null}
+     */
+    private function urlsOf(Media $media, ?Media $poster): array
     {
-        $window = $this->window($ttlMinutes ?? self::TTL_MINUTES);
+        if (config("filesystems.disks.{$media->disk}.driver") !== 's3') {
+            return $this->sign($media, $poster);
+        }
 
-        return Storage::disk($disk)->temporaryUrl($key, $window['expires'], $this->options($window));
+        $window = $this->window(self::TTL_MINUTES);
+        $files = array_map(
+            fn (?Media $file): ?array => $file === null ? null : [$file->id, $file->disk, $file->conversions_disk, $file->file_name, $file->generated_conversions],
+            [$media, $poster],
+        );
+
+        return Cache::remember(
+            'signed-media:'.sha1((string) json_encode([$window['starts']->getTimestamp(), $files])),
+            $window['starts']->addMinutes(self::TTL_MINUTES),
+            fn (): array => $this->sign($media, $poster),
+        );
     }
 
-    /** @param  array{starts: CarbonImmutable, expires: CarbonImmutable}  $window */
-    private function urlFor(Media $media, array $window, string $conversion = ''): string
+    /** @return array{card: string|null, thumb: string|null, medium: string|null, large: string|null, original: string, poster: string|null} */
+    private function sign(Media $media, ?Media $poster): array
     {
-        return $media->getTemporaryUrl($window['expires'], $conversion, $this->options($window));
+        $sized = fn (string $conversion): ?string => $media->collection_name === 'photos' && $media->hasGeneratedConversion($conversion)
+            ? $this->urlFor($media, $conversion)
+            : null;
+
+        return [
+            'card' => $sized('card'),
+            'thumb' => $sized('thumb'),
+            'medium' => $sized('medium'),
+            'large' => $sized('large'),
+            'original' => $this->urlFor($media),
+            'poster' => $poster === null ? null : $this->urlFor($poster, $poster->hasGeneratedConversion('medium') ? 'medium' : ''),
+        ];
+    }
+
+    public function forDiskObject(string $disk, string $key, int $ttlMinutes = self::TTL_MINUTES): string
+    {
+        return Storage::disk($disk)->temporaryUrl($key, $this->window($ttlMinutes)['expires'], $this->options($ttlMinutes));
+    }
+
+    private function urlFor(Media $media, string $conversion = ''): string
+    {
+        $ttl = $conversion === '' ? self::TTL_MINUTES : self::SMALL_TTL_MINUTES;
+
+        return $media->getTemporaryUrl($this->window($ttl)['expires'], $conversion, $this->options($ttl));
     }
 
     /**
@@ -117,14 +148,13 @@ class SignedUrls
      * into the URL and makes the bucket answer with that header. The local disk ignores both:
      * its URL depends only on the expiry.
      *
-     * @param  array{starts: CarbonImmutable, expires: CarbonImmutable}  $window
      * @return array<string, mixed>
      */
-    private function options(array $window): array
+    private function options(int $ttlMinutes): array
     {
         return [
-            'start_time' => $window['starts'],
-            'ResponseCacheControl' => self::CACHE_CONTROL,
+            'start_time' => $this->window($ttlMinutes)['starts'],
+            'ResponseCacheControl' => self::cacheControl($ttlMinutes * 60),
         ];
     }
 }
