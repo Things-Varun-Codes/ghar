@@ -165,6 +165,12 @@ export async function uploadOne(
     }
 }
 
+/** An upload isn't an Inertia visit, so views fetched ahead before it would lack the photo. */
+function showUploaded(): void {
+    router.flushAll();
+    router.reload();
+}
+
 /*
  * Only 5xx, network failures and unexpected throws are worth reporting; the rest already show on
  * the tile.
@@ -269,7 +275,7 @@ export default function MediaUploader({
 
             await Promise.all(slots);
 
-            router.reload();
+            showUploaded();
         },
         [updateFile],
     );
@@ -368,7 +374,7 @@ export default function MediaUploader({
                         progress: 100,
                         error: undefined,
                     });
-                    router.reload();
+                    showUploaded();
                 })
                 .catch((err: unknown) => {
                     updateFile(entry.id, {

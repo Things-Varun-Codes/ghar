@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { usePrefetchRooms } from './prefetch-rooms';
+import { usePrefetchPages } from './prefetch-pages';
 
 vi.mock('@inertiajs/react', () => ({
     router: { prefetch: vi.fn(), flushAll: vi.fn() },
@@ -15,7 +15,7 @@ afterEach(() => {
 
 it('drops what was fetched before and fetches each place again on every arrival', () => {
     const { rerender } = renderHook(
-        ({ path }) => usePrefetchRooms(['/dashboard', '/apps/a'], path),
+        ({ path }) => usePrefetchPages(['/dashboard', '/apps/a'], path),
         { initialProps: { path: '/apps/b' } },
     );
 
@@ -23,8 +23,8 @@ it('drops what was fetched before and fetches each place again on every arrival'
     expect(router.prefetch).not.toHaveBeenCalled();
     vi.runAllTimers();
     expect(vi.mocked(router.prefetch).mock.calls).toEqual([
-        ['/dashboard'],
-        ['/apps/a'],
+        ['/dashboard', {}, { cacheFor: '30s' }],
+        ['/apps/a', {}, { cacheFor: '30s' }],
     ]);
 
     // New props on the same page (a filter, a poll) are not an arrival.
@@ -39,7 +39,7 @@ it('drops what was fetched before and fetches each place again on every arrival'
 });
 
 it('fetches nothing for a page left straight away', () => {
-    const { unmount } = renderHook(() => usePrefetchRooms(['/apps/a'], '/'));
+    const { unmount } = renderHook(() => usePrefetchPages(['/apps/a'], '/'));
 
     unmount();
     vi.runAllTimers();

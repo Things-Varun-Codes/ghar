@@ -6,6 +6,7 @@ import Page from '@/Shell/Components/Page';
 import RoomScope from '@/Shell/Components/RoomScope';
 import SegmentedTabs from '@/Shell/Components/SegmentedTabs';
 import Toolbar from '@/Shell/Components/Toolbar';
+import { usePrefetchPages } from '@/Shell/lib/prefetch-pages';
 
 export const HISTORY_ROOM = 'Our History';
 
@@ -40,6 +41,15 @@ export default function HistoryLayout({
     count,
     controls,
 }: HistoryLayoutProps) {
+    usePrefetchPages(
+        HISTORY_VIEW_TABS.filter((tab) => tab.key !== activeTab).map((tab) =>
+            historyViewHref(tab.key),
+        ),
+        activeTab,
+        // People linger over photos; at 30 seconds most switches would miss.
+        '5m',
+    );
+
     const tabs = (
         <SegmentedTabs
             mode="nav"

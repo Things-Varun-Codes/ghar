@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Slide } from '@/components/motion';
@@ -50,8 +50,8 @@ type SegmentedTabsNavProps<T extends string> = SegmentedTabsSharedProps<T> & {
     /** Keep the scroll position and drop page state on a tab change, for a filtered list. */
     keepScroll?: boolean;
     /**
-     * Fetch another tab when the pointer reaches it, not as soon as this one is shown:
-     * on mount, every visit paid for every tab. Only for tabs whose GET changes nothing.
+     * Fetch another tab when the pointer reaches or presses it. Only for tabs whose GET changes
+     * nothing. A page whose tabs are slow to answer fetches them all with usePrefetchPages.
      */
     prefetch?: boolean;
 };
@@ -145,6 +145,12 @@ export default function SegmentedTabs<T extends string>(
                         key={item.key}
                         href={hrefFor(item.key)}
                         prefetch={prefetch && !isActive ? 'hover' : false}
+                        // Touch has no hover: the press gives the fetch a head start on the tap.
+                        onPointerDown={
+                            prefetch && !isActive
+                                ? () => router.prefetch(hrefFor(item.key))
+                                : undefined
+                        }
                         preserveScroll={keepScroll}
                         preserveState={keepScroll ? false : undefined}
                         aria-current={isActive ? 'page' : undefined}

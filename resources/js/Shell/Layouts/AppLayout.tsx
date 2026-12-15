@@ -10,7 +10,7 @@ import ScrollToTop from '@/Shell/Components/ScrollToTop';
 import Sidebar from '@/Shell/Components/Sidebar';
 import { ShellChromeProvider } from '@/Shell/Layouts/shell-chrome';
 import { activeMiniApp, miniAppForComponent } from '@/Shell/lib/active-room';
-import { usePrefetchRooms } from '@/Shell/lib/prefetch-rooms';
+import { usePrefetchPages } from '@/Shell/lib/prefetch-pages';
 import type { MiniApp } from '@/types/miniapp';
 
 // The signed-in shell: app.tsx's default layout, so it stays mounted from one visit to the next.
@@ -28,7 +28,7 @@ function Shell({ children }: { children: ReactNode }) {
     const path = pathOf(url);
     const activeRoom = activeMiniApp(miniApps, component, path);
 
-    usePrefetchRooms(
+    usePrefetchPages(
         [
             dashboard.url(),
             ...miniApps
