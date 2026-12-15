@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
@@ -135,13 +136,10 @@ class AddSecurityHeaders
         return "https://{$host}/api/{$projectId}/security/?sentry_key={$publicKey}";
     }
 
-    /** @var array<string, ?string> */
-    private static array $bucketOrigins = [];
-
     /**
      * Where presigned media URLs point: the endpoint for path-style stores, a bucket
-     * subdomain otherwise. Signing is local, so asking the client is cheaper than
-     * re-deriving every provider's URL scheme.
+     * subdomain otherwise. The client is asked, rather than re-deriving every provider's URL
+     * scheme, but building it costs tens of milliseconds, so the answer is kept for these settings.
      */
     private static function bucketOrigin(): ?string
     {
@@ -152,18 +150,14 @@ class AddSecurityHeaders
             return null;
         }
 
-        $key = (string) json_encode($config);
-        if (array_key_exists($key, self::$bucketOrigins)) {
-            return self::$bucketOrigins[$key];
-        }
-
         try {
-            $url = Storage::build($config)->temporaryUrl('csp-origin-probe', now()->addMinute());
+            return Cache::rememberForever(
+                'csp-bucket-origin:'.hash_hmac('sha256', (string) json_encode($config), (string) config('app.key')),
+                fn (): ?string => self::originFromUrl(Storage::build($config)->temporaryUrl('csp-origin-probe', now()->addMinute())),
+            );
         } catch (Throwable) {
-            $url = null;
+            return null;
         }
-
-        return self::$bucketOrigins[$key] = self::originFromUrl($url);
     }
 
     private static function originFromUrl(mixed $url): ?string

@@ -62,6 +62,17 @@ installUserRole(router);
 // Before any page mounts: a list settles in only on a page that is being opened.
 installMotionGate(router);
 
+// A page fetched ahead brings its code too, or the first visit would still wait for that.
+router.on('prefetched', (event) => {
+    const { data, headers } = event.detail.response;
+
+    if (headers['x-inertia']) {
+        const { component } = JSON.parse(data) as { component: string };
+        // A chunk that fails here is asked for again, and reported, when the page opens.
+        pages[`./${component}.tsx`]?.().catch(() => undefined);
+    }
+});
+
 createInertiaApp({
     title: (title) => (title ? `${title} · ${appName}` : appName),
 

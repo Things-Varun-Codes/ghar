@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
 import { House, LayoutGrid } from 'lucide-react';
 import { dashboard } from '@/routes';
@@ -67,6 +67,8 @@ function BarItem({
         <li className="flex min-w-0 flex-1">
             <Link
                 href={href}
+                // Touch has no hover: the press gives the fetch a head start on the tap.
+                onPointerDown={() => router.prefetch(href)}
                 aria-current={current}
                 className="shell-focus shell-bottombar-item"
             >

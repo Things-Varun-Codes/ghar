@@ -206,6 +206,7 @@ function NavItem({
         <li>
             <Link
                 href={href}
+                prefetch
                 aria-current={active ? 'page' : undefined}
                 className="shell-focus shell-nav-item flex items-center gap-3 px-3"
             >
