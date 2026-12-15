@@ -5,8 +5,15 @@ import { OverlayClose } from "@/components/ui/overlay-close"
 import { useAppAttrs } from "@/hooks/use-app-attrs"
 import { cn } from "@/lib/utils"
 
+/* A press outside never closes it; the close button, Escape and back do. */
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  return (
+    <DialogPrimitive.Root
+      data-slot="dialog"
+      disablePointerDismissal
+      {...props}
+    />
+  )
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {

@@ -136,6 +136,10 @@ sets in its scope (`--list-nav-*`, `--form-sheet-*`) or classes the caller passe
   portal. A tooltip is never the only place something is said.
 - One or two fields: a dialog. Composing: `FormSheet` (bottom on a phone, right from `md`). A yes/no
   question: `ConfirmDialog`.
+- A dialog or sheet closes by its close button (or Escape, or back), never by a swipe or a press
+  outside: a stray touch must not cost someone what they were writing.
+- A quiet action beside an outlined button is `variant="link"` with an icon, not `ghost`, which has
+  nothing to show it can be pressed on a phone. Suggestions to pick from are filled chips.
 
 ## Motion
 

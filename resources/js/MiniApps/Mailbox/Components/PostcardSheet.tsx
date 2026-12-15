@@ -1,6 +1,6 @@
 import { HttpResponseError } from '@inertiajs/core';
 import { http, router } from '@inertiajs/react';
-import { ImagePlus, X } from 'lucide-react';
+import { Bookmark, ImagePlus, Trash2, X } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
 import { Fade } from '@/components/motion';
@@ -340,11 +340,14 @@ export default function PostcardSheet({
                             </h3>
                             <Button
                                 type="button"
-                                variant="ghost"
+                                variant="link"
+                                className="px-0 has-[>svg]:px-0"
+                                aria-label="Remove picture"
                                 disabled={busy}
                                 onClick={handleRemovePicture}
                             >
-                                Remove picture
+                                <Trash2 aria-hidden="true" />
+                                Remove
                             </Button>
                         </div>
 
@@ -358,7 +361,7 @@ export default function PostcardSheet({
                             >
                                 <Textarea
                                     id="postcard-prompt"
-                                    className="mailbox-postcard-prompt-input"
+                                    className="mailbox-field"
                                     value={draft}
                                     onChange={(e) => setDraft(e.target.value)}
                                     rows={3}
@@ -434,7 +437,7 @@ export default function PostcardSheet({
                                                 handleSavePrompt();
                                             }
                                         }}
-                                        className="mailbox-postcard-prompt-input"
+                                        className="mailbox-field"
                                     />
                                     <Button
                                         type="button"
@@ -446,7 +449,8 @@ export default function PostcardSheet({
                                     </Button>
                                     <Button
                                         type="button"
-                                        variant="ghost"
+                                        variant="link"
+                                        className="px-2"
                                         onClick={() => setNaming(false)}
                                     >
                                         Cancel
@@ -454,7 +458,7 @@ export default function PostcardSheet({
                                 </div>
                             </FormField>
                         ) : (
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-x-5 gap-y-2">
                                 <SubmitButton
                                     type="button"
                                     processing={generating}
@@ -462,17 +466,21 @@ export default function PostcardSheet({
                                     busyText="Making your picture…"
                                     onClick={handleGenerate}
                                     variant="outline"
+                                    className="max-sm:w-full"
                                 >
+                                    <ImagePlus aria-hidden="true" />
                                     {data.image
                                         ? 'Make another'
                                         : 'Make the picture'}
                                 </SubmitButton>
                                 <Button
                                     type="button"
-                                    variant="ghost"
+                                    variant="link"
+                                    className="px-0 has-[>svg]:px-0"
                                     disabled={draft.trim() === '' || busy}
                                     onClick={() => setNaming(true)}
                                 >
+                                    <Bookmark aria-hidden="true" />
                                     Save this prompt
                                 </Button>
                             </div>

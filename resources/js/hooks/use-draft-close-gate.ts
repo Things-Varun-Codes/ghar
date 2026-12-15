@@ -18,8 +18,8 @@ type Options = {
 };
 
 /**
- * The close path of an overlay that holds a draft. Every way out (close button, Escape, outside
- * click, back) goes through `requestClose`, which asks before throwing a dirty draft away. Back
+ * The close path of an overlay that holds a draft. Every way out (close button, Escape,
+ * back) goes through `requestClose`, which asks before throwing a dirty draft away. Back
  * answers the innermost question first: the discard prompt (as "keep editing"), then
  * `closeNested`, then the overlay itself. Render the prompt with
  * `<DiscardDraftDialog {...gate.prompt} />`.
@@ -59,8 +59,8 @@ export function useDraftCloseGate({
     return {
         requestClose,
         /*
-         * For the overlay's Root: Base UI asks to close on Escape, an outside press, its Close
-         * and a swipe. A dirty draft cancels that close (a swipe springs back) and asks instead.
+         * For the overlay's Root: Base UI asks to close on Escape and its Close. A dirty draft
+         * cancels that close and asks instead.
          */
         onOpenChange: (next: boolean, details?: { cancel: () => void }) => {
             if (next) {
