@@ -9,6 +9,30 @@ Minor and patch versions don't.
 Before any upgrade, back up the database and the media volume (DEPLOY.md, "Backups and restore").
 Migrations only run forward.
 
+## [2.7.0] - 2026-12-15
+
+### Changed
+
+- Pages with photos and the map load faster, and use less data when you come back to them.
+    - Browsers keep avatars and the smaller copies of photos for a day instead of an hour. A copied
+      link to one of these now works for up to two days. Links to originals, videos, postcard pictures
+      and receipts still stop within two hours.
+    - Map tiles are kept on the server for a month, up to 64 MB, so a second device or person gets
+      them without another trip to the map host.
+    - Ghar's own scripts and styles are sent compressed, about a third of the size, even without a
+      proxy in front that does it.
+    - With photos in an S3 bucket, the timeline and gallery spend less time signing links.
+- Switching between Home and your rooms is much quicker: once a page has opened, the others are
+  fetched in the background, so they are usually ready when you tap.
+    - With photos in an S3 bucket, every page also answers a little sooner.
+
+### Fixed
+
+- With the cache in Postgres, expired entries such as old place searches stayed in the database.
+  They are now cleared every night.
+- In a home that opens Ghar at more than one address, the map could stay blank for up to an hour
+  after someone opened it at another one.
+
 ## [2.6.2] - 2026-12-15
 
 ### Changed
