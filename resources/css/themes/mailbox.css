@@ -3,6 +3,12 @@
     --mailbox-paper: var(--shell-surface);
     --mailbox-card: var(--shell-surface);
     --mailbox-ink: var(--shell-text);
+    /* An official frame: softer than full ink, still a clear edge on the paper. */
+    --mailbox-paper-line: color-mix(
+        in oklab,
+        var(--mailbox-ink) 60%,
+        transparent
+    );
     --mailbox-ink-soft: var(--shell-text-muted);
     --mailbox-border: var(--shell-border);
     --mailbox-border-input: var(--shell-border-input);
@@ -41,9 +47,6 @@
     --icon-picker-hover: var(--mailbox-hover-wash);
     --icon-picker-mark-ink: var(--mailbox-ink);
     --icon-picker-mark-wash: var(--mailbox-expense-tint);
-
-    /* The shell's landing door (.shell-door-*) behind this room's peek. */
-    --door-peek-wash: var(--mailbox-coupon-tint);
 
     --mailbox-type-scale-eyebrow: var(--text-eyebrow);
     --mailbox-hand-size: var(--text-hand);
@@ -142,11 +145,7 @@
     --mailbox-chart-6: var(--shell-chart-6);
     --mailbox-chart-other: var(--shell-chart-other);
     --mailbox-money-out: var(--shell-money-out);
-    --mailbox-expense-rule: color-mix(
-        in oklab,
-        var(--shell-text) 16%,
-        transparent
-    );
+    --mailbox-expense-rule: var(--shell-paper-edge);
 }
 
 [data-app='our-exchange'] .mailbox-page {
@@ -191,7 +190,7 @@
 [data-app='our-exchange'] .mailbox-card {
     background: var(--mailbox-card);
     color: var(--mailbox-ink);
-    border: 1px solid var(--mailbox-border);
+    box-shadow: var(--shell-card-shadow);
     border-radius: var(--radius-card);
     padding: 24px;
 }
@@ -260,8 +259,33 @@
 
 /* ── Landing: a door per pile, each showing the top of it ────────────── */
 
+@media (hover: hover) and (pointer: fine) {
+    [data-app='our-exchange'] .mailbox-card.shell-lift:hover {
+        box-shadow: var(--shell-card-shadow-hover);
+    }
+}
+
+/* A door is one card; its peek is the top of the pile, drawn whole at the name's inset. */
 [data-app='our-exchange'] .mailbox-card.mailbox-door {
-    padding: 12px;
+    padding: 0 0 14px;
+}
+[data-app='our-exchange'] .mailbox-door .shell-door-peek {
+    /* The paper keeps the region's full 112px; the inset is added around it. */
+    height: 128px;
+    padding: 16px 16px 0;
+}
+[data-app='our-exchange']
+    .mailbox-door
+    :is(
+        .mailbox-door-postcard,
+        .mailbox-door-note,
+        .mailbox-door-citation,
+        .mailbox-door-coupon,
+        .mailbox-door-expense
+    ) {
+    flex: none;
+    height: 100%;
+    border-radius: var(--radius-paper);
 }
 
 /* Waiting on you: ink, a step heavier. Coral stays for what you press. */
@@ -286,7 +310,6 @@
     background-position: 0 4px;
     line-height: var(--mailbox-rule-step);
     box-shadow: inset 0 0 0 1px var(--mailbox-border);
-    border-radius: inherit;
 }
 
 [data-app='our-exchange'] .mailbox-door-note-body {
@@ -316,6 +339,7 @@
 [data-app='our-exchange'] .mailbox-door-postcard {
     width: 100%;
     height: 100%;
+    border: 1px solid var(--mailbox-border);
     object-fit: cover;
     object-position: center 40%;
     transition: transform var(--dur-media) var(--ease-ui);
@@ -333,8 +357,8 @@
     position: relative;
     width: 100%;
     background: var(--mailbox-paper);
-    box-shadow: inset 0 0 0 1.5px var(--mailbox-ink);
-    border-radius: inherit;
+    /* A border, not an inset shadow: the masthead's band would paint over a shadow. */
+    border: 1.5px solid var(--mailbox-paper-line);
     overflow: hidden;
 }
 
@@ -388,8 +412,7 @@
     width: 100%;
     padding: 12px 16px;
     background: var(--mailbox-coupon-tint);
-    box-shadow: inset 0 0 0 1.5px var(--mailbox-ink);
-    border-radius: inherit;
+    border: 1.5px solid var(--mailbox-paper-line);
 }
 
 [data-app='our-exchange'] .mailbox-door-coupon-title {
@@ -432,8 +455,7 @@
     padding: 8px 16px;
     background: var(--mailbox-paper);
     /* The slip's own rule, so it reads as paper, not a framed box. */
-    box-shadow: inset 0 0 0 1px var(--mailbox-expense-rule);
-    border-radius: inherit;
+    border: 1px solid var(--mailbox-expense-rule);
 }
 
 [data-app='our-exchange'] .mailbox-door-expense-line {
@@ -842,7 +864,7 @@
     background: var(--mailbox-paper);
     color: var(--mailbox-ink);
     font-family: var(--mailbox-citation-font);
-    border: 1.5px solid var(--mailbox-ink);
+    border: 1.5px solid var(--mailbox-paper-line);
     border-radius: var(--mailbox-paper-radius);
     box-shadow: var(--mailbox-paper-shadow);
     /* Not clipped: the stub's notches reach over the border to bite the edge. */
@@ -877,7 +899,7 @@
     align-items: center;
     padding: 16px 24px;
     background: var(--mailbox-citation-masthead-bg);
-    border-bottom: 2px solid var(--mailbox-ink);
+    border-bottom: 1.5px solid var(--mailbox-paper-line);
 }
 [data-app='our-exchange'] .mailbox-citation-title {
     font-family: var(--mailbox-citation-font);
@@ -1117,7 +1139,7 @@
     background: var(--mailbox-paper);
     color: var(--mailbox-ink);
     font-family: var(--mailbox-coupon-font-mono);
-    border: 1.5px solid var(--mailbox-ink);
+    border: 1.5px solid var(--mailbox-paper-line);
     border-radius: var(--mailbox-paper-radius);
     box-shadow: var(--mailbox-paper-shadow);
     overflow: hidden;
@@ -1134,7 +1156,7 @@
         calc(var(--mailbox-paper-radius) - 1.5px) 0 0;
     padding: 24px 24px 16px;
     background: var(--mailbox-coupon-tint);
-    border-bottom: 2px solid var(--mailbox-ink);
+    border-bottom: 1.5px solid var(--mailbox-paper-line);
 }
 [data-app='our-exchange'] .mailbox-coupon-eyebrow {
     font-family: var(--mailbox-coupon-font-mono);
@@ -1787,11 +1809,7 @@
     border-color: var(--mailbox-destructive);
 }
 [data-app='our-exchange'] .mailbox-btn-primary:hover {
-    background-color: color-mix(
-        in oklab,
-        var(--mailbox-action) 86%,
-        var(--mailbox-ink)
-    );
+    background-color: var(--shell-action-hover);
 }
 
 [data-app='our-exchange']
@@ -1840,11 +1858,6 @@
 
 [data-app='our-exchange'] .mailbox-expense-heading {
     margin: 0 0 12px;
-    font-family: var(--mailbox-font-display);
-    font-weight: var(--weight-display);
-    font-size: var(--text-subhead);
-    line-height: 1.2;
-    color: var(--mailbox-ink);
 }
 
 [data-app='our-exchange'] .mailbox-expense-heading-row {
@@ -2251,38 +2264,27 @@
     }
 }
 
-/* A group's door carries its menu beside its name. */
+/* A group's door has no peek: its name, where the viewer stands, then its menu, on one row. */
 [data-app='our-exchange'] .mailbox-door-head {
     display: flex;
-    align-items: flex-start;
-    gap: 4px;
+    align-items: center;
+    gap: 8px;
     min-width: 0;
+    padding: 4px 8px 0 0;
 }
 [data-app='our-exchange'] .mailbox-door-head .mailbox-door-name {
     flex: 1;
     min-width: 0;
+    margin-right: 0;
     overflow-wrap: anywhere;
 }
-[data-app='our-exchange'] .mailbox-door-head .mailbox-card-menu {
-    margin: 8px 0 0;
-}
-/* A group's peek is one line of its slip, so the door is no taller than that. */
-[data-app='our-exchange'] .mailbox-door-group .shell-door-peek {
-    height: auto;
-}
-[data-app='our-exchange'] .mailbox-door-group .mailbox-door-expense {
-    padding-block: 12px;
-}
-[data-app='our-exchange'] .mailbox-door-group .mailbox-door-expense-line {
-    justify-content: space-between;
-    align-items: center;
-    min-height: 32px;
-    padding: 0;
+[data-app='our-exchange'] .mailbox-door-standing {
+    margin: 12px 8px 0 0;
     font-size: var(--text-body);
-    color: var(--mailbox-ink);
+    white-space: nowrap;
 }
-[data-app='our-exchange'] .mailbox-door-group .shell-door-live {
-    margin-top: 6px;
+[data-app='our-exchange'] .mailbox-door-head .mailbox-card-menu {
+    margin: 12px 0 0 -8px;
 }
 
 /* A line opens its own page: a quiet chevron says so where there is no hover. */

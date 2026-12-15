@@ -29,12 +29,6 @@
     --icon-picker-mark-wash: var(--corner-icon-wash);
     --icon-picker-selected-wash: var(--corner-tile-wash-strong);
 
-    /* The shell's landing door (.shell-door-*) behind this room's peek. */
-    --door-peek-wash: light-dark(
-        var(--corner-tile-wash-strong),
-        color-mix(in oklab, var(--shell-accent) 35%, var(--shell-surface))
-    );
-
     /* Kept as names the room already uses; they are the house radii. */
     --corner-radius-card: var(--radius-card);
     --corner-radius-pill: var(--radius-pill);
@@ -95,10 +89,60 @@
 [data-app='our-shelf'] .corner-card {
     background: var(--corner-tile-wash);
     color: var(--corner-ink);
-    border: 1px solid var(--corner-border);
+    box-shadow: var(--shell-card-shadow);
     border-radius: var(--corner-radius-card);
     padding: 12px;
     font-family: var(--corner-font);
+}
+
+/*
+ * A door is one card; its peek sits straight on it, at the name's inset. The covers fill the
+ * row: as many squares as the card's width holds, sized so the row ends flush.
+ */
+[data-app='our-shelf'] .corner-card.shell-door {
+    container: corner-door / inline-size;
+    padding: 0 0 14px;
+}
+[data-app='our-shelf'] .corner-card .shell-door-peek {
+    --door-covers: 3;
+    --door-cover: calc(
+        (100cqi - 32px - (var(--door-covers) - 1) * 8px) / var(--door-covers)
+    );
+    height: calc(var(--door-cover) + 16px);
+    padding: 16px 16px 0;
+}
+/* Only covers need the fixed row; a list of names takes its own height, so no hole under it. */
+[data-app='our-shelf'] .corner-card .shell-door-peek:has(> .corner-door-scrap) {
+    height: auto;
+}
+/* Four doors a row leave ~270px: two big covers, not three small ones, and a list of names
+   shows two so its frame stands as tall as the covers beside it. Wider and narrower doors
+   keep the full row and the three names, which already match in height. */
+@container corner-door (max-width: 330px) {
+    [data-app='our-shelf'] .corner-card .shell-door-peek {
+        --door-covers: 2;
+    }
+    [data-app='our-shelf']
+        .corner-card
+        .shell-door-peek:has(> .corner-door-scrap) {
+        height: calc(var(--door-cover) + 16px);
+    }
+    [data-app='our-shelf'] .corner-door-scrap {
+        justify-content: center;
+    }
+    [data-app='our-shelf'] .corner-door-scrap li:nth-child(n + 3) {
+        display: none;
+    }
+}
+@container corner-door (min-width: 440px) {
+    [data-app='our-shelf'] .corner-card .shell-door-peek {
+        --door-covers: 4;
+    }
+}
+@container corner-door (min-width: 560px) {
+    [data-app='our-shelf'] .corner-card .shell-door-peek {
+        --door-covers: 5;
+    }
 }
 
 [data-app='our-shelf'] a.corner-card:focus-visible {
@@ -206,11 +250,7 @@
 }
 
 [data-app='our-shelf'] .corner-detail-cta:hover {
-    background: color-mix(
-        in oklab,
-        var(--corner-action) 86%,
-        var(--corner-ink)
-    );
+    background: var(--shell-action-hover);
 }
 
 /* A link and a place: only the first is filled, so the page keeps one action. */
@@ -305,12 +345,14 @@
     min-width: 0;
 }
 
-/* Pictures stand on the shelf at the peek's height; what doesn't fit is clipped. */
+/* One row of covers; the ones past the row wrap below the clip, never a sliver at the edge. */
 [data-app='our-shelf'] .corner-door-shelf {
-    display: flex;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(var(--door-covers), minmax(0, 1fr));
+    grid-auto-rows: var(--door-cover);
+    gap: 16px 8px;
+    width: 100%;
     height: 100%;
-    padding: 8px;
     overflow: hidden;
 }
 
@@ -318,12 +360,14 @@
 [data-app='our-shelf'] .corner-door-scrap {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     gap: 4px;
     width: 100%;
     margin: 0;
-    padding: 8px 16px;
+    padding: 12px 16px;
     list-style: none;
+    /* The expense slip's frame, so a list's names read as a scrap of paper. */
+    border: 1px solid var(--shell-paper-edge);
+    border-radius: var(--radius-paper);
 }
 
 [data-app='our-shelf'] .corner-door-scrap li {
@@ -363,6 +407,8 @@
     display: grid;
     place-items: center;
     width: 100%;
+    border: 1px solid var(--shell-paper-edge);
+    border-radius: var(--radius-paper);
 }
 
 /* ── Detail page ─────────────────────────────────────────────────────────── */
@@ -405,7 +451,7 @@
 [data-app='our-shelf'] .corner-detail-article {
     padding: 20px;
     border-radius: var(--corner-radius-card);
-    border: 1px solid var(--corner-border);
+    box-shadow: var(--shell-card-shadow);
     background: var(--corner-paper);
     color: var(--corner-ink);
     font-family: var(--corner-font);
@@ -489,13 +535,6 @@
 
 [data-app='our-shelf'] .corner-backref-heading {
     margin: 0 0 16px 0;
-    font-family: var(--corner-font-display);
-    font-size: var(--text-title);
-    font-weight: var(--weight-display);
-    line-height: 1.2;
-    letter-spacing: var(--tracking-display);
-    text-wrap: balance;
-    color: var(--corner-ink);
 }
 
 [data-app='our-shelf'] .corner-backref-empty {
@@ -506,11 +545,17 @@
     color: var(--corner-ink-soft);
 }
 
+@media (hover: hover) and (pointer: fine) {
+    [data-app='our-shelf'] .backref-card.shell-lift:hover {
+        box-shadow: var(--shell-card-shadow-hover);
+    }
+}
+
 [data-app='our-shelf'] .backref-card {
     display: block;
     padding: 12px 16px;
     background-color: var(--corner-card);
-    border: 1px solid var(--corner-border);
+    box-shadow: var(--shell-card-shadow);
     border-radius: var(--corner-radius-corner);
     color: var(--corner-ink);
     font-family: var(--corner-font);
@@ -581,11 +626,16 @@
 
 /* ── Landing: a door's name, icon and menu ───────────────────────────────── */
 
+/* A row's doors share a height: the slack goes under the shorter peek, so names and counts line up. */
 [data-app='our-shelf'] .corner-door-head {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 4px;
     min-width: 0;
+    margin-top: auto;
+}
+[data-app='our-shelf'] .corner-card .shell-door-live {
+    margin-top: 0;
 }
 
 [data-app='our-shelf'] .corner-door-head .corner-door-name {
@@ -613,8 +663,7 @@
 }
 
 [data-app='our-shelf'] .corner-door-head .corner-list-menu-btn {
-    margin-top: 4px;
-    margin-right: -4px;
+    margin: 12px 12px 0 0;
 }
 
 /* ── Landing: an empty room's suggestions ────────────────────────────────── */
@@ -662,7 +711,7 @@
     align-items: flex-start;
     gap: 4px;
     padding: 14px 16px;
-    border: 1px solid var(--corner-border);
+    box-shadow: var(--shell-card-shadow);
     border-radius: var(--corner-radius-card);
     background: var(--corner-tile-wash);
     color: var(--corner-ink);
@@ -863,9 +912,8 @@
 }
 
 [data-app='our-shelf'] .corner-door-shelf > .corner-door-cover {
-    width: auto;
+    width: 100%;
     height: 100%;
-    aspect-ratio: 1;
     background: var(--corner-icon-wash);
 }
 
@@ -987,7 +1035,7 @@
 [data-app='our-shelf'] .corner-not-found-card {
     padding: 32px 24px;
     background: var(--corner-paper);
-    border: 1px solid var(--corner-border);
+    box-shadow: var(--shell-card-shadow);
     border-radius: var(--corner-radius-card);
     color: var(--corner-ink);
 }

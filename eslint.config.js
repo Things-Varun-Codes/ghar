@@ -232,6 +232,7 @@ export default [
             // Local agent tooling, gitignored.
             '.claude/**',
             '.agents/**',
+            '.impeccable/**',
         ],
     },
     prettier,

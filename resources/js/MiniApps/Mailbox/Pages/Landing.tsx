@@ -8,7 +8,6 @@ import ExpenseStanding from '@/MiniApps/Mailbox/Components/ExpenseStanding';
 import MailboxLayout, {
     MAILBOX_ROOM,
 } from '@/MiniApps/Mailbox/Layouts/MailboxLayout';
-import { formatMoney } from '@/MiniApps/Mailbox/lib/money';
 import { monogram } from '@/MiniApps/Mailbox/lib/monogram';
 import { index as citationsIndex } from '@/routes/apps/our-exchange/citations';
 import { index as couponsIndex } from '@/routes/apps/our-exchange/coupons';
@@ -299,13 +298,17 @@ const DOORS: Record<
         return {
             href: expensesIndex.url(),
             prefetch: true,
-            live: {
-                text:
-                    net === 0
-                        ? 'All settled'
-                        : `${net > 0 ? 'You are owed' : 'You owe'} ${formatMoney(Math.abs(net))}`,
-                alert: net < 0,
-            },
+            // The peek says the figure, so the line says how many people are waiting on you.
+            live:
+                waiting(
+                    summary.expenses_action_needed,
+                    summary.expenses_action_needed === 1
+                        ? 'person to pay'
+                        : 'people to pay',
+                ) ??
+                (net === 0
+                    ? { text: 'Nothing to settle', alert: false }
+                    : { text: 'Nobody to pay', alert: false }),
             peek: <LedgerSlip net={net} />,
         };
     },

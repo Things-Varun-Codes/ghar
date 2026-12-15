@@ -36,7 +36,7 @@ export default function MentionedInList({ mentionedIn }: Props) {
         >
             <h2
                 id="corner-backref-heading"
-                className="corner-hand-meta corner-backref-heading"
+                className="shell-section-label corner-backref-heading"
             >
                 Mentioned in
             </h2>

@@ -108,9 +108,9 @@ export default function Dashboard() {
         );
     }
 
-    const weekday = formatPlainDate(today, { intl: { weekday: 'short' } });
-    const dayOfMonth = formatPlainDate(today, { intl: { day: 'numeric' } });
-    const month = formatPlainDate(today, { intl: { month: 'long' } });
+    const date = formatPlainDate(today, {
+        intl: { weekday: 'short', day: 'numeric', month: 'short' },
+    });
 
     return (
         <>
@@ -119,16 +119,13 @@ export default function Dashboard() {
             <div className="os-home">
                 <header className="os-home-head">
                     <h1 className="os-home-date">
-                        <span className="os-home-day">
-                            {weekday} {dayOfMonth}
-                        </span>
+                        <span className="os-home-day">{date}</span>
                         <span className="os-home-month">
-                            {month} ·{' '}
                             {needs.length > 0
                                 ? `${count(needs.length, 'thing')} for you`
                                 : fresh.length > 0
                                   ? `${count(fresh.length, 'new thing')} this week`
-                                  : 'a quiet week'}
+                                  : 'A quiet week'}
                             {firstName ? `, ${firstName}` : ''}
                         </span>
                     </h1>
@@ -140,7 +137,10 @@ export default function Dashboard() {
                             className="os-home-section"
                             aria-labelledby="home-needs"
                         >
-                            <h2 id="home-needs" className="os-home-h2">
+                            <h2
+                                id="home-needs"
+                                className="os-home-h2 shell-section-label"
+                            >
                                 Needs you{' '}
                                 <span className="os-home-h2-count">
                                     {needs.length}
@@ -163,7 +163,10 @@ export default function Dashboard() {
                         className="os-home-section"
                         aria-labelledby="home-new"
                     >
-                        <h2 id="home-new" className="os-home-h2">
+                        <h2
+                            id="home-new"
+                            className="os-home-h2 shell-section-label"
+                        >
                             New this week
                         </h2>
                         {fresh.length > 0 ? (
@@ -192,7 +195,10 @@ export default function Dashboard() {
                             className="os-home-section"
                             aria-labelledby="home-soon"
                         >
-                            <h2 id="home-soon" className="os-home-h2">
+                            <h2
+                                id="home-soon"
+                                className="os-home-h2 shell-section-label"
+                            >
                                 Coming up
                             </h2>
                             <ul className="os-feed">

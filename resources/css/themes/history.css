@@ -681,9 +681,9 @@
 }
 
 [data-app='our-history'] .history-year-title {
-    font-family: var(--history-font-sans);
+    font-family: var(--history-font-display);
     font-size: 36px;
-    font-weight: 300;
+    font-weight: 400;
     line-height: 1.15;
     letter-spacing: var(--tracking-display);
     color: var(--history-ink);
@@ -787,11 +787,17 @@
     }
 }
 
+@media (hover: hover) and (pointer: fine) {
+    [data-app='our-history'] .history-event-card.shell-lift:hover {
+        box-shadow: var(--shell-card-shadow-hover);
+    }
+}
+
 /* Compact: a dateline, the title, one line of the story and quiet counts, so a screen holds many. */
 [data-app='our-history'] .history-event-card {
     position: relative;
     background-color: var(--history-card);
-    border: 1px solid var(--history-rule);
+    box-shadow: var(--shell-card-shadow);
     border-radius: var(--history-radius-card);
     padding: 14px 16px;
     margin-bottom: 10px;
@@ -978,10 +984,10 @@
 }
 
 [data-app='our-history'] .history-card-title {
-    font-family: var(--history-font-display);
-    font-size: var(--text-subhead);
-    font-weight: var(--weight-display);
-    line-height: 1.2;
+    font-family: var(--history-font-sans);
+    font-size: var(--text-card);
+    font-weight: 600;
+    line-height: 1.3;
     text-wrap: balance;
     color: var(--history-ink);
     margin: 0;
@@ -1962,27 +1968,13 @@
 }
 
 [data-app='our-history'] .history-otd {
-    background: var(--history-card);
-    border: 1px solid var(--history-rule);
-    border-radius: var(--history-radius-card);
-    padding: 20px;
-    margin-bottom: 24px;
-}
-
-@variant md {
-    [data-app='our-history'] .history-otd {
-        padding: 24px;
-    }
+    margin-bottom: 32px;
 }
 
 [data-app='our-history'] .history-otd-head {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: var(--text-meta);
-    font-weight: 400;
-    letter-spacing: 0.01em;
-    color: var(--history-ink-soft);
     margin-bottom: 16px;
 }
 
@@ -2004,8 +1996,8 @@
     align-items: center;
     gap: 12px;
     max-width: 100%;
-    background: var(--history-bg);
-    border: 1px solid var(--history-rule);
+    background: var(--history-card);
+    box-shadow: var(--shell-card-shadow);
     border-radius: var(--radius-field);
     padding: 8px 16px 8px 8px;
     cursor: pointer;
@@ -2015,8 +2007,7 @@
 }
 
 [data-app='our-history'] .history-otd-card:hover {
-    background: var(--history-accent-soft);
-    border-color: var(--history-lift-border);
+    box-shadow: var(--shell-card-shadow-hover);
 }
 
 [data-app='our-history'] .history-otd-thumb {
@@ -2119,7 +2110,7 @@
 /* 16px, not the 24px card padding: twelve of these share the page and the days need the width. */
 [data-app='our-history'] .history-cal-month {
     background: var(--history-card);
-    border: 1px solid var(--history-rule);
+    box-shadow: var(--shell-card-shadow);
     border-radius: var(--history-radius-card);
     padding: 16px;
 }
@@ -2304,12 +2295,12 @@
 }
 
 [data-app='our-history'] .history-cal-today {
-    box-shadow: inset 0 0 0 2px var(--history-action);
+    box-shadow: inset 0 0 0 2px var(--shell-coral);
 }
 
 [data-app='our-history'] .history-cal-cell--event.history-cal-today {
     box-shadow:
-        inset 0 0 0 2px var(--history-action),
+        inset 0 0 0 2px var(--shell-coral),
         var(--history-cal-scrim);
 }
 
@@ -2622,7 +2613,7 @@
     height: 22px;
     border-radius: 50% 50% 50% 0;
     transform: translateY(-6px) rotate(-45deg);
-    background: var(--history-action);
+    background: var(--shell-coral);
     border: 2px solid var(--history-card);
     box-shadow: var(--history-float-shadow);
 }

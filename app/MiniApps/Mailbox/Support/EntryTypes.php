@@ -21,12 +21,12 @@ final class EntryTypes
 
     public const EXPENSES = 'expenses';
 
-    /** Landing order. */
+    /** Landing order: money first, the mail after it. */
     private const LABELS = [
+        self::EXPENSES => ['Expenses', 'Shared costs, who owes whom, and settling up.'],
         self::POSTCARDS => ['Postcards', 'A written note to one or more people, with a picture on the front if you like.'],
         self::CITATIONS => ['Citations', 'Joke tickets for household offences, to be paid in kind.'],
         self::COUPONS => ['Coupons', 'Favours to give and redeem.'],
-        self::EXPENSES => ['Expenses', 'Shared costs, who owes whom, and settling up.'],
     ];
 
     public static function register(Rooms $rooms): void

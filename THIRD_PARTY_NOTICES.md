@@ -5,18 +5,17 @@ image, also carries other people's work under their own licences.
 
 ## Fonts
 
-`npm run build` downloads these typefaces from Google Fonts and puts them in
-`public/build/assets`, so Ghar serves them itself and nobody's browser asks Google for them. That makes every image a
+`npm run build` downloads these typefaces from Google Fonts (Fraunces is kept in `resources/fonts`,
+with its optical-size axis) and puts them in `public/build/assets`, so Ghar serves them itself and nobody's browser asks Google for them. That makes every image a
 copy of the fonts, and their licences ask for the notices below to travel with them.
 
-| Typeface                   | Where Ghar uses it          | Licence                   |
-| -------------------------- | --------------------------- | ------------------------- |
-| Atkinson Hyperlegible Next | Reading text                | SIL Open Font License 1.1 |
-| Fraunces                   | The wordmark and titles     | SIL Open Font License 1.1 |
-| Kalam                      | Handwriting in Our Exchange | SIL Open Font License 1.1 |
+| Typeface | Where Ghar uses it          | Licence                   |
+| -------- | --------------------------- | ------------------------- |
+| Figtree  | Reading text                | SIL Open Font License 1.1 |
+| Fraunces | The wordmark and titles     | SIL Open Font License 1.1 |
+| Kalam    | Handwriting in Our Exchange | SIL Open Font License 1.1 |
 
-- Atkinson Hyperlegible Next: Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors
-  (https://github.com/googlefonts/atkinson-hyperlegible-next)
+- Figtree: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
 - Fraunces: Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 - Kalam: Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com)
 

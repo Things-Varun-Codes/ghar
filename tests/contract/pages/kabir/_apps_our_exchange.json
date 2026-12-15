@@ -108,6 +108,10 @@
     "today": "2035-06-15",
     "types": [
       {
+        "key": "expenses",
+        "label": "Expenses"
+      },
+      {
         "key": "postcards",
         "label": "Postcards"
       },
@@ -118,10 +122,6 @@
       {
         "key": "coupons",
         "label": "Coupons"
-      },
-      {
-        "key": "expenses",
-        "label": "Expenses"
       }
     ],
     "vapidPublicKey": "BNcRdreALRFXTkOOUHK1EtK2wtfuJYMdBETGGv8kXHfCvqJI9JGKbVx5mJTsMIXl5Lfq8vSNWxQJMOlLuOsYGE",

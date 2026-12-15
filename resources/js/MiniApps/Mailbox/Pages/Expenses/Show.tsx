@@ -387,7 +387,7 @@ export default function ExpensesShow({
                     >
                         <h2
                             id="expense-activity"
-                            className="mailbox-expense-heading"
+                            className="mailbox-expense-heading shell-section-label"
                         >
                             Activity
                         </h2>

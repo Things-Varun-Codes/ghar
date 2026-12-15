@@ -39,7 +39,7 @@ type Props = {
     members: Person[];
 };
 
-/* A group as a door: a miniature of its slip, its name, and where the viewer stands in it. */
+/* A group as a door: its name, where the viewer stands in it, and who is in it. */
 function GroupDoor({
     group,
     household,
@@ -52,8 +52,7 @@ function GroupDoor({
     index: number;
 }) {
     const { net } = group;
-    const words =
-        net === 0 ? 'Settled up' : net > 0 ? 'You are owed' : 'You owe';
+    const words = net > 0 ? 'You are owed' : 'You owe';
 
     return (
         <RoomDoor
@@ -64,50 +63,43 @@ function GroupDoor({
             className="mailbox-card mailbox-door mailbox-door-group"
             nameClassName="mailbox-door-name"
             headClassName="mailbox-door-head"
-            // The peek is hidden from a screen reader, so the line under the name says it too.
             live={
-                <>
-                    <span className="sr-only">
-                        {net === 0
-                            ? words
-                            : `${words} ${formatMoney(Math.abs(net))}`}
-                        .{' '}
-                    </span>
-                    <ExpenseFaces
-                        people={household.filter((person) =>
-                            group.member_ids.includes(person.id),
-                        )}
-                        total={group.member_ids.length}
-                    />
-                </>
-            }
-            aside={
-                <ExpenseGroupMenu
-                    group={group}
-                    household={household}
-                    viewerId={viewerId}
+                <ExpenseFaces
+                    people={household.filter((person) =>
+                        group.member_ids.includes(person.id),
+                    )}
+                    total={group.member_ids.length}
                 />
             }
-            peek={
-                <div className="mailbox-door-expense">
-                    <span className="mailbox-door-expense-line">
+            aside={
+                <>
+                    <span className="mailbox-door-standing">
                         {net === 0 ? (
                             <span className="mailbox-coupon-stamp mailbox-expense-stamp">
                                 Settled
                             </span>
                         ) : (
                             <>
-                                <span>{words}</span>
+                                {/* The sign and colour say which way; a screen reader hears the words instead. */}
+                                <span className="sr-only">{words} </span>
                                 <strong
                                     className="mailbox-expense-amount"
                                     data-direction={net > 0 ? 'in' : 'out'}
                                 >
+                                    <span aria-hidden="true">
+                                        {net > 0 ? '+' : '\u2212'}
+                                    </span>
                                     {formatMoney(Math.abs(net))}
                                 </strong>
                             </>
                         )}
                     </span>
-                </div>
+                    <ExpenseGroupMenu
+                        group={group}
+                        household={household}
+                        viewerId={viewerId}
+                    />
+                </>
             }
         />
     );
@@ -192,7 +184,7 @@ export default function ExpensesIndex({ groups, overall, members }: Props) {
                                 <div className="mailbox-expense-heading-row">
                                     <h2
                                         id="expenses-groups"
-                                        className="mailbox-expense-heading"
+                                        className="mailbox-expense-heading shell-section-label"
                                     >
                                         Groups
                                     </h2>
