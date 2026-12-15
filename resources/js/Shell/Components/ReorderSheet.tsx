@@ -115,67 +115,61 @@ export default function ReorderSheet({
             <p className="shell-reorder-hint">
                 Drag by the handle, or use the arrows. Only you see this order.
             </p>
-            {/* The drawer's own swipe-to-close would take the drag otherwise. */}
-            <div data-base-ui-swipe-ignore="">
-                <ReorderList
-                    values={order}
-                    onReorder={setOrder}
-                    className="shell-reorder-list"
-                >
-                    {order.map((item, i) => (
-                        <ReorderRow
-                            key={item.id}
-                            value={item}
-                            className="shell-reorder-row"
-                        >
-                            {(startDrag) => (
-                                <>
-                                    <span
-                                        className="shell-reorder-grip"
-                                        onPointerDown={startDrag}
-                                        aria-hidden="true"
-                                    >
-                                        <GripVertical size={18} />
+            <ReorderList
+                values={order}
+                onReorder={setOrder}
+                className="shell-reorder-list"
+            >
+                {order.map((item, i) => (
+                    <ReorderRow
+                        key={item.id}
+                        value={item}
+                        className="shell-reorder-row"
+                    >
+                        {(startDrag) => (
+                            <>
+                                <span
+                                    className="shell-reorder-grip"
+                                    onPointerDown={startDrag}
+                                    aria-hidden="true"
+                                >
+                                    <GripVertical size={18} />
+                                </span>
+                                {item.icon && (
+                                    <span className="shell-reorder-icon">
+                                        {item.icon}
                                     </span>
-                                    {item.icon && (
-                                        <span className="shell-reorder-icon">
-                                            {item.icon}
-                                        </span>
-                                    )}
-                                    <span className="shell-reorder-label">
-                                        {item.label}
-                                    </span>
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        className="shell-reorder-arrow"
-                                        aria-label={`Move ${item.label} up`}
-                                        aria-disabled={i === 0}
-                                        onClick={() => move(i, i - 1)}
-                                    >
-                                        <ArrowUp size={18} aria-hidden="true" />
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        className="shell-reorder-arrow"
-                                        aria-label={`Move ${item.label} down`}
-                                        aria-disabled={i === order.length - 1}
-                                        onClick={() => move(i, i + 1)}
-                                    >
-                                        <ArrowDown
-                                            size={18}
-                                            aria-hidden="true"
-                                        />
-                                    </Button>
-                                </>
-                            )}
-                        </ReorderRow>
-                    ))}
-                </ReorderList>
-            </div>
+                                )}
+                                <span className="shell-reorder-label">
+                                    {item.label}
+                                </span>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="shell-reorder-arrow"
+                                    aria-label={`Move ${item.label} up`}
+                                    aria-disabled={i === 0}
+                                    onClick={() => move(i, i - 1)}
+                                >
+                                    <ArrowUp size={18} aria-hidden="true" />
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="shell-reorder-arrow"
+                                    aria-label={`Move ${item.label} down`}
+                                    aria-disabled={i === order.length - 1}
+                                    onClick={() => move(i, i + 1)}
+                                >
+                                    <ArrowDown size={18} aria-hidden="true" />
+                                </Button>
+                            </>
+                        )}
+                    </ReorderRow>
+                ))}
+            </ReorderList>
             <p className="sr-only" aria-live="polite">
                 {announcement}
             </p>

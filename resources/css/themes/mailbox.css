@@ -89,6 +89,11 @@
             color-mix(in oklab, var(--shell-shadow-ink) 10%, transparent);
 
     --mailbox-hover-wash: var(--shell-hover-wash);
+    --mailbox-chip-wash: color-mix(
+        in oklab,
+        var(--shell-accent) 60%,
+        var(--shell-surface)
+    );
     --mailbox-selected-wash: color-mix(
         in oklab,
         var(--shell-accent) 35%,
@@ -1521,6 +1526,9 @@
     min-height: 44px;
     padding: 0 16px;
     font-size: var(--text-small);
+    /* Filled, not outlined: a starting point to pick, beside the outlined button that acts. */
+    border-color: transparent;
+    background: var(--mailbox-chip-wash);
 }
 /* A saved prompt and its remove button share one pill. */
 [data-app='our-exchange'] .mailbox-prompt-chip-saved {
@@ -1575,7 +1583,6 @@
 }
 
 [data-app='our-exchange'] .mailbox-field,
-[data-app='our-exchange'] .mailbox-postcard-prompt-input,
 [data-app='our-exchange'] .mailbox-postcard-note-input,
 [data-app='our-exchange'] .mailbox-note-input {
     display: block;
@@ -1598,7 +1605,6 @@
     height: auto;
 }
 [data-app='our-exchange'] .mailbox-field::placeholder,
-[data-app='our-exchange'] .mailbox-postcard-prompt-input::placeholder,
 [data-app='our-exchange'] .mailbox-postcard-note-input::placeholder,
 [data-app='our-exchange'] .mailbox-note-input::placeholder {
     color: var(--mailbox-ink-soft);
@@ -1800,10 +1806,12 @@
         .mailbox-coupon-step
     ):hover,
 [data-app='our-exchange']
-    .mailbox-recipient-chip:not(:has(input:checked)):hover,
-[data-app='our-exchange'] .mailbox-prompt-chip:hover {
+    .mailbox-recipient-chip:not(:has(input:checked)):hover {
     background-color: var(--mailbox-hover-wash);
     border-color: color-mix(in oklab, var(--mailbox-ink) 32%, transparent);
+}
+[data-app='our-exchange'] .mailbox-prompt-chip:hover {
+    background-color: var(--shell-accent);
 }
 [data-app='our-exchange'] .mailbox-btn-neutral.mailbox-btn-danger:hover {
     border-color: var(--mailbox-destructive);

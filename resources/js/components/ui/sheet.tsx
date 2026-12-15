@@ -6,11 +6,17 @@ import { useAppAttrs } from "@/hooks/use-app-attrs"
 import { cn } from "@/lib/utils"
 
 /*
- * An edge panel without gestures: a positioned Dialog. A sheet that holds a form is the shell's
- * FormSheet, on Drawer, which adds the swipe and the keyboard handling.
+ * An edge panel: a positioned Dialog, which a press outside never closes. A sheet that holds a form
+ * is the shell's FormSheet, on Drawer, which adds the keyboard handling.
  */
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+  return (
+    <SheetPrimitive.Root
+      data-slot="sheet"
+      disablePointerDismissal
+      {...props}
+    />
+  )
 }
 
 function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
