@@ -40,9 +40,8 @@ const PANEL_WIDTH = {
 /*
  * The frame of every sheet that adds or changes something: from the right on a wide screen
  * and from the bottom on a phone, a title bar with a 44px close, a scrolling body, and a footer
- * that stays in view above the keyboard. A swipe toward the edge closes it. Every way of
- * closing asks before dropping a draft; the prompt is nested in the drawer, so Escape and an
- * outside press reach it first.
+ * that stays in view above the keyboard. Every way of closing asks before dropping a
+ * draft; the prompt is nested in the drawer, so Escape reaches it first.
  */
 export default function FormSheet({
     open,

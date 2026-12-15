@@ -116,21 +116,7 @@ export default function EventSheet({
             open={open}
             swipeDirection={side === 'bottom' ? 'down' : 'right'}
             keyboardAware
-            onOpenChange={(next, details) => {
-                // PhotoSwipe portals to body, so a lightbox click reads as outside the sheet.
-                if (
-                    details.reason === 'outside-press' &&
-                    (details.event.target as HTMLElement | null)?.closest(
-                        '.pswp',
-                    )
-                ) {
-                    details.cancel();
-
-                    return;
-                }
-
-                gate.onOpenChange(next, details);
-            }}
+            onOpenChange={gate.onOpenChange}
         >
             <DrawerContent
                 className={cn(
@@ -178,9 +164,7 @@ export default function EventSheet({
                     </div>
                 )}
 
-                {/* The editor and the photo grid take their own drags; only the frame swipes. */}
                 <div
-                    data-base-ui-swipe-ignore=""
                     className="flex-1 overflow-y-auto"
                     style={{
                         padding:

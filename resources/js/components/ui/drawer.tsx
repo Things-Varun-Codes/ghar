@@ -5,10 +5,10 @@ import { useAppAttrs } from "@/hooks/use-app-attrs"
 import { cn } from "@/lib/utils"
 
 /*
- * A sheet that follows the finger: from the bottom on a phone (swipe down to close) or from the
- * right on a wide screen (swipe right). `keyboardAware` wraps it in Base UI's
- * VirtualKeyboardProvider, which keeps the focused field in view above an on-screen keyboard and
- * sets --drawer-keyboard-inset for a footer to sit on.
+ * A sheet from the bottom on a phone or from the right on a wide screen; `swipeDirection` only says
+ * which. A swipe or a press outside never closes it, so a stray touch can't. `keyboardAware` wraps it
+ * in Base UI's VirtualKeyboardProvider, which keeps the focused field in view above an on-screen
+ * keyboard and sets --drawer-keyboard-inset for a footer to sit on.
  */
 function Drawer({
   keyboardAware = false,
@@ -16,7 +16,11 @@ function Drawer({
   ...props
 }: DrawerPrimitive.Root.Props & { keyboardAware?: boolean }) {
   return (
-    <DrawerPrimitive.Root data-slot="drawer" {...props}>
+    <DrawerPrimitive.Root
+      data-slot="drawer"
+      disablePointerDismissal
+      {...props}
+    >
       {keyboardAware ? (
         <DrawerPrimitive.VirtualKeyboardProvider>
           {children as React.ReactNode}
@@ -48,7 +52,7 @@ function DrawerOverlay({
     <DrawerPrimitive.Backdrop
       data-slot="drawer-overlay"
       className={cn(
-        "shell-scrim fixed inset-0 z-(--z-overlay) min-h-dvh opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity duration-(--dur-sheet) ease-(--ease-ui) data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength,1)*var(--dur-sheet-out))] data-starting-style:opacity-0 data-swiping:duration-0 supports-[-webkit-touch-callout:none]:absolute",
+        "shell-scrim fixed inset-0 z-(--z-overlay) min-h-dvh transition-opacity duration-(--dur-sheet) ease-(--ease-ui) data-ending-style:opacity-0 data-ending-style:duration-(--dur-sheet-out) data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute",
         className as string
       )}
       {...props}
@@ -73,6 +77,7 @@ function DrawerContent({
       <DrawerOverlay />
       <DrawerPrimitive.Viewport
         data-slot="drawer-viewport"
+        data-base-ui-swipe-ignore=""
         className="fixed inset-0 z-(--z-overlay)"
       >
         <DrawerPrimitive.Popup
@@ -80,8 +85,8 @@ function DrawerContent({
           data-scroll-container=""
           className={cn(
             "bg-background fixed flex flex-col outline-none will-change-transform",
-            "[transform:translate3d(var(--drawer-swipe-movement-x,0px),var(--drawer-swipe-movement-y,0px),0)] transition-transform duration-(--dur-sheet) ease-(--ease-ui) data-swiping:duration-0 data-swiping:select-none",
-            "data-ending-style:[transform:var(--drawer-closed)] data-ending-style:duration-[calc(var(--drawer-swipe-strength,1)*var(--dur-sheet-out))] data-starting-style:[transform:var(--drawer-closed)]",
+            "[transform:translate3d(0,0,0)] transition-transform duration-(--dur-sheet) ease-(--ease-ui)",
+            "data-ending-style:[transform:var(--drawer-closed)] data-ending-style:duration-(--dur-sheet-out) data-starting-style:[transform:var(--drawer-closed)]",
             "data-[swipe-direction=down]:inset-x-0 data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:border-t data-[swipe-direction=down]:[--drawer-closed:translate3d(0,calc(100%+2px),0)]",
             "data-[swipe-direction=right]:inset-y-0 data-[swipe-direction=right]:right-0 data-[swipe-direction=right]:border-l data-[swipe-direction=right]:[--drawer-closed:translate3d(calc(100%+2px),0,0)]",
             className as string
