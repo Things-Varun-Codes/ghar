@@ -90,7 +90,7 @@ export default function AssistantsSettings({
                         body="One you approve shows here, and you can disconnect it at any time."
                     />
                 ) : (
-                    <ul className="divide-y divide-(--border) rounded-(--radius-card) border border-(--border)">
+                    <ul className="divide-y divide-(--border) rounded-(--radius-card) bg-(--card) shadow-(--shell-card-shadow)">
                         {assistants.map((assistant) => (
                             <li
                                 key={assistant.id}

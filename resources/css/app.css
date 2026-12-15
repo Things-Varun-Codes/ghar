@@ -13,12 +13,11 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 @theme {
-    /* Atkinson Hyperlegible Next to read: made for anyone, at any age. Rank is weight (300 for
-       the date, 400 to read) and nothing heavier than 600. Titles are Fraunces 600. */
+    /* Figtree to read: warm, open and plain-figured (no slashed zero). 400 to read, 600 for card
+       titles and what is current. Titles are Fraunces, 500 (the wordmark 600). */
     --font-sans:
-        'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Figtree', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     --font-display: 'Fraunces', ui-serif, Georgia, serif;
     --font-hand: 'Kalam', 'Segoe Print', 'Bradley Hand', cursive;
 
@@ -74,34 +73,39 @@
        light-dark() into variables it toggles on exactly these rules. */
     color-scheme: light dark;
 
-    /* Warm enamel white, like a fridge door. Coral --shell-action is the one action colour and marks
-       where you are; --shell-accent is its pale wash for what is selected and never fills a button.
-       The magnet colours mark people on Home's slips and nothing else. */
+    /* Warm enamel white, like a fridge door. What you press is ink (--shell-action). Coral is rare:
+       where you are, what needs you, the Fab and Ghar's mark. --shell-accent is a warm ink wash for
+       what is selected and never fills a button. The magnet colours mark people on Home's slips. */
 
-    --shell-bg: light-dark(oklch(0.966 0.008 75), oklch(0.215 0.008 65));
-    --shell-chrome: light-dark(oklch(0.945 0.01 75), oklch(0.185 0.008 65));
+    /* The page is a shade warmer than a card, so white cards lift off it. The chrome is the page
+       itself, not a strip: the top and bottom bars part from what scrolls under them by a hairline. */
+    --shell-bg: light-dark(oklch(0.96 0.012 85), oklch(0.215 0.008 65));
+    --shell-chrome: var(--shell-bg);
     --shell-surface: light-dark(oklch(0.995 0.003 75), oklch(0.262 0.009 65));
     --shell-border: light-dark(oklch(0.905 0.012 70), oklch(0.335 0.011 65));
-    /* 3:1 on the surface (WCAG 1.4.11) */
+    /* 3:1 on the surface and on the page (WCAG 1.4.11) */
     --shell-border-input: light-dark(
-        oklch(0.66 0.02 60),
+        oklch(0.63 0.02 60),
         oklch(0.575 0.018 65)
     );
     --shell-hover: light-dark(oklch(0.945 0.01 75), oklch(0.3 0.01 65));
 
-    --shell-accent: light-dark(oklch(0.91 0.045 40), oklch(0.37 0.06 40));
-    --shell-accent-fg: light-dark(oklch(0.36 0.09 38), oklch(0.9 0.045 45));
-    /* By day L 0.57 keeps a white label at 4.6:1 and coral text at 4.5:1 on the surface. No one
-       coral does both at night, so the night coral is lighter and its label is dark ink. */
-    --shell-accent-text: light-dark(
-        oklch(0.565 0.135 38),
-        oklch(0.76 0.115 40)
-    );
+    --shell-accent: light-dark(oklch(0.9 0.014 65), oklch(0.36 0.012 65));
+    --shell-accent-fg: var(--shell-text);
 
-    --shell-action: var(--shell-accent-text);
-    --shell-action-fg: light-dark(oklch(1 0 0), oklch(0.21 0.03 40));
+    /* One coral, day and night: a white label on it is 4.7:1, and it holds 3:1 on every ground. */
+    --shell-coral: oklch(0.575 0.16 35);
+    --shell-coral-fg: oklch(1 0 0);
+    /* Coral as text or an icon: 4.5:1 on the page, the chrome and the surface. */
+    --shell-accent-text: light-dark(oklch(0.545 0.15 35), oklch(0.74 0.13 38));
 
-    --shell-attention: var(--shell-action);
+    /* What you press: a deep ink pill. Hover moves toward the ink: darker by day, lighter by
+       night. Its label is 13:1 either way. */
+    --shell-action: light-dark(oklch(0.3 0.012 60), oklch(0.9 0.012 75));
+    --shell-action-fg: light-dark(oklch(0.995 0.003 75), oklch(0.215 0.008 65));
+    --shell-action-hover: light-dark(oklch(0.22 0.01 60), oklch(0.96 0.008 75));
+
+    --shell-attention: var(--shell-accent-text);
 
     --magnet-1: oklch(0.7 0.12 38); /* coral */
     --magnet-2: oklch(0.72 0.07 160); /* sage */
@@ -109,11 +113,8 @@
     --magnet-4: oklch(0.74 0.07 240); /* sky */
     --magnet-5: oklch(0.72 0.07 310); /* lilac */
 
-    --shell-nav-active: color-mix(
-        in oklab,
-        var(--shell-text) 8%,
-        var(--shell-surface)
-    );
+    /* Where you are in a nav: an ink tint that shows on the chrome and the page alike. */
+    --shell-nav-active: color-mix(in oklab, var(--shell-text) 9%, transparent);
 
     --shell-text: light-dark(oklch(0.29 0.01 60), oklch(0.93 0.01 75));
     --shell-text-muted: light-dark(oklch(0.52 0.014 60), oklch(0.72 0.014 70));
@@ -126,12 +127,24 @@
     --shell-shadow-ink: light-dark(var(--shell-ink-fixed), oklch(0 0 0));
     /* Home's slips have no border; at night a hairline lifts them off the ground. */
     --shell-night-edge: light-dark(transparent, var(--shell-border));
+    /* A card at rest: no border by day, a soft ambient shadow in the house ink. A shadow can't
+       lift a card at night, so the night edge does. Hover deepens it. */
+    --shell-card-shadow:
+        0 0 0 1px var(--shell-night-edge),
+        0 1px 2px color-mix(in oklab, var(--shell-shadow-ink) 6%, transparent),
+        0 4px 14px -6px
+            color-mix(in oklab, var(--shell-shadow-ink) 14%, transparent);
+    --shell-card-shadow-hover:
+        0 0 0 1px var(--shell-night-edge),
+        0 2px 4px color-mix(in oklab, var(--shell-shadow-ink) 7%, transparent),
+        0 12px 28px -10px
+            color-mix(in oklab, var(--shell-shadow-ink) 20%, transparent);
 
     --shell-destructive-fg: light-dark(oklch(1 0 0), oklch(0.2 0.04 25));
     /* Which way money goes: sage for what comes to you, amber for what you owe. Never alone:
        "you lent", "you owe" say it in words too. Both hold 4.5:1 on the surface. */
     --shell-money-in: light-dark(oklch(0.5 0.09 155), oklch(0.78 0.1 155));
-    --shell-money-out: light-dark(oklch(0.53 0.12 65), oklch(0.8 0.12 72));
+    --shell-money-out: light-dark(oklch(0.52 0.11 55), oklch(0.78 0.1 62));
     /* Chart series, in this order and never cycled: each pair is stepped for its surface and
        checked for colour-blind separation between neighbours. A seventh series folds into "Other". */
     --shell-chart-1: light-dark(#c4572e, #d8724a);
@@ -156,11 +169,6 @@
         in oklab,
         var(--shell-text) 20%,
         transparent
-    );
-    --shell-action-hover: color-mix(
-        in oklab,
-        var(--shell-action) 86%,
-        var(--shell-text)
     );
     --shell-field-focus:
         0 0 0 1px var(--shell-action),
@@ -245,15 +253,19 @@
             0.5vw + 22px,
             26px
         ); /* section, dialog and sheet titles */
-        --text-subhead: 20px; /* card titles */
+        --text-subhead: 20px; /* the top bar's title, small section titles */
+        --text-card: 18px; /* card titles, in the reading face at 600 */
         --text-body: 16px; /* paragraph, input values; iOS zooms on focus below this */
         --text-small: 14px; /* helper, caption, error */
         --text-eyebrow: 13px; /* label, meta */
         --text-meta: 13px;
         --text-hand: 19px; /* a note body and a coupon title, in the casual slant */
 
-        --tracking-display: -0.015em;
-        --weight-display: 600; /* page, section and sheet titles; nothing is heavier */
+        /* Fraunces is variable: optical size follows the font size on its own, so small titles
+           get the sturdier cut. Only the page-size titles are tightened. */
+        --tracking-display: -0.01em;
+        --weight-display: 500; /* page, section and sheet titles */
+        --weight-mark: 600; /* the wordmark; nothing is heavier */
 
         /* The radius family: pill buttons and chips, fields, menus and popovers, cards. */
         --radius-pill: 999px;
@@ -662,7 +674,8 @@
 .shell-lift {
     transition:
         transform var(--dur-out) var(--ease-ui),
-        border-color var(--dur-out) var(--ease-ui);
+        border-color var(--dur-out) var(--ease-ui),
+        box-shadow var(--dur-out) var(--ease-ui);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -679,7 +692,7 @@ a.shell-lift:active,
     transition-duration: var(--dur-press);
 }
 
-/* A room's landing: a door per page (RoomDoor). The room sets --door-peek-wash. */
+/* A room's landing: a door per page (RoomDoor). */
 /* Sized by the room, not the viewport: one door a row on a phone, two on a tablet, four wide. */
 /* The container is the wrapper: a container query can't restyle the container itself. */
 .shell-doors-wrap {
@@ -696,15 +709,29 @@ a.shell-lift:active,
     display: flex;
     flex-direction: column;
     min-width: 0;
+    padding-bottom: 14px;
+    border-radius: var(--radius-card);
+    background: var(--shell-surface);
+    box-shadow: var(--shell-card-shadow);
+    transition:
+        transform var(--dur-out) var(--ease-ui),
+        box-shadow var(--dur-out) var(--ease-ui);
 }
 
+@media (hover: hover) and (pointer: fine) {
+    .shell-door:hover {
+        box-shadow: var(--shell-card-shadow-hover);
+    }
+}
+
+/* The top region of the one card, straight on it: no wash, edge or shadow of its own. No
+   overflow clip on the door itself, or the stretched link's focus ring would be cut. */
 .shell-door-peek {
     position: relative;
     display: flex;
     height: 112px;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
     overflow: hidden;
-    background: var(--door-peek-wash, var(--shell-surface));
 }
 
 @container shell-doors (min-width: 560px) {
@@ -725,12 +752,11 @@ a.shell-lift:active,
 }
 
 .shell-door-name {
-    margin: 12px 4px 0;
-    font-family: var(--font-display);
-    font-size: var(--text-title);
-    font-weight: var(--weight-display);
-    line-height: 1.2;
-    letter-spacing: var(--tracking-display);
+    margin: 12px 16px 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-card);
+    font-weight: 600;
+    line-height: 1.3;
 }
 
 .shell-door-name .shell-card-link {
@@ -739,7 +765,9 @@ a.shell-lift:active,
 }
 
 .shell-door-live {
-    margin: 2px 4px 4px;
+    /* At the card's foot, so the counts in a row line up when a name runs to two lines. */
+    margin: auto 16px 0;
+    padding-top: 2px;
     font-size: var(--text-meta);
     font-weight: 400;
     line-height: 1.4;
@@ -937,12 +965,13 @@ button[type='submit'][data-slot='button'] {
     flex-direction: column;
 }
 
-/* The date is the headline, set light: large, calm, never heavy. */
+/* The date is the headline, in the title face at its book weight: large, calm, never heavy. */
 .os-home-day {
+    font-family: var(--font-display);
     font-size: clamp(48px, 3vw + 38px, 64px);
-    font-weight: 300;
+    font-weight: 400;
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--tracking-display);
 }
 
 .os-home-month {
@@ -965,8 +994,8 @@ button[type='submit'][data-slot='button'] {
 }
 
 .os-home-h2-count {
-    /* On the page ground, not a card: the day coral is 4.35:1 here, its darker ink passes. */
-    color: light-dark(var(--shell-accent-fg), var(--shell-attention));
+    /* What needs you is coral: --shell-attention holds 4.5:1 on the page ground. */
+    color: var(--shell-attention);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1215,17 +1244,13 @@ a:hover .os-feed-action {
 }
 
 .shell-account-item[aria-current='page'] {
-    background-color: color-mix(
-        in oklab,
-        var(--shell-accent) 35%,
-        var(--shell-surface)
-    );
+    background-color: var(--shell-nav-active);
 }
 
 .shell-wordmark-auth {
     font-family: var(--font-display);
     font-size: clamp(64px, 10vw, 88px);
-    font-weight: var(--weight-display);
+    font-weight: var(--weight-mark);
     color: var(--shell-accent-text);
     display: inline-flex;
     align-items: center;
@@ -1398,14 +1423,14 @@ a:hover .os-feed-action {
     width: 1em;
     height: 1em;
     /* The favicon's shape in the coral of the hour; the file itself is fixed day coral. */
-    background: var(--shell-action);
+    background: var(--shell-accent-text);
     mask: url('/favicon.svg') center / contain no-repeat;
 }
 
 .shell-wordmark-topbar {
     font-family: var(--font-display);
     font-size: 24px;
-    font-weight: var(--weight-display);
+    font-weight: var(--weight-mark);
     line-height: 1;
     display: inline-flex;
     align-items: center;
@@ -1515,7 +1540,7 @@ a:hover .os-feed-action {
 .shell-wordmark-sidebar {
     font-family: var(--font-display);
     font-size: 28px;
-    font-weight: var(--weight-display);
+    font-weight: var(--weight-mark);
     line-height: 1;
     display: inline-flex;
     align-items: center;
@@ -1554,16 +1579,19 @@ a:hover .os-feed-action {
 
 .shell-nav-item[aria-current='page'],
 .shell-nav-subitem[aria-current='page'] {
-    color: var(--shell-accent-fg);
+    color: var(--shell-text);
     font-weight: 600;
-    background-color: color-mix(
-        in oklab,
-        var(--shell-accent) 35%,
-        var(--sidebar)
-    );
+    background-color: var(--shell-nav-active);
 }
 
+/* Coral marks where you are: on the icon, which needs 3:1 on the wash (the label would need 4.5). */
+.shell-nav-item[aria-current='page'] > [aria-hidden='true'] {
+    color: var(--shell-accent-text);
+}
+
+/* On the page ground; a hairline parts it from what scrolls under. Docked tabs draw their own. */
 .shell-topbar {
+    box-shadow: 0 1px 0 var(--shell-border);
     height: var(--shell-topbar-h);
     padding-top: env(safe-area-inset-top);
     padding-left: max(8px, env(safe-area-inset-left));
@@ -1600,12 +1628,16 @@ a:hover .os-feed-action {
     font-family: var(--font-display);
     font-size: var(--text-subhead);
     font-weight: var(--weight-display);
-    letter-spacing: var(--tracking-display);
+    letter-spacing: 0;
     line-height: 1.2;
     color: var(--shell-text);
 }
 
-/* The rooms, below lg. A hairline on the surface; it doesn't float, so no shadow. */
+body:has(.shell-tabbar) .shell-topbar {
+    box-shadow: none;
+}
+
+/* The rooms, below lg. A hairline on the page ground; it doesn't float, so no shadow. */
 .shell-bottombar {
     position: fixed;
     right: 0;
@@ -1617,7 +1649,7 @@ a:hover .os-feed-action {
     height: var(--shell-bottombar-h);
     padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
         env(safe-area-inset-left);
-    background-color: var(--shell-surface);
+    background-color: var(--shell-chrome);
     border-top: 1px solid var(--shell-border);
 }
 
@@ -1670,7 +1702,7 @@ a:hover .os-feed-action {
 
 /* Colour plus a shape: the selected room's icon sits in an accent pill. */
 .shell-bottombar-item[aria-current] {
-    color: var(--shell-action);
+    color: var(--shell-accent-text);
 }
 
 .shell-bottombar-item[aria-current] .shell-bottombar-label {
@@ -1678,11 +1710,7 @@ a:hover .os-feed-action {
 }
 
 .shell-bottombar-item[aria-current] .shell-bottombar-icon {
-    background-color: color-mix(
-        in oklab,
-        var(--shell-accent) 35%,
-        var(--shell-surface)
-    );
+    background-color: var(--shell-nav-active);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1916,7 +1944,7 @@ a:hover .os-feed-action {
     max-width: 32rem;
     margin: 4rem auto;
     background: var(--shell-surface);
-    border: 1px solid var(--shell-border);
+    box-shadow: var(--shell-card-shadow);
     border-radius: var(--radius-card);
     color: var(--shell-text);
 }
@@ -1938,8 +1966,8 @@ a:hover .os-feed-action {
     height: 56px;
     border-radius: var(--radius-pill);
     border: none;
-    background: var(--shell-action);
-    color: var(--shell-action-fg);
+    background: var(--shell-coral);
+    color: var(--shell-coral-fg);
     box-shadow: 0 8px 20px
         color-mix(in oklab, var(--shell-shadow-ink) 18%, transparent);
     display: flex;
@@ -2633,7 +2661,7 @@ nav.shell-segmented .shell-segmented-item {
 .shell-tab-indicator {
     height: 3px;
     border-radius: 3px 3px 0 0;
-    background-color: var(--shell-action);
+    background-color: var(--shell-coral);
 }
 
 .shell-tab-mark {
@@ -2816,7 +2844,7 @@ nav.shell-segmented .shell-segmented-item {
     height: 4px;
     margin-left: -2px;
     border-radius: 999px;
-    background: var(--shell-action);
+    background: var(--shell-coral);
 }
 
 .shell-calendar .rdp-range_middle {

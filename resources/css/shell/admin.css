@@ -26,11 +26,7 @@
 }
 
 .os-admin-fill-primary:hover {
-    background-color: color-mix(
-        in oklab,
-        var(--shell-action) 86%,
-        var(--shell-text)
-    );
+    background-color: var(--shell-action-hover);
 }
 
 /* The one secondary: an outlined pill. */

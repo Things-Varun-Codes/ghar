@@ -13,21 +13,37 @@ them. The shipped CSS and components are the source of truth.
 - **One house, many rooms.** Chrome is the same everywhere: the frame and sheet (`.shell-frame`,
   `.shell-sheet`), page titles (`.page-h1`), pill buttons, 12px fields, 16px cards, list order
   (tabs, then search and sort). Character lives on each room's own objects.
-- **Three faces**, registered through `fonts:` in `vite.config.ts`, never `@import`. Atkinson
-  Hyperlegible Next for reading: 300 (Home's date only), 400, and 600 for small headings and what is current; dates and years stay in it.
-  Fraunces 600 (`--font-display`, `--weight-display`) for the wordmark and titles, upright only.
+- **Three faces**, registered through `fonts:` in `vite.config.ts`, never `@import`. Figtree for
+  reading: 400, and 600 for card titles, small headings and what is current; amounts stay in it.
+  Fraunces (`--font-display`), upright only, is variable: its optical size follows the font size,
+  so it is self-hosted from `resources/fonts` (Google's provider can't ask for that axis). Titles
+  and Home's date take 500 (`--weight-display`) or 400, the wordmark 600 (`--weight-mark`).
+  Fraunces has no lining figures, so it carries numbers only at display size (Home's date, a
+  year); an amount in a row or column is always Figtree.
   Kalam (`--font-hand`) for what someone wrote in Our Exchange: notes, coupons, citations; it has
   no italic, so it is never slanted. Elsewhere, italic means "filled in". No fourth face, no text
   under 13px, no tracked capitals, no small label above a title; sizes come from the `--text-*`
   scale.
 - **Colour has jobs.** Warm ink on warm white by day, warm light on warm dark by night (each
   person picks Light, Dark or their device's setting in Settings → Appearance); never pure black or
-  cold grey. Coral
-  (`--shell-action`) is the only colour for what you press and where you are; `--shell-accent` is
-  its pale wash for what is selected and never fills a button. `--magnet-*` marks people on Home
-  and nothing else. Destructive stays outlined until the final confirm. No side stripes.
-- **Shapes and depth:** the `--radius-*` tokens only. Cards are flat at rest; only paper (Home's
-  slips, Our Exchange's notes, forms and expense slip) and floating layers cast a shadow. A fill moves toward the ink on hover (darker by day, lighter by night), never away from it.
+  cold grey. What you press is a deep ink pill (`--shell-action`): ink by day, warm light by
+  night. Coral is rare, and one colour day and night (`--shell-coral`, white on it): it marks
+  where you are (the current nav item and tab), what needs you, the Fab and Ghar's mark, and
+  nothing else. As text or an icon it is `--shell-accent-text`, lighter at night to keep 4.5:1.
+  What is selected or current sits on a warm ink wash (`--shell-accent`, `--shell-nav-active`),
+  never pink. `--magnet-*` marks people on Home and nothing else. Destructive stays outlined
+  until the final confirm. No side stripes.
+- **Shapes and depth:** the `--radius-*` tokens only. The page is a shade warmer than a card, and
+  the chrome (top bar, sidebar, bottom bar) is the page itself, parted from what scrolls under it
+  by a hairline. A card at rest has no border: it sits on a soft ambient shadow in the house ink
+  (`--shell-card-shadow`; at night `--shell-night-edge` draws its edge), which deepens when a card
+  that opens something is hovered (`--shell-card-shadow-hover`). Paper (Home's slips, Our
+  Exchange's notes, forms and expense slip) keeps its own edges and shadow, and floating layers
+  their own. Never a card inside a card: a room's door is one card: its peek is the top
+  region, straight on the card with no wash, edge or shadow of its own, and a group of small
+  cards sits under a heading, not in a box. Fields keep their `--shell-border-input` edge (3:1
+  on a card and on the page). A fill moves toward the ink
+  on hover (darker by day, lighter by night), never away from it.
 - **Shared recipes, not copies:** `.shell-press` (buttons), `.shell-field`, `.shell-lift` (a card
   that opens something), `.shell-hit-44` (every tap is at least 44px), `.shell-card-stretch` +
   `.shell-card-link` (a card opens from anywhere on it). Breakpoints are `@variant md` / `lg` in CSS
@@ -47,36 +63,40 @@ them. The shipped CSS and components are the source of truth.
 ## Colors
 
 Every colour is a `--shell-*` token in `app.css`, an OKLCH `light-dark(day, night)` pair with a
-warm hue (60–75 for neutrals, 38–40 for coral). Use the token by its role; never copy its value.
+warm hue (60–85 for neutrals, 35–38 for coral). Use the token by its role; never copy its value.
 
-| Role                          | Token                                                       |
-| ----------------------------- | ----------------------------------------------------------- |
-| Page ground                   | `--shell-bg`                                                |
-| Top bar, sidebar, bottom bar  | `--shell-chrome` (Tailwind `--sidebar`)                     |
-| Card, sheet, field            | `--shell-surface`                                           |
-| Hairline, field edge          | `--shell-border`, `--shell-border-input`                    |
-| Reading text, quiet text      | `--shell-text`, `--shell-text-muted`                        |
-| What you press, where you are | `--shell-action` on `--shell-action-fg`                     |
-| Selected (never a button)     | `--shell-accent` wash with `--shell-accent-fg`              |
-| Destructive                   | `--shell-destructive`, outlined until the final confirm     |
-| Over a photo (never flips)    | `--shell-ink-fixed`, `--shell-paper-fixed`                  |
-| People on Home only           | `--magnet-1` … `--magnet-5` (coral, sage, sand, sky, lilac) |
-| Money in / money out          | `--shell-money-in` (sage), `--shell-money-out` (amber)      |
+| Role                                                          | Token                                                                     |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Page ground                                                   | `--shell-bg`                                                              |
+| Top bar, sidebar, bottom bar (the page ground)                | `--shell-chrome` (Tailwind `--sidebar`)                                   |
+| Card, sheet, field                                            | `--shell-surface`                                                         |
+| Hairline, field edge                                          | `--shell-border`, `--shell-border-input`                                  |
+| A card at rest, hovered                                       | `--shell-card-shadow`, `--shell-card-shadow-hover`                        |
+| Reading text, quiet text                                      | `--shell-text`, `--shell-text-muted`                                      |
+| What you press                                                | `--shell-action` on `--shell-action-fg`, `--shell-action-hover`           |
+| Where you are, the Fab, the mark                              | `--shell-coral` on `--shell-coral-fg`                                     |
+| Coral as text or an icon (needs you, the current tab's label) | `--shell-accent-text`, `--shell-attention`                                |
+| Selected, the current nav item                                | `--shell-accent` / `--shell-nav-active` ink wash with `--shell-accent-fg` |
+| Destructive                                                   | `--shell-destructive`, outlined until the final confirm                   |
+| Over a photo (never flips)                                    | `--shell-ink-fixed`, `--shell-paper-fixed`                                |
+| People on Home only                                           | `--magnet-1` … `--magnet-5` (coral, sage, sand, sky, lilac)               |
+| Money in / money out                                          | `--shell-money-in` (sage), `--shell-money-out` (amber)                    |
 
 ## Typography
 
-Sizes are the `--text-*` scale; weights stop at 600 (`--weight-display`); titles take
-`--tracking-display` (-0.015em).
+Sizes are the `--text-*` scale; weights stop at 600; page and section titles take
+`--tracking-display` (-0.01em), and titles under 24px keep normal tracking.
 
-| Use                              | Face     | Token                    |
-| -------------------------------- | -------- | ------------------------ |
-| Page title (`.page-h1`)          | Fraunces | `--text-page` (30–36px)  |
-| Section, dialog and sheet titles | Fraunces | `--text-title` (24–26px) |
-| Card titles, the top bar's title | Fraunces | `--text-subhead` (20px)  |
-| Reading text and input values    | Atkinson | `--text-body` (16px)     |
-| Helper, caption, error           | Atkinson | `--text-small` (14px)    |
-| Label, meta (the floor)          | Atkinson | `--text-meta` (13px)     |
-| A note body, a coupon title      | Kalam    | `--text-hand` (19px)     |
+| Use                              | Face         | Token                    |
+| -------------------------------- | ------------ | ------------------------ |
+| Page title (`.page-h1`)          | Fraunces 500 | `--text-page` (30–36px)  |
+| Section, dialog and sheet titles | Fraunces 500 | `--text-title` (24–26px) |
+| The top bar's title              | Fraunces 500 | `--text-subhead` (20px)  |
+| Card titles                      | Figtree 600  | `--text-card` (18px)     |
+| Reading text and input values    | Figtree      | `--text-body` (16px)     |
+| Helper, caption, error           | Figtree      | `--text-small` (14px)    |
+| Label, meta (the floor)          | Figtree      | `--text-meta` (13px)     |
+| A note body, a coupon title      | Kalam        | `--text-hand` (19px)     |
 
 ## Theme layers
 
@@ -134,14 +154,15 @@ postcard turning over, a CSS transition that carries its own.
   with no picture, the list's icon sits on the accent wash.
 - **Our Exchange:** paper. The postcard, A6: a picture on the front with a paper border, and on the
   back the note on plain paper, signed, with who it's to, a perforated stamp and a postmark; the citation as an official form, the
-  coupon as a voucher, all in the house ink. The stamp is the only thing in capitals. Coral only
-  for what you press. Expenses read as a till receipt: a slip (torn along its foot) says
+  coupon as a voucher, all in the house ink. The stamp is the only thing in capitals. No coral on
+  the papers. Expenses read as a till receipt: a slip (torn along its foot) says
   where you stand as one sentence with one coloured figure, and from 1024px sits beside what it
   sums up. The landing and Expenses show only that total; who owes whom, and settling it, is the
   Balances page the slip opens. A group's slip lists only the payments you make or receive.
   Groups are doors, each showing one line of its slip. The ledger is a paper sheet of ruled lines
   under month headings: a line has its category's icon in ink, what it was, the amount and your
   share of it, and opens that expense's own receipt, with its activity and a "⋯" to edit or
-  delete. Only a standing or a payment takes the money colours, and never without its words; a
-  share is ink. Nothing owed is stamped Settled. What clears a debt is an outlined button. On a
+  delete. Only a standing or a payment takes the money colours, and everywhere it keeps its
+  words, except on a group's door: there the amount stands alone, its sign (+ or −) and colour
+  carrying the direction, with "You owe" / "You are owed" kept for screen readers. A share is ink. Nothing owed is stamped Settled. What clears a debt is an outlined button. On a
   form the amount comes first, set large, and people are chosen by face, the viewer as "You".

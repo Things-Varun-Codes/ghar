@@ -88,6 +88,13 @@
         "name": "Our Exchange",
         "options": [
           {
+            "description": "Shared costs, who owes whom, and settling up.",
+            "enabled": true,
+            "key": "expenses",
+            "label": "Expenses",
+            "unavailable": null
+          },
+          {
             "description": "A written note to one or more people, with a picture on the front if you like.",
             "enabled": true,
             "key": "postcards",
@@ -106,13 +113,6 @@
             "enabled": true,
             "key": "coupons",
             "label": "Coupons",
-            "unavailable": null
-          },
-          {
-            "description": "Shared costs, who owes whom, and settling up.",
-            "enabled": true,
-            "key": "expenses",
-            "label": "Expenses",
             "unavailable": null
           }
         ],

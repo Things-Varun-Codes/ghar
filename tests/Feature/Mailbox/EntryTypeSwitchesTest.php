@@ -58,10 +58,10 @@ class EntryTypeSwitchesTest extends TestCase
     {
         $this->actingAs(User::factory()->create())->get('/apps/our-exchange')->assertInertia(fn ($page) => $page
             ->where('types', [
+                ['key' => 'expenses', 'label' => 'Expenses'],
                 ['key' => 'postcards', 'label' => 'Postcards'],
                 ['key' => 'citations', 'label' => 'Citations'],
                 ['key' => 'coupons', 'label' => 'Coupons'],
-                ['key' => 'expenses', 'label' => 'Expenses'],
             ]));
     }
 

@@ -11,7 +11,7 @@ type Props = {
     /* The link's text: the door's name. */
     name: ReactNode;
     /* What the room shows of what's behind the door; hidden from assistive tech. */
-    peek: ReactNode;
+    peek?: ReactNode;
     /* The line under the name, which the link points to as its description. */
     live: ReactNode;
     /* Room classes for the card, the heading and the live line, on top of .shell-door-*. */
@@ -68,9 +68,11 @@ export default function RoomDoor({
                 'shell-door shell-card-stretch shell-lift',
             )}
         >
-            <div className="shell-door-peek" aria-hidden="true">
-                {peek}
-            </div>
+            {peek !== undefined && (
+                <div className="shell-door-peek" aria-hidden="true">
+                    {peek}
+                </div>
+            )}
             {aside === undefined ? (
                 heading
             ) : (

@@ -1,6 +1,6 @@
 .os-settings-card {
     background-color: var(--card);
-    border: 1px solid var(--border);
+    box-shadow: var(--shell-card-shadow);
 }
 
 .os-settings-submit {
@@ -13,11 +13,7 @@
 }
 
 .os-settings-submit:hover {
-    background-color: color-mix(
-        in oklab,
-        var(--shell-action) 86%,
-        var(--shell-text)
-    );
+    background-color: var(--shell-action-hover);
 }
 
 .os-settings-row-label {
