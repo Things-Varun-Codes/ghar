@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Security;
 
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SecurityHeadersTest extends TestCase
@@ -113,6 +114,25 @@ class SecurityHeadersTest extends TestCase
         $this->assertStringContainsString("'self'", $imgSrc);
         $this->assertStringContainsString('data:', $imgSrc);
         $this->assertStringContainsString('blob:', $imgSrc);
+    }
+
+    public function test_the_bucket_origin_is_worked_out_once_per_settings(): void
+    {
+        config()->set('filesystems.disks.s3', [
+            ...config('filesystems.disks.s3'),
+            'endpoint' => 'https://first.example.test', 'bucket' => 'ghar', 'key' => 'k', 'secret' => 's',
+        ]);
+        $imgSrc = fn (): string => $this->extractDirective($this->get(route('login'))->headers->get('Content-Security-Policy'), 'img-src');
+        $first = $imgSrc();
+        $this->assertStringContainsString('https://first.example.test', $first);
+
+        $storage = Storage::getFacadeRoot();
+        Storage::shouldReceive('build')->never();
+        $this->assertSame($first, $imgSrc());
+        Storage::swap($storage);
+
+        config()->set('filesystems.disks.s3.endpoint', 'https://second.example.test');
+        $this->assertStringContainsString('https://second.example.test', $imgSrc());
     }
 
     public function test_media_src_includes_the_bucket_origin(): void

@@ -16,9 +16,18 @@ type StartedVisit = {
 export function watchConnection(appName: string): void {
     let lastVisit: StartedVisit | null = null;
 
-    router.on('start', (event) => {
-        const { url, method, only } = event.detail.visit;
-        lastVisit = { url, method, only };
+    // `before`, not `start`: a visit waiting on a prefetch already under way never starts one.
+    router.on('before', (event) => {
+        const { url, method, only, prefetch } = event.detail.visit;
+
+        if (!prefetch) {
+            lastVisit = { url, method, only };
+        }
+    });
+
+    // Nobody is waiting any more, so a page fetched ahead that fails says nothing.
+    router.on('success', () => {
+        lastVisit = null;
     });
 
     router.on('networkError', () => {

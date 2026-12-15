@@ -1,6 +1,7 @@
 import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { pathOf } from '@/lib/url';
+import { dashboard } from '@/routes';
 import AccountMenu from '@/Shell/Components/AccountMenu';
 import BottomBar from '@/Shell/Components/BottomBar';
 import MobileTopBar from '@/Shell/Components/MobileTopBar';
@@ -9,6 +10,7 @@ import ScrollToTop from '@/Shell/Components/ScrollToTop';
 import Sidebar from '@/Shell/Components/Sidebar';
 import { ShellChromeProvider } from '@/Shell/Layouts/shell-chrome';
 import { activeMiniApp, miniAppForComponent } from '@/Shell/lib/active-room';
+import { usePrefetchRooms } from '@/Shell/lib/prefetch-rooms';
 import type { MiniApp } from '@/types/miniapp';
 
 // The signed-in shell: app.tsx's default layout, so it stays mounted from one visit to the next.
@@ -25,6 +27,16 @@ function Shell({ children }: { children: ReactNode }) {
     const miniApps = props.miniApps ?? [];
     const path = pathOf(url);
     const activeRoom = activeMiniApp(miniApps, component, path);
+
+    usePrefetchRooms(
+        [
+            dashboard.url(),
+            ...miniApps
+                .filter((app) => app !== activeRoom)
+                .map((app) => app.route),
+        ].filter((href) => href !== path),
+        path,
+    );
 
     return (
         <>
