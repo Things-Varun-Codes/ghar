@@ -24,6 +24,7 @@ export default function AccountMenu({ row = false }: { row?: boolean }) {
     const { props, url } = usePage<SharedProps>();
     const user = props.auth.user;
     const isAdmin = user?.roles?.includes('admin') ?? false;
+    const firstName = user?.name.split(' ')[0];
     const [open, setOpen] = useState(false);
 
     // The layout persists across visits, so a menu left open would outlive the page it was on.
@@ -37,17 +38,15 @@ export default function AccountMenu({ row = false }: { row?: boolean }) {
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger
-                aria-label="Account menu"
+                aria-label={row ? `Account menu, ${firstName}` : 'Account menu'}
                 className={
                     row
-                        ? 'shell-focus shell-nav-item flex w-full items-center gap-3 px-3'
+                        ? 'shell-focus shell-nav-item flex w-full items-center gap-1.5 px-3 data-popup-open:bg-(--shell-nav-active) data-popup-open:text-(--shell-text)'
                         : 'shell-focus shell-account-trigger flex items-center justify-center'
                 }
             >
                 <PersonAvatar person={user ?? GUEST} size={row ? 24 : 32} />
-                {row && (
-                    <span className="truncate">{user?.name.split(' ')[0]}</span>
-                )}
+                {row && <span className="truncate">{firstName}</span>}
             </PopoverTrigger>
             <PopoverContent
                 side={row ? 'top' : 'bottom'}
