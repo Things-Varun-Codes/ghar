@@ -221,7 +221,7 @@
 
         /* The stacking layers, lowest first. */
         --z-floating: 20; /* FABs — above page content, below shell chrome */
-        --z-chrome: 40; /* the bottom bar and the desktop account button */
+        --z-chrome: 40; /* the bottom bar */
         /* Level with sheets and dialogs: they mount later in the body, so they still cover it. */
         --z-topbar: 50;
         --z-overlay: 50; /* sheets, dialogs, menus */
