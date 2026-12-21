@@ -2,7 +2,6 @@ import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { pathOf } from '@/lib/url';
 import { dashboard } from '@/routes';
-import AccountMenu from '@/Shell/Components/AccountMenu';
 import BottomBar from '@/Shell/Components/BottomBar';
 import MobileTopBar from '@/Shell/Components/MobileTopBar';
 import PullToRefresh from '@/Shell/Components/PullToRefresh';
@@ -61,10 +60,6 @@ function Shell({ children }: { children: ReactNode }) {
                 <aside className="fixed top-0 bottom-0 left-0 hidden w-(--shell-sidebar-w) overflow-y-auto overscroll-contain lg:block">
                     <Sidebar />
                 </aside>
-
-                <div className="fixed top-4 right-4 z-(--z-chrome) hidden lg:block">
-                    <AccountMenu />
-                </div>
 
                 <div className="lg:hidden">
                     <MobileTopBar activeRoom={activeRoom} />

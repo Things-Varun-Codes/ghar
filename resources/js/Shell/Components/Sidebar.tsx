@@ -15,6 +15,7 @@ import {
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { dashboard } from '@/routes';
+import AccountMenu from '@/Shell/Components/AccountMenu';
 import AppMark from '@/Shell/Components/AppMark';
 import { navIconFor, navIcons } from '@/Shell/Components/bottom-bar';
 import type { ShellNavItem } from '@/Shell/Components/shell-nav';
@@ -120,6 +121,10 @@ export default function Sidebar() {
                     />
                 )}
             </ul>
+
+            <div className="px-3 pt-2">
+                <AccountMenu row />
+            </div>
 
             {props.version && (
                 <p className="shell-sidebar-version px-6 pt-4 pb-5">

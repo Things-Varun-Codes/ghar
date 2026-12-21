@@ -19,10 +19,12 @@ type SharedProps = { auth: Auth };
 
 const GUEST = { name: '?', avatar_url: null };
 
-export default function AccountMenu() {
+// `row` is the sidebar's foot: the face and first name, opening upward.
+export default function AccountMenu({ row = false }: { row?: boolean }) {
     const { props, url } = usePage<SharedProps>();
     const user = props.auth.user;
     const isAdmin = user?.roles?.includes('admin') ?? false;
+    const firstName = user?.name.split(' ')[0];
     const [open, setOpen] = useState(false);
 
     // The layout persists across visits, so a menu left open would outlive the page it was on.
@@ -36,13 +38,19 @@ export default function AccountMenu() {
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger
-                aria-label="Account menu"
-                className="shell-focus shell-account-trigger flex items-center justify-center"
+                aria-label={row ? `Account menu, ${firstName}` : 'Account menu'}
+                className={
+                    row
+                        ? 'shell-focus shell-nav-item flex w-full items-center gap-1.5 px-3 data-popup-open:bg-(--shell-nav-active) data-popup-open:text-(--shell-text)'
+                        : 'shell-focus shell-account-trigger flex items-center justify-center'
+                }
             >
-                <PersonAvatar person={user ?? GUEST} size={32} />
+                <PersonAvatar person={user ?? GUEST} size={row ? 24 : 32} />
+                {row && <span className="truncate">{firstName}</span>}
             </PopoverTrigger>
             <PopoverContent
-                align="end"
+                side={row ? 'top' : 'bottom'}
+                align={row ? 'start' : 'end'}
                 sideOffset={8}
                 collisionPadding={8}
                 className="max-h-(--available-height) w-64 overflow-y-auto border-(--border) bg-(--card) p-1 text-(--foreground)"
